@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Gizli bilgiler
+.env
+
+# Veritabanı dosyası (schema.sql ve seed betiği repoda)
+database/*.db
+
+# PyInstaller çıktıları
+build/
+dist/
+*.spec
+
+# Kişisel çalışma dosyaları ve ders belgeleri (repoya girmez)
+CLAUDE.md
+hafiza.md
+docs/*.pdf
+
+# Ek kurallar
+*.db
+venv/
+*.log
+.claude/
+.vscode/
