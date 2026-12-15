@@ -8,6 +8,9 @@
   <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="preload" as="image" href="assets/images/hero-desktop.webp" media="(min-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/hero-mobile.webp" media="(max-width: 767px)" fetchpriority="high">
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/nav.js" defer></script>
 </head>
@@ -35,10 +38,22 @@
   </header>
 
   <main id="icerik">
-    <section class="section">
-      <div class="container">
-        <h1>Fikrini anlat, aynı gün basalım.</h1>
-        <p>REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.</p>
+    <section class="hero" aria-labelledby="hero-baslik">
+      <picture class="hero__media">
+        <source media="(max-width: 767px)" srcset="assets/images/hero-mobile.webp" width="1080" height="1352">
+        <img src="assets/images/hero-desktop.webp" width="1920" height="1080" fetchpriority="high"
+             alt="REFRESH stüdyosunda masanın üstünde renkli desen basılmış siyah bir tişört, beyaz bir kupa ve rulo posterler; arkada geniş format baskı makinesi ve ekranında tasarım açık bir bilgisayar.">
+      </picture>
+      <div class="hero__overlay" aria-hidden="true"></div>
+      <div class="container hero__content">
+        <p class="hero__eyebrow">Bandırma · Aynı gün baskı</p>
+        <h1 id="hero-baslik" class="hero__title">Fikrini anlat, aynı gün basalım.</h1>
+        <p class="hero__lead">Fikrini stüdyoda yapay zekâ ile birlikte tasarlıyoruz; tişört, kupa, poster ya da sticker olarak aynı gün teslim ediyoruz.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="siparis.html">Sipariş Ver</a>
+          <a class="btn btn--secondary" href="urunler.html">Ürünleri Gör</a>
+        </div>
+        <p class="hero__note">16:00'ya kadar gelen sipariş aynı gün hazır.</p>
       </div>
     </section>
   </main>

@@ -347,4 +347,57 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 **Kabul kriterleri:** 6 sayfa 200 dönüyor; kırık bağlantı ya da dosya yok; her sayfada tek `h1`; menü işareti doğru; mobil menü klavyeyle açılıp Esc ile kapanıyor; 320 px'te yatay taşma yok.
 
-**Sonuç notu:** 6 sayfa ve bütün CSS / JS / ikon dosyaları 200 döndü; kırık bağlantı yok; her sayfada 1 `h1` ve `aria-current` doğru sayfada (Sipariş sayfasında "Sipariş Ver" butonu işaretli). Logo header'da ve footer'da satır içi SVG olarak kullanıldı, böylece koyu footer'da yazı beyaz görünüyor. Menüde bulunulan sayfa turuncu yerine lacivert alt çizgiyle işaretlendi, çünkü turuncunun beyaz zeminde kontrastı yetersiz. 320 px görünümü tarayıcıda elle kontrol edilecek.
+**Sonuç notu:** 6 sayfa ve bütün CSS / JS / ikon dosyaları 200 döndü; kırık bağlantı yok; her sayfada 1 `h1` ve `aria-current` doğru sayfada (Sipariş sayfasında "Sipariş Ver" butonu işaretli). Logo header'da ve footer'da satır içi SVG olarak kullanıldı, böylece koyu footer'da yazı beyaz görünüyor. Menüde bulunulan sayfa turuncu yerine lacivert alt çizgiyle işaretlendi, çünkü turuncunun beyaz zeminde kontrastı yetersiz. 320 px görünümü tarayıcıda elle kontrol edildi: 320 ve 390 px'te taşma yok, mobil menü çalışıyor.
+
+---
+
+## İSTEM 08 · Hero görseli (görsel üretimi)
+**Parça:** Web sitesi / Görsel · **Araç:** Google Flow · **Tarih:** 15.12.2026
+
+**C — Context (Bağlam):** REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu. Müşteri fikrini anlatıyor, tasarım ekranda birlikte yapılıyor ve aynı gün tişört, kupa ya da posterde basılıyor. Bu görsel web sitesinin ana sayfasının üst kısmında (hero) kullanılacak.
+
+**O — Objective (Amaç):** Stüdyonun "fikirden baskıya, aynı gün" hissini veren tek bir fotoğraf gerçekçiliğinde görsel üret.
+
+**S — Style (Biçim):** Modern, aydınlık küçük bir baskı stüdyosu. Masada yeni basılmış siyah bir tişört (göğsünde soyut, renkli bir grafik), beyaz bir kupa ve rulo posterler var. Arka planda bulanık bir monitörde tasarım ekranı görünüyor. Renkler lacivert, siyah, beyaz ve vurgu olarak turuncu. Doğal ışık, sığ alan derinliği. Sahnenin ana nesneleri sağ tarafta olsun, sol üçte biri sade ve boş kalsın (oraya yazı gelecek). Görselde yazı, logo, marka adı, insan yüzü ve el olmasın.
+
+**T — Tone (Üslup):** Profesyonel ürün ve iç mekân fotoğrafçısı gibi davran.
+
+**A — Audience (Kitle):** Sitenin ziyaretçileri: üniversite öğrencileri, hediye arayanlar ve küçük esnaf.
+
+**R — Response (Çıktı):** İki versiyon üret. (1) Yatay 16:9, en az 1920×1080. (2) Aynı sahnenin dikey 4:5 versiyonu, en az 1080×1350. Dikey versiyonda nesneler alt yarıda olsun, üst kısım yazı için sade kalsın.
+
+**Kabul kriterleri:** İki görsel aynı sahneyi gösteriyor; yatayda sol, dikeyde üst kısım yazı için boş; görselde okunur yazı, logo, yüz ya da el yok.
+
+**Sonuç notu:** Google Flow ilk denemede 2688×1512 (16:9) ve 1790×2240 (4:5) iki görsel üretti; sol / üst alan boş beyaz duvar, ürünler sağda / altta. Turuncu vurgu görselde zayıf kaldı, marka rengi sitede butonlarla verilecek. Görseller Pillow ile 1920 px ve 1080 px genişliğe küçültülüp WebP'ye çevrildi (71 KB ve 54 KB).
+
+---
+
+## İSTEM 09 · Ana sayfa hero bölümü
+**Parça:** Web sitesi / Front-end · **Araç:** Claude · **Tarih:** 15.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):** REFRESH'in tasarım sistemi, ortak header ve footer hazır. İstem 08'de Google Flow ile üretilen hero görselleri `website/assets/images/` altında: `hero-desktop.webp` (1920×1080) ve `hero-mobile.webp` (1080×1352). Görsellerde sol (yatay) ve üst (dikey) kısım yazı için boş, zemin açık renkli.
+
+**O — Objective (Amaç):** Ana sayfayı açan kişinin birkaç saniyede "Burası neresi? Bana ne sunuyor? Şimdi ne yapabilirim?" sorularına cevap bulduğu hero bölümünü kur.
+
+**S — Style (Biçim):**
+- Sayfadaki tek `h1` hero başlığı: "Fikrini anlat, aynı gün basalım." Genel başlık ("Hoş geldiniz" gibi) yok.
+- Sıra: küçük etiket ("Bandırma · Aynı gün baskı") → başlık → tek cümlelik değer önerisi → birincil CTA "Sipariş Ver" (`siparis.html`) ve ikincil CTA "Ürünleri Gör" (`urunler.html`) → "16:00'ya kadar gelen sipariş aynı gün hazır" notu.
+- `<picture>` ile masaüstü ve telefon için ayrı kadraj; telefonda ürünler kesilmesin.
+- Görsel `fetchpriority="high"` ile yüklensin, `loading="lazy"` verilmesin; anlamlı `alt` metni olsun.
+- Görsel açık renkli olduğu için yazı lacivert / siyah; okunurluk için yazının arkasına beyaz geçiş (overlay). Kontrast en az 4,5:1.
+- Hero stilleri ayrı `css/hero.css` dosyasında; değerler `tokens.css`'ten.
+
+**T — Tone (Üslup):** Dönüşüm odaklı, erişilebilirliğe ve performansa önem veren bir front-end geliştiricisi ve UX yazarı gibi davran. Metin doğal olsun, reklam dili kullanma.
+
+**A — Audience (Kitle):** Siteye telefondan ya da bilgisayardan ilk kez gelen öğrenciler, kulüpler, hediye arayanlar ve esnaf.
+
+**R — Response (Çıktı):**
+1. `website/css/hero.css`.
+2. `index.html` içinde hero bölümü ve görseller için `preload` bağlantıları.
+3. Yazının arkasındaki en kötü durum için kontrast ölçümü.
+4. Sunucuyu çalıştırıp tek `h1`, CTA hedefleri, görsellerin yüklenmesi, `fetchpriority` ve `alt` kontrolü.
+
+**Kabul kriterleri:** Tek `h1`; iki CTA doğru sayfaya gidiyor; masaüstü ve telefonda farklı görsel; `fetchpriority="high"` var, `loading="lazy"` yok; yazı / arka plan kontrastı ≥ 4,5:1; telefonda tişört ve kupa görünür.
+
+**Sonuç notu:** İlk yazımda beyaz geçiş ekran genişliğinin yüzdesine göre (%40'ta) bitiyordu; tablet ve geniş ekranda yazı geçişin solduğu kısma taşıyacaktı. Geçiş, yazı alanının gerçek genişliğine göre (`max()` ve `calc()` ile) hesaplanacak şekilde düzeltildi; telefonda da yazının alt sınırına bağlandı. Yazının arkasında geçiş en az %88 beyaz; altta tamamen siyah piksel olsa bile kontrast başlıkta 10,65:1, metinde 14,61:1. Sunucu kontrolü: tek `h1`, CTA'lar `siparis.html` ve `urunler.html`'e gidiyor, görseller 70 KB ve 54 KB ile yükleniyor, `fetchpriority` ve `alt` yerinde.
