@@ -261,3 +261,35 @@ _(Hocanın Hafta 11 MOLO İstem 06'sından REFRESH'e uyarlandı.)_
 - Profiller seed çıktısıyla tutarlı.
 
 **Sonuç notu:** İlk çalıştırmada 18/18 PASS, çıkış kodu 0; profiller seed çıktısıyla birebir aynı (1.770 sipariş, aynı aylık ve kategori dağılımı). Bir kulüp tişörtü kaleminin adedi bilerek 13'ten 5'e düşürüldü: yalnızca 14 numaralı kontrol FAIL verdi; kayıt geri alındıktan sonra yeniden 18/18 PASS. Yazım sırasında profil kodunda kalan gereksiz bir parça çalıştırmadan önce sadeleştirildi.
+
+---
+
+## İSTEM 06 · Tasarım sistemi (tokens.css)
+**Parça:** Web sitesi / Front-end · **Araç:** Claude · **Tarih:** 15.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):** REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu. Logo: "refresh" yazısı ve köşede 3D bir "F5" tuşu. Hedef kitle öğrenciler, kulüpler, hediye arayanlar ve küçük esnaf; marka genç, net ve teknolojik. Veritabanı ve veri katmanı hazır; şimdi en az 5 sayfalık web sitesinin ve CRM'in ortak görsel temelini kuruyoruz.
+
+**O — Objective (Amaç):** Bütün renk, font, boşluk, köşe ve gölge değerlerini tek bir token dosyasında tanımla ve bu token'ları kullanan temel stilleri hazırla. Bu adımda sayfa, header ya da hero yapma.
+
+**S — Style (Biçim):**
+- Saf CSS değişkenleri; ek kütüphane yok.
+- Marka renkleri (5): siyah `#0E0E10`, beyaz `#FFFFFF`, lacivert `#1A2B4C`, açık gri `#F3F4F6`, F5 turuncusu `#FF6B2C`. Form ve CRM mesajları için iki durum rengi (hata, başarı).
+- Fontlar (SIL Open Font License): başlıklar Space Grotesk, gövde Inter. Dosyalar `website/assets/fonts/` altından yüklensin, Türkçe karakterler için latin-ext dahil; dosya yoksa sistem fontuna düşsün.
+- Akışkan yazı boyutları (`clamp`), 4 px tabanlı boşluk ölçeği, köşe ve gölge ölçekleri. F5 tuşunu hatırlatan sert alt gölge (`--shadow-key`).
+- Sade, okunur, gereksiz efekt yok.
+
+**T — Tone (Üslup):** Erişilebilirliğe önem veren deneyimli bir tasarım sistemi uzmanı gibi davran.
+
+**A — Audience (Kitle):** Siteyi telefondan ve bilgisayardan gezecek ziyaretçiler, CRM'i kullanacak stüdyo yöneticisi ve sonraki istemlerde bu token'ları kullanacak geliştirici.
+
+**R — Response (Çıktı):**
+1. `website/css/tokens.css`: renkler, anlamsal eşlemeler (zemin, yüzey, metin, başlık, kenarlık, odak), fontlar, yazı boyutları, satır aralıkları, boşluklar, köşeler, gölgeler, kapsayıcı genişliği, geçiş süresi.
+2. `website/css/style.css`: temel sıfırlama, gövde ve başlık stilleri, görünür klavye odağı (`:focus-visible`), koyu bölüm sınıfı, kapsayıcı ve bölüm boşlukları, birincil ve ikincil buton, kart, `visually-hidden`, "içeriğe atla" bağlantısı, form mesaj renkleri ve hareket azaltma (`prefers-reduced-motion`).
+3. Bütün metin / zemin renk çiftlerinin kontrastını hesapla; 4,5:1'in altında kalan çiftleri kullanım dışı bırak ve kuralı dosyanın başına yaz.
+4. Butonlar en az 44 px yüksekliğinde olsun; 320 px genişlikte taşma yaratacak sabit genişlik kullanılmasın.
+5. CRM de aynı `tokens.css` dosyasını kullanacak; CRM'e özel yeni renk eklenmeyecek.
+
+**Kabul kriterleri:** Tek token dosyası var; style.css'te sabit renk ya da boşluk değeri yok (hepsi token). Kullanılan bütün metin / zemin çiftleri ≥ 4,5:1. Odak çerçevesi açık ve koyu zeminde görünür.
+
+**Sonuç notu:** Kontrastlar hesaplandı: siyah/beyaz 19,28 · lacivert/beyaz 14,06 · siyah/gri 17,52 · beyaz/lacivert 14,06 · siyah/turuncu 6,79 · turuncu/lacivert 4,95 · hata/beyaz 6,57 · başarı/beyaz 5,69. Beyaz/turuncu (2,84) eşiğin altında kaldığı için birincil buton turuncu zemin + siyah yazı yapıldı, turuncu yazı açık zeminde yasaklandı, odak çerçevesi açık zeminde lacivert, koyu zeminde turuncu seçildi. Font dosyaları henüz indirilmedi (kullanıcı izni bekleniyor); o zamana kadar sistem fontu görünür.
