@@ -82,3 +82,56 @@ _(Hocanın Hafta 11 MOLO İstem 02'sinden REFRESH'e uyarlandı.)_
 - Terimler `crm-hazirlik.md` ile tutarlı olacak: aynı durum adları ve aynı tablo adları.
 
 **Sonuç notu:** İlk denemede iki belge oluşturuldu (`docs/crm-gereksinimler.md`, `docs/kpi-tanimlari.md`). Kod yazılmadı, iskelet değişmedi.
+
+---
+
+## İSTEM 03 · Ortak veritabanının ilişkisel veri modeli
+**Parça:** Veritabanı / CRM · **Araç:** Claude · **Tarih:** 15.12.2026
+_(Hocanın Hafta 11 MOLO İstem 04'ünden REFRESH'e ve SQLite'a uyarlandı.)_
+
+**C — Context (Bağlam):** REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu. Flask iskeleti hazır, gereksinimler ve KPI tanımları `docs/crm-gereksinimler.md` ile `docs/kpi-tanimlari.md` dosyalarında yazılı. Web sitesi, CRM ve yapay zekâ asistanı TEK bir SQLite veritabanını (`database/refresh.db`) paylaşacak. `backend/db.py` sunucu açılırken `database/schema.sql` dosyasını uyguluyor.
+
+**O — Objective (Amaç):** Veri varlıklarını, anahtarlarını, ilişkilerini ve doğrulama kurallarını `database/schema.sql` dosyasında tanımla. Ürün kataloğunu ekle ve ER diyagramının kaynağını hazırla. Bu adımda sentetik müşteri ya da sipariş verisi üretme.
+
+**S — Style (Biçim):**
+- SQLite yazımı kullanılacak. Her tablo `CREATE TABLE IF NOT EXISTS` ile yazılacak, böylece şema her açılışta güvenle yeniden uygulanabilir.
+- Tablo ve alan adları İngilizce snake_case, alanlardaki değerler Türkçe olacak (ör. `teslim_edildi`).
+- İlişkisel modelleme ve veri bütünlüğü ilkelerine uyulacak. İşlem verisi ile hesaplanan göstergeler ayrı tutulacak.
+- Sade ve okunur bir dosya olacak. Her tablonun üstünde tek satırlık Türkçe açıklama bulunacak.
+
+**T — Tone (Üslup):** Kıdemli bir veri mimarı gibi kesin, sistematik ve açıklayıcı davran.
+
+**A — Audience (Kitle):** YBS öğrencisi, repoyu inceleyecek öğretim üyesi ve sonraki istemlerde bu şemayı kullanacak geliştirici.
+
+**R — Response (Çıktı):**
+1. Tablolar:
+   - `customers`: customer_id, created_at, customer_type (bireysel / ogrenci_kulup / esnaf), acquisition_channel (instagram / kampus / tavsiye / web / magaza), display_name, email, phone, status (aktif / pasif), is_synthetic.
+   - `products`: product_id, product_name, category (tekstil / hediyelik / kagit_baski / hizmet), current_price_kurus, min_quantity, active.
+   - `orders`: order_id, customer_id, order_date, due_date, appointment_time, order_status (beklemede / onaylandi / hazir / teslim_edildi / iptal), sales_channel (web_form / magaza / asistan / telefon), design_note, is_synthetic.
+   - `order_items`: order_item_id, order_id, product_id, quantity, unit_price_at_sale_kurus, discount_kurus, is_free_reprint.
+   - `interactions`: interaction_id, customer_id, interaction_date, channel, interaction_type, notes.
+   - `tickets`: ticket_id, customer_id (boş olabilir), related_order_id (boş olabilir), source (iletisim_formu / magaza / asistan), sender_name, sender_email, subject, message, category (soru / sikayet / baski_hatasi / teklif), priority (dusuk / normal / yuksek), status (acik / islemde / cozuldu), assigned_to, created_at, resolved_at, is_synthetic.
+   - `campaigns`: campaign_id, campaign_name, target_segment, start_date, end_date, channel, budget_kurus.
+   - `campaign_events`: event_id, campaign_id, customer_id, event_date, event_type (gonderildi / acildi / siparise_dondu).
+   - `consents`: consent_id, customer_id, channel (eposta / sms), permission_status (verildi / geri_alindi), source, updated_at.
+   - `admin_users`: admin_id, email, password_hash, role, created_at. Bu adımda yalnızca tablo kurulacak, hesap eklenmeyecek.
+2. Kurallar:
+   - Birincil ve yabancı anahtarlar açıkça tanımlanacak. Bir müşterinin çok siparişi, bir siparişin çok kalemi olabilecek.
+   - Durum, kategori ve kanal alanları `CHECK` ile yalnızca yukarıdaki değerleri kabul edecek.
+   - Tarihler ISO 8601 metin olarak saklanacak.
+   - Para tutarları kuruş cinsinden tamsayı olacak. Negatif tutar ve sıfır ya da negatif adet `CHECK` ile engellenecek.
+   - Sipariş toplamı saklanmayacak, kalemlerden hesaplanacak. Hiçbir KPI tablo alanı olarak tutulmayacak.
+   - `is_synthetic` alanı 0 veya 1 olacak.
+   - E-posta girilmişse `customers` tablosunda benzersiz olacak. Siteden aynı e-postayla gelen kişi aynı müşteriye bağlanacak.
+   - Sık sorgulanan alanlara index eklenecek: sipariş tarihi, müşteri, durum, talep durumu.
+3. Ürün kataloğu (`INSERT OR IGNORE`, sabit ID'lerle): 1 Tişört baskı (tekstil, 350 TL) · 2 Hoodie baskı (tekstil, 650 TL) · 3 Kulüp toplu tişört, adet (tekstil, 280 TL, en az 10) · 4 Kupa (hediyelik, 180 TL) · 5 Kanvas tablo 30x40 (hediyelik, 450 TL) · 6 Poster A3 (kagit_baski, 120 TL) · 7 Poster A2 (kagit_baski, 200 TL) · 8 Sticker seti 20 adet (kagit_baski, 90 TL) · 9 Fotoğraf restorasyonu + baskı (hizmet, 250 TL) · 10 Yapay zekâ tasarım seansı 30 dk (hizmet, 150 TL). Diğerlerinde en az adet 1.
+4. `database/er-diagram.md`: Mermaid `erDiagram` ile bütün tablolar ve ilişkiler, altında kısa bir açıklama. GitHub bu dosyayı diyagram olarak gösterir.
+5. Bitince şemayı boş bir veritabanına uygulayıp kontrol et: 10 tablo oluşuyor, 10 ürün ekleniyor, yabancı anahtar ve `CHECK` ihlalleri reddediliyor. Test için eklenen deneme kayıtları silinecek.
+
+**Kabul kriterleri:**
+- `python app.py` açılınca `refresh.db` 10 tabloyla oluşuyor ve `products` tablosunda 10 ürün var.
+- Şema ikinci kez uygulandığında hata vermiyor ve ürünler çoğalmıyor.
+- Negatif fiyat, geçersiz durum ya da olmayan bir müşteriye bağlı sipariş eklenemiyor.
+- ER diyagramı GitHub'da görüntülenebiliyor.
+
+**Sonuç notu:** Şema bellek içi bir veritabanında iki kez uygulandı: 10 tablo, 10 ürün, ürünler çoğalmadı. 10 hatalı kayıt denemesinin hepsi reddedildi (negatif fiyat, geçersiz durum, olmayan müşteri/ürün, adet 0, indirim > tutar, teslim tarihi siparişten önce, aynı e-posta, çözüm tarihi açılıştan önce, geçersiz is_synthetic). İlk test betiğinde benim hatam vardı (geçerli bir kaydı "reddedilmeli" diye yazmıştım), betik düzeltilip yeniden çalıştırıldı. `interactions` tablosunun kanal ve tür değerleri istemde verilmediği için `telefon / magaza / eposta / instagram / crm_notu` ve `bilgi / takip / not / sikayet` olarak belirlendi.

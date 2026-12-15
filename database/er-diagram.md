@@ -1,0 +1,117 @@
+# REFRESH · Varlık-İlişki (ER) Diyagramı
+
+Kaynak şema: [`schema.sql`](schema.sql). Web sitesi, CRM ve yapay zekâ asistanı bu tek veritabanını kullanır.
+
+```mermaid
+erDiagram
+    customers ||--o{ orders : "verir"
+    orders ||--|{ order_items : "içerir"
+    products ||--o{ order_items : "satılır"
+    customers ||--o{ interactions : "temas"
+    customers |o--o{ tickets : "açar"
+    orders |o--o{ tickets : "ilgili"
+    campaigns ||--o{ campaign_events : "üretir"
+    customers ||--o{ campaign_events : "hedeflenir"
+    customers ||--o{ consents : "izin verir"
+
+    customers {
+        int customer_id PK
+        text created_at
+        text customer_type
+        text acquisition_channel
+        text display_name
+        text email "benzersiz, boş olabilir"
+        text phone
+        text status
+        int is_synthetic
+    }
+    products {
+        int product_id PK
+        text product_name
+        text category
+        int current_price_kurus
+        int min_quantity
+        int active
+    }
+    orders {
+        int order_id PK
+        int customer_id FK
+        text order_date
+        text due_date
+        text appointment_time
+        text order_status
+        text sales_channel
+        text design_note
+        int is_synthetic
+    }
+    order_items {
+        int order_item_id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        int unit_price_at_sale_kurus
+        int discount_kurus
+        int is_free_reprint
+    }
+    interactions {
+        int interaction_id PK
+        int customer_id FK
+        text interaction_date
+        text channel
+        text interaction_type
+        text notes
+    }
+    tickets {
+        int ticket_id PK
+        int customer_id FK "boş olabilir"
+        int related_order_id FK "boş olabilir"
+        text source
+        text subject
+        text message
+        text category
+        text priority
+        text status
+        text assigned_to
+        text created_at
+        text resolved_at
+        int is_synthetic
+    }
+    campaigns {
+        int campaign_id PK
+        text campaign_name
+        text target_segment
+        text start_date
+        text end_date
+        text channel
+        int budget_kurus
+    }
+    campaign_events {
+        int event_id PK
+        int campaign_id FK
+        int customer_id FK
+        text event_date
+        text event_type
+    }
+    consents {
+        int consent_id PK
+        int customer_id FK
+        text channel
+        text permission_status
+        text source
+        text updated_at
+    }
+    admin_users {
+        int admin_id PK
+        text email
+        text password_hash
+        text role
+        text created_at
+    }
+```
+
+## Kısa açıklama
+
+- Bir müşterinin çok siparişi, bir siparişin çok kalemi olabilir. Sipariş tutarı kalemlerden hesaplanır, tabloda saklanmaz.
+- "Bize Ulaşın" mesajları `tickets` tablosuna `source = iletisim_formu` olarak düşer. Mesajı gönderen kişi henüz müşteri değilse `customer_id` boş kalır.
+- Gerçek kayıtlar (`is_synthetic = 0`) ile sentetik kayıtlar (`is_synthetic = 1`) aynı tablolarda durur ve bu alanla ayrılır.
+- `admin_users` diğer tablolardan bağımsızdır; yalnızca CRM girişi için kullanılır.
