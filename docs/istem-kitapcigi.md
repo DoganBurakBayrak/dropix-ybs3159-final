@@ -293,3 +293,28 @@ _(Hocanın Hafta 11 MOLO İstem 06'sından REFRESH'e uyarlandı.)_
 **Kabul kriterleri:** Tek token dosyası var; style.css'te sabit renk ya da boşluk değeri yok (hepsi token). Kullanılan bütün metin / zemin çiftleri ≥ 4,5:1. Odak çerçevesi açık ve koyu zeminde görünür.
 
 **Sonuç notu:** Kontrastlar hesaplandı: siyah/beyaz 19,28 · lacivert/beyaz 14,06 · siyah/gri 17,52 · beyaz/lacivert 14,06 · siyah/turuncu 6,79 · turuncu/lacivert 4,95 · hata/beyaz 6,57 · başarı/beyaz 5,69. Beyaz/turuncu (2,84) eşiğin altında kaldığı için birincil buton turuncu zemin + siyah yazı yapıldı, turuncu yazı açık zeminde yasaklandı, odak çerçevesi açık zeminde lacivert, koyu zeminde turuncu seçildi. Font dosyaları henüz indirilmedi (kullanıcı izni bekleniyor); o zamana kadar sistem fontu görünür.
+
+---
+
+## İSTEM 06-R1 · Tasarım sistemi: sistem fontlarına geçiş
+**Parça:** Web sitesi / Front-end · **Araç:** Claude · **Tarih:** 15.12.2026
+
+**C — Context (Bağlam):** İstem 06'da Space Grotesk ve Inter fontları `website/assets/fonts/` altından yüklenecek şekilde tanımlandı, ancak font dosyalarını projeye indirmemeye karar verdim. Dosyalar olmadan `@font-face` kuralları her açılışta bulunamayan dosya isteği üretiyor ve başlık ile gövde aynı yedek fontla görünüyor.
+
+**O — Objective (Amaç):** İndirme gerektirmeden iki ayrı fontu koruyacak şekilde token dosyasını düzelt.
+
+**S — Style (Biçim):** Yalnızca `tokens.css`'teki font kısmı değişecek; renk, boşluk ve diğer token'lar aynen kalacak. Bilgisayarda hazır gelen sistem fontları kullanılacak.
+
+**T — Tone (Üslup):** Sade çözümü seçen, erişilebilirliğe önem veren bir front-end geliştiricisi gibi davran.
+
+**A — Audience (Kitle):** Siteyi kendi bilgisayarımdan sunacağım öğretim üyesi ve ziyaretçiler.
+
+**R — Response (Çıktı):**
+1. `@font-face` kurallarını kaldır.
+2. Başlık fontu: Bahnschrift (Windows 10 ve sonrasında hazır, teknolojik görünüm); yoksa DIN Alternate, Segoe UI, system-ui.
+3. Gövde fontu: Segoe UI; yoksa system-ui, -apple-system, Helvetica Neue, Arial.
+4. Dosyanın başına bu kararı tek satırla not et.
+
+**Kabul kriterleri:** Font dosyası isteği yok; Windows'ta başlık ve gövde iki farklı fontla görünüyor; diğer token'lar değişmedi.
+
+**Sonuç notu:** `@font-face` kuralları kaldırıldı, font token'ları sistem fontlarına çevrildi. Bilinen sınır: Bahnschrift yalnızca Windows'ta var; site Mac'te açılırsa başlıklar sistem fontuyla görünür. Gerekirse ileride font dosyaları projeye eklenerek düzeltilebilir.
