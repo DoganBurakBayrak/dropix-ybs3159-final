@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <rect x="3" y="9" width="42" height="36" rx="8" fill="#0E0E10"/>
+  <rect x="3" y="3" width="42" height="36" rx="8" fill="#FF6B2C" stroke="#0E0E10" stroke-width="2"/>
+  <text x="24" y="28" fill="#0E0E10" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="18" font-weight="700" text-anchor="middle">F5</text>
+</svg>

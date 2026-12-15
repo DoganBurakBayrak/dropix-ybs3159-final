@@ -42,7 +42,6 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 ## İSTEM 02 · CRM gereksinim analizi ve KPI tanımları
 **Parça:** CRM · **Araç:** Claude · **Tarih:** 15.12.2026
-_(Hocanın Hafta 11 MOLO İstem 02'sinden REFRESH'e uyarlandı.)_
 
 **C — Context (Bağlam):** REFRESH'in proje iskeleti kuruldu: Flask sunucusu siteyi `/`, CRM'i `/admin`, API'yi `/api` altında sunuyor. Site, CRM ve asistan tek bir SQLite veritabanını paylaşıyor. REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu. İşlem birimi sipariş, bir siparişte birden çok ürün kalemi olabiliyor.
 
@@ -87,7 +86,6 @@ _(Hocanın Hafta 11 MOLO İstem 02'sinden REFRESH'e uyarlandı.)_
 
 ## İSTEM 03 · Ortak veritabanının ilişkisel veri modeli
 **Parça:** Veritabanı / CRM · **Araç:** Claude · **Tarih:** 15.12.2026
-_(Hocanın Hafta 11 MOLO İstem 04'ünden REFRESH'e ve SQLite'a uyarlandı.)_
 
 **C — Context (Bağlam):** REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu. Flask iskeleti hazır, gereksinimler ve KPI tanımları `docs/crm-gereksinimler.md` ile `docs/kpi-tanimlari.md` dosyalarında yazılı. Web sitesi, CRM ve yapay zekâ asistanı TEK bir SQLite veritabanını (`database/refresh.db`) paylaşacak. `backend/db.py` sunucu açılırken `database/schema.sql` dosyasını uyguluyor.
 
@@ -140,7 +138,7 @@ _(Hocanın Hafta 11 MOLO İstem 04'ünden REFRESH'e ve SQLite'a uyarlandı.)_
 
 ## İSTEM 04 · Sentetik CRM verisi üretimi
 **Parça:** Veritabanı / CRM · **Araç:** Claude · **Tarih:** 15.12.2026
-_(Hocanın Hafta 11 MOLO İstem 05'inden REFRESH'e ve Python'a uyarlandı.)_
+
 
 **C — Context (Bağlam):** REFRESH'in ortak SQLite şeması hazır (`database/schema.sql`, 10 tablo, 10 ürün). Gerçek müşteri verisi kullanmadan CRM'in bütün işlevlerini test etmek ve grafiklerin anlamlı görünmesi için sentetik veri üreteceğiz. Veri dönemi 1 Ocak – 14 Aralık 2026. Bu tarihten sonra siteden gelecek gerçek test kayıtları (`is_synthetic = 0`) sentetik verinin yanında görünecek. Bütün sentetik veriler kurgusaldır.
 
@@ -209,7 +207,6 @@ _(Hocanın Hafta 11 MOLO İstem 05'inden REFRESH'e ve Python'a uyarlandı.)_
 
 ## İSTEM 05 · Veri kalitesi denetimi
 **Parça:** Veritabanı / CRM · **Araç:** Claude · **Tarih:** 15.12.2026
-_(Hocanın Hafta 11 MOLO İstem 06'sından REFRESH'e uyarlandı.)_
 
 **C — Context (Bağlam):** REFRESH'in ortak SQLite veritabanında sentetik müşteri, sipariş, kampanya ve destek kayıtları oluşturuldu (`database/seed/seed.py`, seed 20261215). Yakında siteden gelen gerçek kayıtlar da aynı tablolara yazılacak. CRM dashboard'u bu veriden hesaplanacağı için önce verinin güvenilir olduğunu kanıtlamamız gerekiyor. CRM arayüzü henüz kurulmadı.
 
@@ -292,7 +289,7 @@ _(Hocanın Hafta 11 MOLO İstem 06'sından REFRESH'e uyarlandı.)_
 
 **Kabul kriterleri:** Tek token dosyası var; style.css'te sabit renk ya da boşluk değeri yok (hepsi token). Kullanılan bütün metin / zemin çiftleri ≥ 4,5:1. Odak çerçevesi açık ve koyu zeminde görünür.
 
-**Sonuç notu:** Kontrastlar hesaplandı: siyah/beyaz 19,28 · lacivert/beyaz 14,06 · siyah/gri 17,52 · beyaz/lacivert 14,06 · siyah/turuncu 6,79 · turuncu/lacivert 4,95 · hata/beyaz 6,57 · başarı/beyaz 5,69. Beyaz/turuncu (2,84) eşiğin altında kaldığı için birincil buton turuncu zemin + siyah yazı yapıldı, turuncu yazı açık zeminde yasaklandı, odak çerçevesi açık zeminde lacivert, koyu zeminde turuncu seçildi. Font dosyaları henüz indirilmedi (kullanıcı izni bekleniyor); o zamana kadar sistem fontu görünür.
+**Sonuç notu:** Kontrastlar hesaplandı: siyah/beyaz 19,28 · lacivert/beyaz 14,06 · siyah/gri 17,52 · beyaz/lacivert 14,06 · siyah/turuncu 6,79 · turuncu/lacivert 4,95 · hata/beyaz 6,57 · başarı/beyaz 5,69. Beyaz/turuncu (2,84) eşiğin altında kaldığı için birincil buton turuncu zemin + siyah yazı yapıldı, turuncu yazı açık zeminde yasaklandı, odak çerçevesi açık zeminde lacivert, koyu zeminde turuncu seçildi. Font dosyaları henüz indirilmedi (font indirme kararı henüz verilmedi); o zamana kadar sistem fontu görünür.
 
 ---
 
@@ -318,3 +315,36 @@ _(Hocanın Hafta 11 MOLO İstem 06'sından REFRESH'e uyarlandı.)_
 **Kabul kriterleri:** Font dosyası isteği yok; Windows'ta başlık ve gövde iki farklı fontla görünüyor; diğer token'lar değişmedi.
 
 **Sonuç notu:** `@font-face` kuralları kaldırıldı, font token'ları sistem fontlarına çevrildi. Bilinen sınır: Bahnschrift yalnızca Windows'ta var; site Mac'te açılırsa başlıklar sistem fontuyla görünür. Gerekirse ileride font dosyaları projeye eklenerek düzeltilebilir.
+
+---
+
+## İSTEM 07 · Ortak header, menü, mobil menü, footer ve logo
+**Parça:** Web sitesi / Front-end · **Araç:** Claude · **Tarih:** 15.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):** REFRESH'in tasarım sistemi hazır (`tokens.css`, `style.css`). Marka: "refresh" yazısı ve köşede turuncu 3D bir "F5" tuşu; renkler siyah, beyaz, lacivert, açık gri ve turuncu. Site çok sayfalı olacak ve her sayfa ayrı bir HTML dosyası. Şimdi bütün sayfalarda ortak olan parçaları kuruyoruz; sayfa içerikleri sonraki istemlerde yazılacak.
+
+**O — Objective (Amaç):** 6 sayfanın dosyalarını ortak header, menü, mobil menü ve footer ile oluştur; markanın logosunu hazırla.
+
+**S — Style (Biçim):**
+- HTML + CSS + Vanilla JS; ek kütüphane yok. Bütün değerler `tokens.css`'ten.
+- Sayfalar: `index.html`, `hakkimizda.html`, `urunler.html`, `galeri.html`, `siparis.html`, `iletisim.html`.
+- Header: solda logo, ortada sayfa bağlantıları (Ana Sayfa, Hakkımızda, Ürünler, Galeri, İletişim), sağda turuncu "Sipariş Ver" butonu. Bulunulan sayfa `aria-current="page"` ile işaretli ve görsel olarak belli.
+- Mobil menü: dar ekranda "☰" butonuyla açılıp kapanır; `aria-expanded` güncellenir; Esc ile kapanır ve odak butona döner; bağlantıya tıklayınca kapanır. JavaScript çalışmazsa menü gizlenmez, alt satıra iner. Kod `js/nav.js` dosyasında.
+- Footer: logo, slogan ("Fikrini yenile, aynı gün bas."), çalışma saatleri (Pzt–Cmt 10:00–20:00, Pazar kapalı), "16:00'ya kadar gelen sipariş aynı gün hazır", adres yalnızca "Bandırma Merkez", sayfa bağlantıları ve kurgusal girişim olduğunu belirten kısa not. Gerçek telefon ya da e-posta yok; onun yerine iletişim formuna bağlantı.
+- Logo: "refresh" yazısı + turuncu 3D F5 tuşu, kendimiz çizdiğimiz SVG (lisans sorunu yok). Ayrıca yalnızca F5 tuşundan oluşan favicon.
+
+**T — Tone (Üslup):** Erişilebilirliğe önem veren, sade çözüm seven bir front-end geliştiricisi gibi davran.
+
+**A — Audience (Kitle):** Siteyi telefondan ve bilgisayardan gezen ziyaretçiler (öğrenciler, kulüpler, hediye arayanlar, esnaf) ve klavyeyle gezinen kullanıcılar.
+
+**R — Response (Çıktı):**
+1. `website/assets/brand/logo.svg` ve `favicon.svg`.
+2. Header, menü, mobil menü ve footer stilleri `style.css` içinde.
+3. `website/js/nav.js`.
+4. 6 sayfa dosyası: her birinde ortak header ve footer, "içeriğe atla" bağlantısı, sayfaya özel `<title>` ve açıklama, yalnızca bir `h1` ve tek cümlelik gerçek bir giriş metni (lorem ipsum yok).
+5. Sunucuyu çalıştırıp bütün sayfaların ve bağlantıların açıldığını, her sayfada tek `h1` olduğunu ve `aria-current`'ın doğru sayfada durduğunu kontrol et.
+
+**Kabul kriterleri:** 6 sayfa 200 dönüyor; kırık bağlantı ya da dosya yok; her sayfada tek `h1`; menü işareti doğru; mobil menü klavyeyle açılıp Esc ile kapanıyor; 320 px'te yatay taşma yok.
+
+**Sonuç notu:** 6 sayfa ve bütün CSS / JS / ikon dosyaları 200 döndü; kırık bağlantı yok; her sayfada 1 `h1` ve `aria-current` doğru sayfada (Sipariş sayfasında "Sipariş Ver" butonu işaretli). Logo header'da ve footer'da satır içi SVG olarak kullanıldı, böylece koyu footer'da yazı beyaz görünüyor. Menüde bulunulan sayfa turuncu yerine lacivert alt çizgiyle işaretlendi, çünkü turuncunun beyaz zeminde kontrastı yetersiz. 320 px görünümü tarayıcıda elle kontrol edilecek.
