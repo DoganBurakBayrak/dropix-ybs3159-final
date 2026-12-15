@@ -135,3 +135,72 @@ _(Hocanın Hafta 11 MOLO İstem 04'ünden REFRESH'e ve SQLite'a uyarlandı.)_
 - ER diyagramı GitHub'da görüntülenebiliyor.
 
 **Sonuç notu:** Şema bellek içi bir veritabanında iki kez uygulandı: 10 tablo, 10 ürün, ürünler çoğalmadı. 10 hatalı kayıt denemesinin hepsi reddedildi (negatif fiyat, geçersiz durum, olmayan müşteri/ürün, adet 0, indirim > tutar, teslim tarihi siparişten önce, aynı e-posta, çözüm tarihi açılıştan önce, geçersiz is_synthetic). İlk test betiğinde benim hatam vardı (geçerli bir kaydı "reddedilmeli" diye yazmıştım), betik düzeltilip yeniden çalıştırıldı. `interactions` tablosunun kanal ve tür değerleri istemde verilmediği için `telefon / magaza / eposta / instagram / crm_notu` ve `bilgi / takip / not / sikayet` olarak belirlendi.
+
+---
+
+## İSTEM 04 · Sentetik CRM verisi üretimi
+**Parça:** Veritabanı / CRM · **Araç:** Claude · **Tarih:** 15.12.2026
+_(Hocanın Hafta 11 MOLO İstem 05'inden REFRESH'e ve Python'a uyarlandı.)_
+
+**C — Context (Bağlam):** REFRESH'in ortak SQLite şeması hazır (`database/schema.sql`, 10 tablo, 10 ürün). Gerçek müşteri verisi kullanmadan CRM'in bütün işlevlerini test etmek ve grafiklerin anlamlı görünmesi için sentetik veri üreteceğiz. Veri dönemi 1 Ocak – 14 Aralık 2026. Bu tarihten sonra siteden gelecek gerçek test kayıtları (`is_synthetic = 0`) sentetik verinin yanında görünecek. Bütün sentetik veriler kurgusaldır.
+
+**O — Objective (Amaç):** Gerçekçi baskı stüdyosu örüntülerine sahip, ilişkisel olarak tutarlı ve aynı seed ile birebir yeniden üretilebilen sentetik veri oluştur.
+
+**S — Style (Biçim):**
+- `database/seed/seed.py` adında deterministik bir Python betiği olacak. Yalnızca standart kütüphane kullanılacak (`random`, `sqlite3`, `datetime`). Veritabanı bağlantısı için `backend/db.py` kullanılacak.
+- Veri konuşmaya dökülmeyecek, betik doğrudan veritabanına yazacak.
+- Oranlar ve hacimler betiğin başında okunur sabitler olarak tanımlanacak.
+- Kod sade olacak, yorumlar Türkçe ve kısa.
+
+**T — Tone (Üslup):** Deneyimli bir veri mühendisi ve veri kalitesi uzmanı gibi davran. Tutarlılığı ve test edilebilirliği önceliklendir.
+
+**A — Audience (Kitle):** YBS öğrencisi, repoyu inceleyecek öğretim üyesi ve CRM'de analiz yapacak stüdyo yöneticisi.
+
+**R — Response (Çıktı):**
+1. **Şema eki:** Sentetik kampanyalar ayırt edilebilsin diye `campaigns` tablosuna `is_synthetic` alanı eklenecek. Mevcut `refresh.db` dosyasında yalnızca ürünler olduğu için silinip yeniden oluşturulacak.
+2. **Hedef hacimler:** 600 müşteri · yaklaşık 1.800 sipariş, her siparişte en az bir kalem · 150 etkileşim · 100 destek talebi · 6 kampanya ve bunlara bağlı kampanya olayları · iletişim izni kayıtları.
+3. **Müşteriler:**
+   - Adlar "Müşteri 0001" … "Müşteri 0600" biçiminde olacak. E-posta ve telefon boş kalacak, `is_synthetic = 1`.
+   - Müşteri tipleri: yaklaşık %50 öğrenci / kulüp, %35 bireysel, %15 esnaf.
+   - Kayıt tarihi, müşterinin ilk temas günü olacak. Müşterilerin yaklaşık %10'u yalnızca mesaj ya da bülten bırakmış, siparişi olmayan kişiler olacak.
+4. **Sipariş sıklığı:** Yaklaşık %45 müşteri tek sipariş, %30 müşteri 2–3 sipariş, %15 müşteri 4–6 sipariş, %10 müşteri 7–15 sipariş verecek (çoğunlukla kulüpler ve esnaf). Bazı müşteriler uzun süre sipariş vermeyerek pasif kalacak.
+5. **Takvim kuralları:**
+   - Sipariş, müşterinin kayıt tarihinden önce olamaz. Son sipariş tarihi 14 Aralık 2026.
+   - Pazar günü sipariş yok. Sipariş saatleri 10:00–19:59 arası.
+   - 16:00'dan önce gelen siparişin teslim tarihi aynı gün, sonra gelenin ertesi iş günü (Pazar atlanır).
+6. **Mevsimsellik (mutlak kural değil, eğilim):** Şubat'ta kupa ve kanvas, Mayıs'ta hediye ürünleri, Eylül–Ekim'de kulüp tişörtü ve hoodie, Aralık'ta hediye ürünleri yoğun. Temmuz–Ağustos düşük. Cumartesi günleri daha yoğun.
+7. **Müşteri tipine göre ürün eğilimi:** Öğrenci / kulüp: tişört, hoodie, kulüp toplu tişört (en az 10 adet), sticker, poster. Bireysel: kupa, kanvas, restorasyon, tişört. Esnaf: poster, sticker, tasarım seansı.
+8. **Fiyat ve durum kuralları:**
+   - Kalemlerde satış anındaki fiyat ürün fiyatına eşit olacak.
+   - Siparişlerin yaklaşık %10'unda kampanya indirimi olacak (%10–15 arası). Negatif tutar oluşmayacak.
+   - Sipariş durumları: yaklaşık %5 iptal. Son 3 günün siparişlerinin bir kısmı açık kalacak (beklemede / onaylandı / hazır), geri kalanların hepsi teslim edildi.
+   - Satış kanalları: yaklaşık %50 mağaza, %25 web formu, %15 telefon, %10 asistan.
+9. **Baskı hataları:** Siparişlerin yaklaşık %2'sinde baskı hatası olacak. Bu siparişler için `baski_hatasi` kategorisinde bir destek talebi açılacak ve aynı siparişe ücretsiz yeniden basım kalemi eklenecek: `is_free_reprint = 1`, birim fiyat 0.
+10. **Destek talepleri:**
+    - Kategoriler: soru, şikâyet, teklif ve baskı hatası. Kaynaklar: iletişim formu, mağaza ve asistan.
+    - Talepler sentetik müşterilere ve varsa ilgili siparişe bağlanacak.
+    - Eski talepler çözülmüş olacak ve çözüm tarihi açılış tarihinden sonra olacak. Son iki haftanın bir kısmı açık ya da işlemde kalacak.
+    - `assigned_to` alanında kişi adı değil görev adı olacak: Tezgâh, Tasarım, Yönetici.
+11. **Kampanyalar ve izinler:**
+    - 6 kampanya mevsimlere bağlı olacak: Sevgililer Günü Kupa (Şubat), Anneler Günü Kanvas (Mayıs), Mezuniyet Hoodie (Haziran), Yaz Sticker (Temmuz), Yeni Dönem Kulüp Tişörtü (Eylül), Yılbaşı Hediye (1–14 Aralık).
+    - Kampanya olaylarının tarihleri kampanya dönemi içinde olacak.
+    - Kampanyalar yalnızca e-posta ya da SMS izni olan müşterilere gidecek.
+    - "Siparişe döndü" olayı yalnızca o müşterinin kampanya döneminde gerçekten bir siparişi varsa yazılacak.
+    - İzin dağılımı: müşterilerin yaklaşık %55'inde e-posta, %30'unda SMS izni olacak. Bir kısmı izni geri almış olacak.
+12. **Yeniden çalıştırma:**
+    - Betik tekrar çalıştırıldığında yalnızca sentetik kayıtları ve onlara bağlı alt kayıtları silip yeniden üretecek.
+    - Gerçek kayıtlara (`is_synthetic = 0`) ve ürün kataloğuna dokunmayacak.
+    - Sabit seed `20261215` kullanılacak. İsteğe bağlı `--end YYYY-MM-DD` parametresiyle bitiş tarihi sunum gününe kaydırılabilecek. Parametre verilmezse 2026-12-14 kullanılacak.
+13. **Veri profili:** Üretim sonunda kısa bir özet yazdırılacak: tablo başına kayıt sayısı, aylara göre sipariş, sipariş durum dağılımı, kategori bazında net satış, müşteri başına sipariş dağılımı.
+14. **Kullanım ve yasaklar:**
+    - Betik `python database/seed/seed.py` komutuyla çalışacak. README'deki çalıştırma adımlarına eklenecek.
+    - Segmentler rastgele etiket olarak üretilmeyecek, davranıştan hesaplanacak.
+    - Gerçek kişi adı, adres, telefon ya da e-posta üretilmeyecek.
+
+**Kabul kriterleri:**
+- Betik hatasız çalışıyor ve hacimler hedefe yakın çıkıyor.
+- Aynı seed ile iki kez çalıştırıldığında sayılar ve toplam net satış birebir aynı çıkıyor.
+- Pazar günü sipariş yok, kulüp tişörtü adedi her yerde 10 veya üstü, iptal siparişler satışa girmiyor.
+- Elle eklenen gerçek bir test kaydı betik yeniden çalıştıktan sonra yerinde duruyor.
+
+**Sonuç notu:** İlk çalıştırmada veri tutarlıydı ama gerçekçi değildi: tekrar siparişler birikerek Ocak 42 / Ekim 278 gibi aşırı bir artış yaratıyordu ve kulüp siparişleri (10–40 adet) geliri tekstile yığıyordu. Yeni müşteriler yılın başına doğru biraz daha sık dağıtıldı, kulüp adedi 10–25 ile sınırlandı. Son sonuç: 600 müşteri, 1.770 sipariş, 2.427 kalem, 100 talep (33'ü baskı hatası), 6 kampanya, 765 kampanya olayı, 495 izin kaydı. Aynı seed ile iki çalıştırma birebir aynı çıktı verdi. Elle eklenen gerçek kayıt yeniden üretimden sonra yerinde kaldı (test kaydı sonra silindi). Pazar siparişi, saat dışı sipariş, 10'dan az kulüp tişörtü, kayıttan önce sipariş, izinsiz kampanya olayı, dönem dışı olay ve yabancı anahtar ihlali sayıları 0; ücretsiz yeniden basımların geliri 0. Test sırasında PowerShell'in tırnakları bozması nedeniyle kontroller Bash ile yeniden çalıştırıldı.

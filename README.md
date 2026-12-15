@@ -17,8 +17,13 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için 
    pip install -r requirements.txt
    ```
 4. `.env.example` dosyasını `.env` adıyla kopyalayın ve değerleri doldurun.
-5. Sunucuyu başlatın:
+5. Sentetik CRM verisini üretin (sabit seed; siteden gelen gerçek kayıtlara dokunmaz):
+   ```
+   python database/seed/seed.py
+   ```
+   Bitiş tarihini kaydırmak için: `python database/seed/seed.py --end 2026-12-19`
+6. Sunucuyu başlatın:
    ```
    python app.py
    ```
-6. Tarayıcıda açın: site `http://localhost:5000`, CRM `http://localhost:5000/admin`.
+7. Tarayıcıda açın: site `http://localhost:5000`, CRM `http://localhost:5000/admin`.

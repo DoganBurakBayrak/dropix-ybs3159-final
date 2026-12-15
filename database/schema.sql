@@ -115,6 +115,7 @@ CREATE TABLE IF NOT EXISTS campaigns (
     end_date             TEXT    NOT NULL,
     channel              TEXT    NOT NULL CHECK (channel IN ('eposta', 'sms', 'instagram')),
     budget_kurus         INTEGER NOT NULL DEFAULT 0 CHECK (budget_kurus >= 0),
+    is_synthetic         INTEGER NOT NULL DEFAULT 0 CHECK (is_synthetic IN (0, 1)),
     CHECK (end_date >= start_date)
 );
 
