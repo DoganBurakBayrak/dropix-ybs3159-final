@@ -204,3 +204,60 @@ _(Hocanın Hafta 11 MOLO İstem 05'inden REFRESH'e ve Python'a uyarlandı.)_
 - Elle eklenen gerçek bir test kaydı betik yeniden çalıştıktan sonra yerinde duruyor.
 
 **Sonuç notu:** İlk çalıştırmada veri tutarlıydı ama gerçekçi değildi: tekrar siparişler birikerek Ocak 42 / Ekim 278 gibi aşırı bir artış yaratıyordu ve kulüp siparişleri (10–40 adet) geliri tekstile yığıyordu. Yeni müşteriler yılın başına doğru biraz daha sık dağıtıldı, kulüp adedi 10–25 ile sınırlandı. Son sonuç: 600 müşteri, 1.770 sipariş, 2.427 kalem, 100 talep (33'ü baskı hatası), 6 kampanya, 765 kampanya olayı, 495 izin kaydı. Aynı seed ile iki çalıştırma birebir aynı çıktı verdi. Elle eklenen gerçek kayıt yeniden üretimden sonra yerinde kaldı (test kaydı sonra silindi). Pazar siparişi, saat dışı sipariş, 10'dan az kulüp tişörtü, kayıttan önce sipariş, izinsiz kampanya olayı, dönem dışı olay ve yabancı anahtar ihlali sayıları 0; ücretsiz yeniden basımların geliri 0. Test sırasında PowerShell'in tırnakları bozması nedeniyle kontroller Bash ile yeniden çalıştırıldı.
+
+---
+
+## İSTEM 05 · Veri kalitesi denetimi
+**Parça:** Veritabanı / CRM · **Araç:** Claude · **Tarih:** 15.12.2026
+_(Hocanın Hafta 11 MOLO İstem 06'sından REFRESH'e uyarlandı.)_
+
+**C — Context (Bağlam):** REFRESH'in ortak SQLite veritabanında sentetik müşteri, sipariş, kampanya ve destek kayıtları oluşturuldu (`database/seed/seed.py`, seed 20261215). Yakında siteden gelen gerçek kayıtlar da aynı tablolara yazılacak. CRM dashboard'u bu veriden hesaplanacağı için önce verinin güvenilir olduğunu kanıtlamamız gerekiyor. CRM arayüzü henüz kurulmadı.
+
+**O — Objective (Amaç):** Veri bütünlüğü testleri, iş kuralı denetimleri ve dağılım profilleri üreten, tekrar tekrar çalıştırılabilen bir denetim betiği geliştir.
+
+**S — Style (Biçim):**
+- Test odaklı veri mühendisliği yaklaşımı kullanılacak.
+- `database/check_data.py` dosyası olacak. Yalnızca standart kütüphane kullanılacak, veritabanı bağlantısı için `backend/db.py` kullanılacak.
+- Her kontrol ayrı ve okunur bir SQL sorgusu olacak, sonucu PASS / FAIL olarak ve ihlal sayısıyla gösterilecek.
+- Kontroller `run_checks()` adlı bir fonksiyonla liste olarak da döndürülecek. Böylece ileride CRM'deki Veri Kalitesi paneli aynı fonksiyonu kullanabilecek.
+
+**T — Tone (Üslup):** Eleştirel, dikkatli ve kanıta dayalı davran. Sorunları gizleme, yalnızca geçen testleri gösterme.
+
+**A — Audience (Kitle):** CRM'i geliştiren YBS öğrencisi, repoyu inceleyecek öğretim üyesi ve veri kalitesinden sorumlu analist.
+
+**R — Response (Çıktı):**
+1. **Genel kontroller:**
+   1. Birincil anahtar benzersizliği.
+   2. Eksik zorunlu alan, ör. ad, tarih, durum.
+   3. Yabancı anahtar tutarlılığı (`PRAGMA foreign_key_check`).
+   4. Geçersiz tarih aralığı: çözüm tarihi açılıştan önce, teslim tarihi siparişten önce, kampanya bitişi başlangıçtan önce.
+   5. Sipariş ve kalem tutarlılığı: her siparişin en az bir kalemi var, hiçbir sipariş toplamı negatif değil.
+   6. Negatif ya da sıfır adet, negatif fiyat, tutardan büyük indirim.
+   7. İptal ve yeniden basımın gelire etkisi: KPI kuralıyla hesaplanan net satış, satır satır elle toplanan değere eşit. İptaller ve ücretsiz yeniden basımlar dışarıda.
+   8. Destek talebi geçerli müşteriye bağlı. İlgili sipariş varsa aynı müşteriye ait.
+   9. Kampanya olayı geçerli kampanyaya bağlı ve kampanya dönemi içinde.
+   10. Müşteri kayıt tarihi ilk siparişinden önce ya da aynı anda.
+   11. Tekrarlanan kimlikler ve tekrarlanan sentetik müşteri adları.
+   12. Aynı seed ile yeniden üretilebilirlik. Veritabanının bellekte bir kopyası alınacak, üretici iki kez çalıştırılıp sonuçlar karşılaştırılacak. Gerçek dosyaya dokunulmayacak.
+2. **REFRESH'e özgü kontroller:**
+   13. Pazar günü sipariş yok, sipariş saatleri 10:00–20:00 arası.
+   14. Her kalemin adedi ürünün en az adedinden küçük değil. Kulüp tişörtü için en az 10.
+   15. Sentetik siparişlerde 16:00'dan önce gelenin teslim tarihi aynı gün.
+   16. Ücretsiz yeniden basımın olduğu her siparişte bir `baski_hatasi` talebi var.
+   17. İzni olmayan müşteriye kampanya gönderilmemiş.
+   18. Sentetik müşterilerde e-posta ya da telefon yok (kişisel veri koruması).
+3. **Veri profilleri:** Aylara göre sipariş sayısı · müşteri başına sipariş dağılımı · sipariş durumlarının dağılımı · kategoriye göre net satış · ilk sipariş ayına göre müşteri sayısı · gerçek ve sentetik kayıt sayıları.
+4. **Çalışma biçimi:**
+   - Betik `python database/check_data.py` komutuyla çalışacak.
+   - FAIL varsa çıkış kodu 1 olacak, temel neden kısaca yazılacak. Sorun üreticideyse üretici düzeltilip testler yeniden çalıştırılacak.
+   - README'ye komut eklenecek.
+5. **Bu adımda yapılmayacaklar:**
+   - CRM içindeki Veri Kalitesi paneli bu adımda yapılmayacak. CRM arayüzü kurulduğunda `run_checks()` ile eklenecek.
+   - Mevcut şema ve seed betiğinin davranışı değiştirilmeyecek, ancak bir kontrol gerçek bir hata bulursa düzeltilecek.
+
+**Kabul kriterleri:**
+- 18 kontrolün hepsi PASS.
+- Kasıtlı olarak bozulan bir kayıt, ilgili kontrolü FAIL yapıyor.
+- Profiller seed çıktısıyla tutarlı.
+
+**Sonuç notu:** İlk çalıştırmada 18/18 PASS, çıkış kodu 0; profiller seed çıktısıyla birebir aynı (1.770 sipariş, aynı aylık ve kategori dağılımı). Bir kulüp tişörtü kaleminin adedi bilerek 13'ten 5'e düşürüldü: yalnızca 14 numaralı kontrol FAIL verdi; kayıt geri alındıktan sonra yeniden 18/18 PASS. Yazım sırasında profil kodunda kalan gereksiz bir parça çalıştırmadan önce sadeleştirildi.

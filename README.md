@@ -22,6 +22,11 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için 
    python database/seed/seed.py
    ```
    Bitiş tarihini kaydırmak için: `python database/seed/seed.py --end 2026-12-19`
+
+   Veri kalitesini denetlemek için (18 kontrol, PASS / FAIL):
+   ```
+   python database/check_data.py
+   ```
 6. Sunucuyu başlatın:
    ```
    python app.py
