@@ -76,16 +76,19 @@ Hesap yalnızca **teslim edilmiş** siparişlerle yapılır (`backend/services/s
 
 Kurallar sırayla denenir, müşteri ilk uyan segmente girer:
 
-| Sıra | Segment | Kural |
-|---|---|---|
-| 1 | Henüz sipariş yok | F = 0 |
-| 2 | Uykuda | R > 230 |
-| 3 | Kaybolmak Üzere | 60 < R ≤ 230 ve F ≥ 2 |
-| 4 | Yeni Gelenler | İlk teslim edilen sipariş son 30 günde |
-| 5 | Sadık Kulüpler | Tip kulüp ve F ≥ 3 |
-| 6 | Hediye Avcıları | Hediye payı ≥ %50 |
-| 7 | Düzenli Müşteriler | F ≥ 2 |
-| 8 | Tek Seferlik | Geri kalanlar (F = 1) |
+| Sıra | Segment | Kural | Aksiyon önerisi |
+|---|---|---|---|
+| 1 | Henüz sipariş yok | F = 0 | İlk siparişe yönelik tasarım seansı daveti |
+| 2 | Uykuda | R > 230 | Yılda bir büyük fırsatta (dönem başı, yılbaşı) hatırlatma; sık mesaj yok |
+| 3 | Soğuyan | 120 < R ≤ 230 | Son siparişine benzer yeni tasarım örneği + sınırlı süreli küçük indirim |
+| 4 | Kaybolmak Üzere | 60 < R ≤ 120 ve F ≥ 2 | Kişisel mesajla son siparişini hatırlatma, hızlı teslim önerisi |
+| 5 | Yeni Gelenler | İlk teslim edilen sipariş son 30 günde | Memnuniyet sorusu, ikinci sipariş önerisi |
+| 6 | Sadık Kulüpler | Tip kulüp ve F ≥ 3 | Yeni dönem ve etkinlik takvimine göre erken toplu tişört teklifi |
+| 7 | Hediye Avcıları | Hediye payı ≥ %50 | Özel günler öncesi kişiye özel hediye fikirleri |
+| 8 | Düzenli Müşteriler | F ≥ 2 | Sık aldığı ürünle ilgili yeni tasarım örnekleri |
+| 9 | Tek Seferlik | Geri kalanlar (F = 1) | İlk siparişini tamamlayan ürün önerisi |
+
+60–120 gün arasında tek siparişi olan müşteri "Kaybolmak Üzere"ye girmez; kural sırasına göre Hediye Avcıları ya da Tek Seferlik olur.
 
 ## Kampanya metrikleri (Kampanyalar ekranı)
 

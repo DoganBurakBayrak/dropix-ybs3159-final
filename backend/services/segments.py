@@ -11,12 +11,27 @@ LINE_TOTAL = ("CASE WHEN i.is_free_reprint = 1 THEN 0 "
 SEGMENTS = {
     "yok": "Henüz sipariş yok",
     "uykuda": "Uykuda",
+    "soguyan": "Soğuyan",
     "kaybolmak_uzere": "Kaybolmak Üzere",
     "yeni": "Yeni Gelenler",
     "sadik_kulup": "Sadık Kulüpler",
     "hediye": "Hediye Avcıları",
     "duzenli": "Düzenli Müşteriler",
     "tek_seferlik": "Tek Seferlik",
+}
+
+
+# Segment kartlarında (A5) gösterilecek aksiyon önerileri
+ACTIONS = {
+    "yok": "İlk siparişe yönelik tasarım seansı daveti gönder.",
+    "uykuda": "Yılda bir kez, dönem başı ya da yılbaşı gibi büyük bir fırsatta hatırlat; sık mesaj atma.",
+    "soguyan": "Son siparişine benzer yeni bir tasarım örneği ve sınırlı süreli küçük bir indirimle geri çağır.",
+    "kaybolmak_uzere": "Kişisel bir mesajla son siparişini hatırlat, tekrar sipariş için hızlı teslim öner.",
+    "yeni": "İlk teslimden sonra memnuniyetini sor, ikinci sipariş için bir öneri gönder.",
+    "sadik_kulup": "Yeni dönem ve etkinlik takvimine göre toplu tişört teklifini erken gönder.",
+    "hediye": "Sevgililer Günü, Anneler Günü ve yılbaşı öncesi kişiye özel hediye fikirleri gönder.",
+    "duzenli": "Sık aldığı ürünle ilgili yeni tasarım örneklerini paylaş.",
+    "tek_seferlik": "İlk siparişini tamamlayan bir ürün öner (ör. tişört alana sticker seti).",
 }
 
 
@@ -27,6 +42,8 @@ def segment_of(m):
         return "yok"
     if r > 230:
         return "uykuda"
+    if r > 120:
+        return "soguyan"
     if r > 60 and f >= 2:
         return "kaybolmak_uzere"
     if m["first_days"] <= 30:

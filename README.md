@@ -45,3 +45,9 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 | Üretim sorumlusu | `uretim@refresh.test` | Bugün (KPI'lar, üretim panosu, sipariş durumları) |
 | Pazarlama sorumlusu | `pazarlama@refresh.test` | Analiz, Segmentler, Kampanyalar |
 | Müşteri hizmetleri | `destek@refresh.test` | Müşteriler, Mesajlar |
+
+## Üçüncü taraf kütüphaneler
+
+| Kütüphane | Sürüm | Lisans | Yer |
+|---|---|---|---|
+| Chart.js | 4.6.3 | MIT (`crm/vendor/LICENSE`) | `crm/vendor/chart.umd.min.js`; yalnızca sondaki kaynak haritası (source map) satırı silindi |

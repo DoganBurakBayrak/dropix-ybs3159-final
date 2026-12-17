@@ -25,3 +25,8 @@ venv/
 *.log
 .claude/
 .vscode/
+
+# Repoya npm dosyaları girmez (Chart.js tek dosya olarak crm/vendor/ altında)
+node_modules/
+package.json
+package-lock.json

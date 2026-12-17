@@ -96,5 +96,8 @@ def server_error(_err):
 if __name__ == "__main__":
     init_db()
     port = int(os.getenv("PORT", "5000"))
+    # Geliştirme modu yalnızca .env'de FLASK_DEBUG=1 ise: kod değişince sunucu kendini yeniden başlatır.
+    # Sunumda ve teslimde 0 kalır (hata sayfası ayrıntı göstermez).
+    dev = os.getenv("FLASK_DEBUG", "0") == "1"
     # Yalnızca bu bilgisayardan erişilir
-    app.run(host="127.0.0.1", port=port, debug=False)
+    app.run(host="127.0.0.1", port=port, debug=dev, use_reloader=dev)
