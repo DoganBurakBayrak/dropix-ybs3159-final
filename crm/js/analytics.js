@@ -34,7 +34,20 @@
     return { from: iso(from), to: iso(to), preset: p };
   }
   function tl(kurus) { return CRM.money(kurus); }
-  function compactTl(v) { return new Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(v) + " ₺"; }
+  // Kısaltmalar Türkçe: "200 bin ₺", "1,2 mn ₺" (Intl'in "B" kısaltması kullanılmaz)
+  function compactTl(v) {
+    var f = function (n) { return new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 }).format(n); };
+    if (Math.abs(v) >= 1e6) return f(v / 1e6) + " mn ₺";
+    if (Math.abs(v) >= 1e3) return f(v / 1e3) + " bin ₺";
+    return f(v) + " ₺";
+  }
+  var MON = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+  function shortDate(s, withYear) { var d = parse(s); return d.getDate() + " " + MON[d.getMonth()] + (withYear ? " " + d.getFullYear() : ""); }
+  function periodText(from, to) {
+    var y = from.slice(0, 4) !== to.slice(0, 4);
+    return shortDate(from, y) + " – " + shortDate(to, y);
+  }
+  var narrow = function () { return window.innerWidth < 600; };
   function pct(n, d) { return d ? Math.round(100 * n / d) : 0; }
 
   function destroyCharts() { charts.forEach(function (c) { c.destroy(); }); charts = []; }
@@ -89,24 +102,27 @@
       (link && CRM.screens.indexOf(link[0]) > -1 ? ' <a href="#' + link[1] + '">' + link[2] + " →</a>" : "") + "</p>" : "");
   }
 
-  function deliveryCard(v) {
+  function deliveryCard(v, d) {
     var rate = v.same_day_rate;
     var text = v.total ? "16:00'dan önce gelen " + CRM.number(v.before16) + " siparişin " + CRM.number(v.before16 - v.missed) +
-      "'i aynı gün teslim edildi; " + CRM.number(v.missed) + " sipariş ertesi güne kaldı." : "Bu aralıkta teslim edilen sipariş yok.";
+      "'i aynı gün teslim edildi; " + CRM.number(v.missed) + " sipariş ertesi güne kaldı." : "Bu aralıkta 16:00'dan önce gelip teslim edilen sipariş yok.";
     var action = !v.total ? "" : v.missed ? "Aynı gün sözünün tutulmadığı " + CRM.number(v.missed) +
       " sipariş var. Üretim panosunda 16:00'ya yakın gelen işleri önce onayla ve teslim saatini müşteriye baştan söyle." :
       "Aynı gün sözü bu aralıkta tamamen tutulmuş.";
     return '<section class="panel chart-card" aria-labelledby="c1-t"><div class="chart-card__head"><h2 id="c1-t">Teslim süresi</h2>' +
-      '<p class="hero-number"><span>' + (rate == null ? "—" : "%" + String(rate).replace(".", ",")) + '</span> aynı gün teslim</p></div>' +
-      '<p class="chart-card__sub">Sipariş anından teslime geçen süre · ' + CRM.number(v.total) + " teslim edilen sipariş</p>" +
+      '<p class="hero-number"><span>' + (rate == null ? "—" : "%" + String(rate).replace(".", ",")) + "</span> aynı gün teslim" +
+      '<small>Seçili dönem: ' + periodText(d.start, d.end) + "</small></p></div>" +
+      '<p class="chart-card__sub">16:00\'dan önce gelen ve teslim edilen ' + CRM.number(v.total) + " siparişte, sipariş anından teslime geçen süre. Dilim alanı sipariş sayısıyla orantılı.</p>" +
       '<div class="chart-box chart-box--square"><canvas id="c-delivery" role="img" aria-label="Teslim süresi dağılımı, saat kadranı"></canvas></div>' +
       insight(text, action, ["bugun", "bugun", "Bugün ekranı"]) +
+      (v.after16 ? '<p class="chart-note">16:00 sonrası gelen ' + CRM.number(v.after16) + " sipariş ertesi gün teslim kuralına tabi; bu grafiğe ve orana dahil değil.</p>" : "") +
       table(["Dilim", "Sipariş", "Pay"], v.labels.map(function (l, i) { return [l, CRM.number(v.counts[i]), "%" + pct(v.counts[i], v.total)]; })) +
       "</section>";
   }
 
   function revenueCard(r) {
-    var b = r.buckets.filter(function (x) { return x.orders; });
+    var b = r.buckets.filter(function (x) { return x.orders && !x.partial; });     // eksik dönemler en yüksek/düşük sayılmaz
+    var partial = r.buckets.filter(function (x) { return x.partial; });
     var text = "Bu aralıkta satış yok.", action = "";
     if (b.length) {
       var max = b.reduce(function (a, x) { return x.net_kurus > a.net_kurus ? x : a; });
@@ -118,8 +134,11 @@
       '<p class="chart-card__sub">' + (r.granularity === "ay" ? "Aylık" : "Haftalık") + " net satış (teslim edilen siparişler, sipariş tarihine göre)</p>" +
       '<ul class="band-legend" aria-label="Arka plan bantları"><li><span class="swatch swatch--sinav"></span>Sınav dönemi</li><li><span class="swatch swatch--etkinlik"></span>Etkinlik dönemi (bahar şenlikleri, mezuniyet, yeni dönem ve kulüpler)</li></ul>' +
       '<div class="chart-box"><canvas id="c-revenue" role="img" aria-label="Net satış çizgisi, akademik takvim bantlarıyla"></canvas></div>' +
+      (partial.length ? '<p class="chart-note"><span class="dash-sample" aria-hidden="true"></span>Kesikli çizgi ve içi boş nokta: eksik dönem (' +
+        partial.map(function (x) { return x.label + ": " + shortDate(x.start) + "–" + shortDate(x.end); }).join(", ") +
+        "). Dönemin tamamı seçilmediği için düşük görünür; en yüksek / en düşük hesabına girmez.</p>" : "") +
       insight(text, action, ["kampanyalar", "kampanyalar/yeni", "Kampanya oluştur"]) +
-      table([r.granularity === "ay" ? "Ay" : "Hafta", "Net satış", "Sipariş"], r.buckets.map(function (x) { return [x.label, tl(x.net_kurus), CRM.number(x.orders)]; })) +
+      table([r.granularity === "ay" ? "Ay" : "Hafta", "Net satış", "Sipariş"], r.buckets.map(function (x) { return [x.label + (x.partial ? " (eksik dönem)" : ""), tl(x.net_kurus), CRM.number(x.orders)]; })) +
       "</section>";
   }
 
@@ -132,6 +151,9 @@
     }).join(" · ") : "Bu aralıkta satış yok.";
     return '<section class="panel chart-card chart-card--wide" aria-labelledby="c3-t"><div class="chart-card__head"><h2 id="c3-t">Ürün karması</h2></div>' +
       '<p class="chart-card__sub">Müşteri tipine göre net satışın kategori payları · her tipin en büyük kalemi</p>' +
+      '<ul class="html-legend" aria-label="Kategoriler">' + cats.map(function (c) {
+        return '<li><span class="swatch" style="background:' + CAT[c] + '"></span>' + CRM.esc(m.categories[c]) + "</li>";
+      }).join("") + "</ul>" +
       '<div class="chart-box chart-box--short"><canvas id="c-mix" role="img" aria-label="Müşteri tipine göre kategori payları"></canvas></div>' +
       insight(text, rows.length ? "Kampanya hazırlarken her tipe en çok aldığı kategoriyi öner; payı düşük kategoriyi o tipe ayrı bir denemeyle tanıt." : "",
         ["kampanyalar", "kampanyalar/yeni", "Kampanya oluştur"]) +
@@ -160,12 +182,14 @@
   function drawDelivery(v) {
     charts.push(new Chart(document.getElementById("c-delivery"), {
       type: "polarArea",
-      data: { labels: v.labels, datasets: [{ data: v.counts, backgroundColor: DELIVERY, borderColor: "#fff", borderWidth: 2, hoverBorderColor: "#fff" }] },
+      // polarArea yarıçapı değerle doğrusal büyür, küçük dilimler görünmez olur. Yarıçap = √sayı:
+      // böylece dilim alanı sipariş sayısıyla orantılı; tooltip gerçek sayıyı gösterir.
+      data: { labels: v.labels, datasets: [{ data: v.counts.map(Math.sqrt), backgroundColor: DELIVERY, borderColor: "#fff", borderWidth: 2, hoverBorderColor: "#fff" }] },
       options: {
         scales: { r: { ticks: { display: false }, grid: { color: GRID }, angleLines: { display: false } } },
         plugins: {
-          legend: { position: window.innerWidth < 700 ? "bottom" : "right" },
-          tooltip: { callbacks: { label: function (c) { return " " + CRM.number(c.raw) + " sipariş (%" + pct(c.raw, v.total) + ")"; } } }
+          legend: { position: window.innerWidth < 700 ? "bottom" : "right", labels: { boxWidth: 12, padding: 10 } },
+          tooltip: { callbacks: { label: function (c) { var n = v.counts[c.dataIndex]; return " " + CRM.number(n) + " sipariş (%" + pct(n, v.total) + ")"; } } }
         }
       }
     }));
@@ -212,14 +236,19 @@
       data: {
         labels: r.buckets.map(function (b) { return b.label; }),
         datasets: [{ label: "Net satış", data: r.buckets.map(function (b) { return b.net_kurus / 100; }), borderColor: NAVY, backgroundColor: NAVY,
-          borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBorderColor: "#fff", pointBorderWidth: 2, tension: 0.25 }]
+          borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0.25,
+          pointBackgroundColor: r.buckets.map(function (b) { return b.partial ? "#fff" : NAVY; }),
+          pointBorderColor: r.buckets.map(function (b) { return b.partial ? NAVY : "#fff"; }),
+          pointBorderWidth: 2,
+          // Eksik döneme giden ya da ondan çıkan parça kesikli
+          segment: { borderDash: function (ctx) { return r.buckets[ctx.p0DataIndex].partial || r.buckets[ctx.p1DataIndex].partial ? [6, 5] : undefined; } } }]
       },
       plugins: [bandsPlugin],
       options: {
         interaction: { mode: "index", intersect: false },
         scales: {
           x: { offset: true, grid: { display: false }, ticks: { color: MUTED, maxRotation: 0, autoSkipPadding: 12 } },
-          y: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: MUTED, callback: compactTl } }
+          y: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: MUTED, callback: compactTl, maxTicksLimit: narrow() ? 5 : 8 } }
         },
         plugins: {
           legend: { display: false },
@@ -227,7 +256,10 @@
           tooltip: {
             callbacks: {
               title: function (items) { var b = r.buckets[items[0].dataIndex]; return CRM.date(b.start) + " – " + CRM.date(b.end); },
-              label: function (c) { return " " + tl(Math.round(c.raw * 100)) + " · " + CRM.number(r.buckets[c.dataIndex].orders) + " sipariş"; },
+              label: function (c) {
+                var b = r.buckets[c.dataIndex];
+                return " " + tl(Math.round(c.raw * 100)) + " · " + CRM.number(b.orders) + " sipariş" + (b.partial ? " · eksik dönem" : "");
+              },
               afterLabel: function (c) {
                 var b = r.buckets[c.dataIndex], s = parse(b.start), e = parse(b.end), names = [];
                 BANDS.forEach(function (x) {
@@ -255,11 +287,21 @@
         if (chart.getDatasetMeta(i).hidden) return;
         chart.getDatasetMeta(i).data.forEach(function (bar, j) {
           var v = ds.data[j];
-          if (v < 8 || bar.width < 34) return;          // dar dilime etiket yok (tooltip ve tablo var)
+          if (v < 8 || bar.width < 30) return;          // dar dilime etiket yok (tooltip ve tablo var)
           ctx.fillStyle = DARK_TEXT[ds.key] ? INK : "#fff";
           ctx.fillText("%" + Math.round(v), bar.x - bar.width / 2, bar.y);
         });
       });
+      // Dar ekranda müşteri tipi adları y ekseni yerine çubuğun üstünde
+      if (narrow()) {
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = INK;
+        ctx.font = "600 13px " + Chart.defaults.font.family;
+        chart.getDatasetMeta(0).data.forEach(function (bar, j) {
+          ctx.fillText(chart.data.labels[j], chart.chartArea.left, bar.y - bar.height / 2 - 4);
+        });
+      }
       ctx.restore();
     }
   };
@@ -272,19 +314,20 @@
         labels: rows.map(function (r) { return m.types[r.type]; }),
         datasets: Object.keys(m.categories).map(function (c) {
           return { key: c, label: m.categories[c], backgroundColor: CAT[c], borderColor: "#fff", borderWidth: { left: 0, right: 2, top: 0, bottom: 0 },
-            borderSkipped: false, barPercentage: 0.7, categoryPercentage: 0.9,
+            borderSkipped: false, barPercentage: narrow() ? 0.6 : 0.7, categoryPercentage: narrow() ? 0.75 : 0.9,
             data: rows.map(function (r) { return r.total_kurus ? 100 * r.by_category[c] / r.total_kurus : 0; }) };
         })
       },
       plugins: [segmentLabels],
       options: {
         indexAxis: "y",
+        layout: { padding: { top: narrow() ? 18 : 0 } },
         scales: {
           x: { stacked: true, max: 100, grid: { color: GRID }, border: { display: false }, ticks: { color: MUTED, callback: function (v) { return "%" + v; } } },
-          y: { stacked: true, grid: { display: false }, ticks: { color: INK, font: { weight: "600" } } }
+          y: { stacked: true, grid: { display: false }, ticks: { display: !narrow(), color: INK, font: { weight: "600" } } }
         },
         plugins: {
-          legend: { position: "top", align: "start" },
+          legend: { display: false },     // HTML lejant: dar ekranda satıra sarılır, hiçbir kategori kesilmez
           tooltip: { callbacks: { label: function (c) { var r = rows[c.dataIndex]; return " " + c.dataset.label + ": %" + Math.round(c.raw) + " (" + tl(r.by_category[c.dataset.key]) + ")"; } } }
         }
       }
@@ -299,13 +342,30 @@
     CRM.loading(body);
     CRM.api("/api/admin/analytics?from=" + range.from + "&to=" + range.to).then(function (d) {
       if (typeof Chart === "undefined") throw new Error("Grafik kütüphanesi yüklenemedi.");
-      body.innerHTML = kpiCards(d) + '<div class="chart-grid">' + deliveryCard(d.delivery) + revenueCard(d.revenue) + mixCard(d.mix) + "</div>";
+      draw(body, d);
+    }).catch(function (err) { CRM.error(body, err, load); });
+  }
+
+  var lastData = null, lastNarrow = null;
+  function draw(body, d) {
+      lastData = d;
+      lastNarrow = narrow();
+      destroyCharts();
+      body.innerHTML = kpiCards(d) + '<div class="chart-grid">' + deliveryCard(d.delivery, d) + revenueCard(d.revenue) + mixCard(d.mix) + "</div>";
       baseDefaults();
       if (d.delivery.total) drawDelivery(d.delivery);
       drawRevenue(d.revenue);
       drawMix(d.mix);
-    }).catch(function (err) { CRM.error(body, err, load); });
   }
+  // Dar / geniş ekran sınırı geçilince (telefon döndürme) grafikler yeni düzene göre yeniden çizilir
+  var resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      var body = document.getElementById("a-body");
+      if (body && lastData && narrow() !== lastNarrow) draw(body, lastData);
+    }, 200);
+  });
 
   CRM.register("analiz", function (el) {
     range = range || presetRange("12");

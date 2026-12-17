@@ -649,3 +649,68 @@ A5: Segmentler (RFM + kohort).
 **Kabul kriterleri:** Seed günün her saatinde çalıştırıldığında gelecek tarihli kayıt yok; gecikmiş sipariş oranı %5'in altında; her demo hesap yalnızca kendi ekranlarını görüyor; yetkisiz API isteği 403 dönüyor; yönetici rol seçiciyle geçiş yapabiliyor.
 
 **Sonuç notu:** İlk uygulamada bugünün saatleri "şu ana kadar" ile sınırlandı ama sipariş sayısı sınırlanmadı; sabah 10:05'te çalışan seed günün 44 siparişini beş dakikaya sıkıştırdı. Yaklaşım değiştirildi: veri tam üretilip şu andan sonraya düşen kayıtlar sonradan siliniyor; bugünün açık sipariş durumları ayrı bir rastgele üreteçten geliyor, böylece geçmiş günler seed'in saatinden bağımsız aynı kalıyor (10.12 öncesi veri farklı saatlerde birebir aynı çıktı). Seed bellekte 8 farklı anda (09:30, 10:05, 13:00, 15:59, 19:59, Pazar 12:00, Pazartesi 11:00 ve 18:40) çalıştırıldı: hiçbirinde gelecek tarihli kayıt ya da kırık bağlantı yok, gecikmiş oranı hep %5'in altında. Gecikmiş, teslim günü seed gününden önce olup hâlâ açık olan sipariş olarak tanımlandı ve bekleyen işe oranlandı. Veri kalitesi 21/21 PASS. Rol testleri 29/29: her demo hesap yalnızca kendi ekranlarını görüyor, yetkisiz API isteği 403; yönetici "rol olarak görüntüle" ile geçince yetkiler de sunucuda o role geçiyor. Eski tek `demo@refresh.test` hesabı kaldırıldı.
+
+---
+
+## İSTEM 13-R1b · Segment sınırları, geliştirme modu ve Chart.js
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 17.12.2026
+**Kullanılan skill:** —
+
+> Bu istem, A2–A3 arasında kısa notlarla verilen ve önce yalnızca İstem 13'ün sonuç notuna yazılan istekleri C·O·S·T·A·R biçiminde bir araya getirir.
+
+**C — Context (Bağlam):** CRM'in A2 (Müşteriler) ve A3 (Mesajlar, Kampanyalar) aşamaları bitti. Müşterilerin %37'si "Uykuda" segmentinde, bu da segment kartlarında tek bir grubun baskın görünmesine yol açıyor. Kod her değiştiğinde sunucuyu elle yeniden başlatmak gerekiyor; başlatılmadığında tarayıcıda "İstenen API adresi bulunamadı" hatası görülüyor. A4'teki grafikler için Chart.js henüz projede yok.
+
+**O — Objective (Amaç):** Segmentleri daha dengeli ve eyleme dönük hale getirmek, geliştirme sırasında sunucunun kod değişikliklerini kendiliğinden almasını sağlamak ve Chart.js'i lisansıyla birlikte, npm kullanmadan projeye eklemek.
+
+**S — Style (Biçim):**
+1. Uykuda sınırını müşteri sayısı 100 civarına inecek şekilde ayarla. Ardından segmentleri böl: Kaybolmak Üzere 60–120 gün (en az 2 siparişi olan), yeni "Soğuyan" segmenti 120–230 gün, Uykuda 230 günden fazla.
+2. Segment sayılarını tablo olarak göster, kpi-tanimlari.md'yi güncelle. Segment kartında Soğuyan için uygun bir aksiyon önerisi olsun.
+3. Flask geliştirme (otomatik yeniden yükleme) modu yalnızca .env'de `FLASK_DEBUG=1` varsa çalışsın; .env.example'da 0 olsun.
+4. Chart.js'i tek dosya (`chart.umd.min.js`) ve LICENSE olarak `crm/vendor/` altına indir. Repoya package.json veya node_modules girmesin.
+
+**T — Tone (Üslup):** Sade ve teknik; yapılan her değişikliğin nedeni kısa ve açık.
+
+**A — Audience (Kitle):** Stüdyo yöneticisi ve pazarlama sorumlusu (segmentler), projeyi geliştiren öğrenci (geliştirme modu), repoyu inceleyecek öğretim üyesi (lisans).
+
+**R — Response (Çıktı):** Değişiklikleri uygula, segment tablosunu göster, kitapçığa sonuç notu ekle, commit et ve tüm commit'leri push et.
+
+**Kabul kriterleri:** Segment sınırları kpi-tanimlari.md'de ve kodda aynı; Soğuyan'ın aksiyon önerisi var; `FLASK_DEBUG=0` iken sunucu geliştirme modunda açılmıyor; `crm/vendor/` altında Chart.js ve MIT lisans dosyası var, repoda package.json ve node_modules yok; veri kalitesi kontrollerinin hepsi geçiyor.
+
+**Sonuç notu:** Uykuda sınırı önce 150 güne çekildi (220 → 207 müşteri). Bu yetmeyince 230 güne çekildi (102 müşteri). Sonra segmentler bölündü: Kaybolmak Üzere 55, Soğuyan 118, Uykuda 102 müşteri (600 müşteri üzerinden). Her segmentin aksiyon önerisi `backend/services/segments.py` (`ACTIONS`) ve kpi-tanimlari.md'de. Soğuyan için öneri: "Son siparişine benzer yeni bir tasarım örneği ve sınırlı süreli küçük bir indirimle geri çağır." Sunucu artık yalnızca `FLASK_DEBUG=1` iken kod değişince kendini yeniden başlatıyor; .env.example'da değer 0. Chart.js 4.6.3 jsDelivr'den tek dosya ve LICENSE olarak indirildi. Dosyada yalnızca sondaki kaynak haritası (source map) satırı silindi, F12 konsolunda .map uyarısı çıkmasın diye. `.gitignore`'a node_modules ve package dosyaları eklendi. Veri kalitesi 21/21.
+
+---
+
+## İSTEM 13-R2 · Analiz ekranı düzeltmeleri, 24 aylık veri ve mobil uyum
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 17.12.2026
+**Kullanılan skill:** dataviz (grafik renkleri ve yerleşim kontrolü)
+
+**C — Context (Bağlam):** CRM'in A4 aşamasında Analiz ekranı kuruldu ama tarayıcıdaki incelemede sorunlar görüldü. Ciro çizgisinin son ayı eksik olduğu için düşüş gibi görünüyor. Tutar kısaltmalarında İngilizce "B" kullanılıyor. Saat kadranı tüm siparişleri gösterirken üstündeki yüzde yalnızca 16:00 öncesi siparişleri anlatıyor. Kadranın bazı dilimleri görünmüyor. Sentetik veri 12 ay olduğu için "Son 12 ay" karşılaştırmaları boş kalıyor. CRM dar ekranlarda yatay taşıyor.
+
+**O — Objective (Amaç):** Analiz ekranının yanlış okunmaya açık yerlerini düzeltmek, karşılaştırmaların dolması için veriyi 24 aya çıkarmak ve CRM'in tamamını telefon genişliğinde kullanılabilir yapmak.
+
+**S — Style (Biçim):**
+1. Ciro grafiği: Seçili aralığın son ayı (veya haftası) tam değilse o nokta kesikli çizgiyle ve "eksik dönem" notuyla gösterilsin; düşüş gibi görünmesin.
+2. Eksen ve tutar kısaltmalarında "B" yerine "bin", gerekirse "mn" kullanılsın (ör. "200 bin ₺").
+3. Saat kadranı yalnızca 16:00'dan önce gelen teslim edilmiş siparişleri göstersin, böylece yüzdeyle aynı kitleyi anlatsın. 16:00 sonrası gelenler için grafiğin altına "16:00 sonrası gelen N sipariş ertesi gün teslim kuralına tabi" notu eklensin.
+4. Aynı gün teslim oranının yanına hangi dönemi kapsadığı yazılsın: Bugün ekranında "son 30 gün", Analiz'de "seçili dönem: 1 Oca – 9 Haz" gibi.
+5. Seed 24 aya çıksın ki "Son 12 ay" dahil karşılaştırmalar dolsun; veri kalitesi kontrollerinin hepsi yine geçsin.
+6. CRM'in tamamı 390 px ve 320 px genişlikte yatay taşma yapmasın. 900 px altında sol menü gizlensin, üstte bir menü (☰) düğmesiyle açılıp kapansın. Kartlar ve grafikler tek sütuna insin; kadranın büyük yüzdesi başlığın altına geçsin. Bugün ekranındaki üretim panosu dar ekranda sütunları alt alta göstersin.
+7. Kadranda boş dilim kalmasın; "Aynı gün akşam" dilimi görünmüyor, seed'in bu aralıkta da teslim ürettiği kontrol edilsin.
+8. Seed 24 aya çıktıktan sonra segment tablosu (segment, kural, müşteri sayısı) tekrar gösterilsin; hiçbir segment toplamın %25'ini geçmesin.
+9. Ürün karması: Lejantta tüm kategoriler görünsün (dar ekranda grafiğin üstünde, gerekirse iki satır). Müşteri tipi adları her ekran genişliğinde okunur olsun; dar ekranda adlar çubukların üstüne yazılsın.
+
+**T — Tone (Üslup):** Deneyimli bir CRM ve veri görselleştirme geliştiricisi gibi; grafik yanlış bir şey söylemesin, sade kalsın.
+
+**A — Audience (Kitle):** Telefondan da bakabilecek stüdyo yöneticisi ve pazarlama sorumlusu, projeyi değerlendirecek öğretim üyesi.
+
+**R — Response (Çıktı):** Düzeltmeleri push etmeden önce uygula. Kitapçığa "İstem 13-R2" olarak ekle; sonra commit et, push et ve A5 planını göster. Onay gelmeden A5'e başlama.
+
+**Kabul kriterleri:** Eksik son dönem kesikli çizgi ve notla gösteriliyor; kısaltmalar "bin" / "mn"; kadran ve yüzde aynı siparişleri (16:00 öncesi) anlatıyor, 16:00 sonrası sayısı notta yazıyor; oranların yanında dönem yazıyor; veri 24 ay ve "Son 12 ay"da önceki dönem dolu; veri kalitesi kontrollerinin hepsi geçiyor; 390 ve 320 px'te yatay taşma yok, 900 px altında menü ☰ ile açılıyor, pano sütunları alt alta; kadranın 6 diliminin hepsi görünür; hiçbir segment toplamın %25'ini geçmiyor; ürün karmasında dört kategorinin hepsi lejantta ve tip adları dar ekranda okunuyor.
+
+**Sonuç notu:** Dokuz madde uygulandı. Seed değişikliği beklenenden zor çıktı.
+- *Seed (5, 8):* Veri artık seed'in çalıştığı aydan 24 ay öncesinin 1'inden başlıyor: 1.000 müşteri, 2.520 sipariş, 170 talep. Kampanyalar her yıl tekrarlanıyor (13 kampanya). Yalnızca dönemi uzatınca iki sorun çıktı: 2026, 2025'in iki katı oldu ve Uykuda %42'ye çıktı. İlk sorunun nedeni, her müşterinin sabit sayıdaki siparişinin kalan sürenin tamamına yayılmasıydı; erken gelen müşteri seyrek, geç gelen sık sipariş veriyor görünüyordu. Tekrar sipariş sayısı müşterinin stüdyoyu tanıdığı süreyle orantılı yapıldı (yıllık sıklık). Birden çok sipariş veren müşteri, tipine göre bir olasılıkla "hâlâ gelen" sayıldı ve son siparişi son 200 güne düştü (kulüp ve esnaf %90, öğrenci %70, diğer %65). Kayıtlar dönemin başına ağırlıklı, tek siparişli müşteri payı düşürüldü. Bir ödünleşim kaldı: büyümeyi düşürdükçe yeni müşteri sayısı da düşüyor. Seçilen ayarda son 12 ayda ciro önceki 12 aya göre yaklaşık %95, 2025'ten 2026'ya %75 büyüyor; yeni müşteri 503'ten 329'a iniyor. Segmentler: Henüz sipariş yok 115, Uykuda 179, Soğuyan 173, Kaybolmak Üzere 202, Yeni Gelenler 16, Sadık Kulüpler 39, Hediye Avcıları 50, Düzenli 195, Tek Seferlik 31. En büyük segment %20,2, hiçbiri %25'i geçmiyor; Yeni Gelenler küçük kaldı (%1,6). Veri kalitesi 21/21.
+- *Kadran (3, 7):* Kadran ve yüzde artık yalnızca 16:00 öncesi siparişleri anlatıyor; 16:00 sonrası gelenlerin sayısı (son 12 ayda 570) altta not olarak yazıyor. "Aynı gün akşam" dilimi daha önce "6 saatten uzun" diye tanımlıydı. Akşam teslim edilen siparişlerin çoğu öğleden sonra geldiği için zaten 2–4 saat dilimine düşüyor, bu dilim neredeyse boş kalıyordu. Yeni tanım: 18:00 ve sonrası ya da 6 saatten uzun. Ayrıca polarArea yarıçapı değerle doğrusal büyüdüğü için küçük dilimler görünmüyordu. Yarıçap sayının karekökü yapıldı, alan sayıyla orantılı oldu; tooltip ve tablo gerçek sayıyı gösteriyor. Son 12 ayda altı dilimin hepsi dolu: 260, 224, 69, 212, 115, 34.
+- *Ciro (1, 2):* Ay ya da haftanın tamamı seçili değilse o nokta içi boş ve kesikli çizgiyle gösteriliyor, altta "eksik dönem" notu var; en yüksek / en düşük hesabına girmiyor. 30 günlük haftalık görünümde ilk ve son hafta ikisi de eksik olarak işaretleniyor. Kısaltmalar "bin ₺" / "mn ₺".
+- *Dönem (4):* Bugün ekranında "Son 30 gün" zaten yazıyordu. Analiz'de yüzdenin altına "Seçili dönem: 1 Oca – 17 Ara" ekleniyor.
+- *Mobil (6, 9):* Menü 900 px altında gizleniyor, ☰ ile açılıyor; dışına tıklanınca ya da Esc ile kapanıyor. Pano sütunları, kartlar ve grafikler tek sütuna iniyor, kadranın yüzdesi başlığın altına geçiyor. 520 px altında hazır aralık düğmeleri, arama çubuğu, profil bilgileri ve mesaj işlemleri alt satıra sarılıyor. Ürün karmasında lejant HTML ile çiziliyor, dört kategori her genişlikte görünüyor ve satıra sarılıyor. 600 px altında müşteri tipi adları çubukların üstüne yazılıyor; ekran bu sınırı geçince grafikler yeniden çiziliyor. Bu düzen CSS kurallarıyla yapıldı ama Claude Code tarayıcıda 390 ve 320 px'te ekran görüntüsü almadı; kontrol kullanıcının F12 cihaz görünümünde yapacağı incelemeye bağlı.
+- *Testler:* Son 12 ayda net satış, aynı gün oranı (%83,7) ve kadran toplamı elle yapılan sorguyla aynı. Çizgi ve karma toplamları net satışa eşit. Rollerin analiz yetkisi doğru. Önceki ekranların temel işlemleri (müşteri, mesaj, kampanya, siteden sipariş) yeni veriyle çalışıyor; veriyi değiştiren testler geçici kopyada yapıldı.

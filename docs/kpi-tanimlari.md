@@ -59,11 +59,15 @@ Hepsi seçilen tarih aralığındaki **teslim edilmiş** siparişlerle, sipariş
 
 | Grafik | Tanım |
 |---|---|
-| Teslim süresi (saat kadranı, polarArea) | Teslim anı − sipariş anı. Aynı takvim günündeyse 0–2, 2–4, 4–6 saat ya da "aynı gün akşam" (6 saatten uzun); sonraki iş günü "ertesi gün"; daha sonrası "2+ gün". Büyük sayı: 16:00'dan önce gelen siparişlerden aynı gün teslim edilenlerin oranı (Bugün ekranıyla aynı tanım). |
-| Ciro ve akademik takvim | Net satışın çizgisi; aralık 92 günü geçmiyorsa haftalık, geçiyorsa aylık. Arka plan bantları her yıl tekrar eder: sınav dönemi (2–20 Ocak, 1–14 Haziran), etkinlik dönemi (Mayıs bahar şenlikleri, 15 Haziran–5 Temmuz mezuniyet, 15 Eylül–30 Kasım yeni dönem ve kulüp etkinlikleri). |
+| Teslim süresi (saat kadranı, polarArea) | Yalnızca **16:00'dan önce gelen** teslim edilmiş siparişler (aynı gün sözü bunlara verilir; yüzde ile kadran aynı siparişleri anlatır). Teslim anı − sipariş anı: aynı takvim gününde 18:00 ve sonrası ya da 6 saatten uzunsa "aynı gün akşam", değilse 0–2 / 2–4 / 4–6 saat; sonraki iş günü "ertesi gün"; daha sonrası "2+ gün". Dilim yarıçapı sipariş sayısının karekökü, böylece dilim alanı sayıyla orantılı ve küçük dilimler kaybolmaz. Büyük sayı: bu siparişlerden aynı gün teslim edilenlerin oranı, yanında seçili dönem. 16:00 sonrası gelenlerin sayısı grafiğin altında not olarak yazılır. |
+| Ciro ve akademik takvim | Net satışın çizgisi; aralık 92 günü geçmiyorsa haftalık, geçiyorsa aylık. Seçili aralık bir ayı ya da haftayı tam kapsamıyorsa (ör. ayın 17'si) o nokta **eksik dönem**: içi boş nokta ve kesikli çizgiyle gösterilir, en yüksek / en düşük hesabına girmez. Arka plan bantları her yıl tekrar eder: sınav dönemi (2–20 Ocak, 1–14 Haziran), etkinlik dönemi (Mayıs bahar şenlikleri, 15 Haziran–5 Temmuz mezuniyet, 15 Eylül–30 Kasım yeni dönem ve kulüp etkinlikleri). |
 | Ürün karması | Her müşteri tipinin net satışında tekstil, kâğıt baskı, hediyelik ve hizmet kategorilerinin payı (%100 yığılmış çubuk). |
 
-Her grafiğin altında veriden üretilen bir cümle, bir aksiyon önerisi ve "Tablo olarak göster" görünümü vardır.
+Her grafiğin altında veriden üretilen bir cümle, bir aksiyon önerisi ve "Tablo olarak göster" görünümü vardır. Tutar kısaltmaları Türkçe: "200 bin ₺", "1,2 mn ₺".
+
+**Aynı gün teslim oranının dönemi:** Bugün ekranında son 30 gün, Analiz'de seçili dönem; iki ekranda da oranın yanında yazılı. Tanım ikisinde de aynı: 16:00'dan önce gelen teslim edilmiş siparişlerden aynı takvim gününde teslim edilenlerin payı.
+
+**Sentetik veri dönemi:** Seed'in çalıştığı aydan 24 ay öncesinin 1'inden bugüne. Kampanyalar her yıl tekrarlanır (ör. "Yılbaşı Hediye 2025").
 
 **Renkler:** Kategori renkleri mavi `#3A62B4`, turuncu `#F47230`, turkuaz `#0F9E8A`, sarı `#F2A600`. Renk körlüğü ayrımı ve parlaklık kontrollerinden geçti. Turuncu ve sarının beyaz zemine karşıtlığı 3:1'in altında olduğu için çubuklarda yüzde etiketi ve tablo görünümü var. Teslim süresinde aynı gün dilimleri maviden koyu maviye, sonraki günler turuncu. Ciro çizgisi lacivert.
 

@@ -44,26 +44,33 @@ def period_kpis(conn, start, end):
 
 
 def delivery(conn, start, end):
+    """Yalnızca 16:00'dan önce gelen teslim edilmiş siparişler: aynı gün sözü bu siparişlere verilir.
+
+    Aynı takvim gününde teslim: 18:00 ve sonrası ya da 6 saatten uzun ise "aynı gün akşam",
+    değilse süreye göre 0–2 / 2–4 / 4–6 saat. Sonraki iş günü "ertesi gün", daha sonrası "2+ gün".
+    """
     rows = conn.execute("""
         SELECT order_date, delivered_at FROM orders
          WHERE order_status = 'teslim_edildi' AND date(order_date) BETWEEN ? AND ?""",
                         (start.isoformat(), end.isoformat())).fetchall()
     counts = [0] * len(DELIVERY_BUCKETS)
-    before16 = same_day16 = 0
+    after16 = 0
     for r in rows:
         o, d = datetime.fromisoformat(r["order_date"]), datetime.fromisoformat(r["delivered_at"])
+        if o.hour >= 16:
+            after16 += 1
+            continue
         hours = (d - o).total_seconds() / 3600
         if d.date() == o.date():
-            i = 0 if hours < 2 else 1 if hours < 4 else 2 if hours < 6 else 3
+            i = 3 if d.hour >= 18 or hours >= 6 else 0 if hours < 2 else 1 if hours < 4 else 2
         else:
             i = 4 if d.date() <= next_business_day(o.date()) else 5
         counts[i] += 1
-        if o.hour < 16:          # Bugün ekranındaki "aynı gün teslim oranı" ile aynı taban
-            before16 += 1
-            same_day16 += d.date() == o.date()
-    return {"labels": DELIVERY_BUCKETS, "counts": counts, "total": len(rows),
-            "before16": before16, "same_day_rate": round(100 * same_day16 / before16, 1) if before16 else None,
-            "missed": before16 - same_day16}
+    before16 = sum(counts)
+    same_day = sum(counts[:4])
+    return {"labels": DELIVERY_BUCKETS, "counts": counts, "total": before16, "before16": before16,
+            "after16": after16, "same_day_rate": round(100 * same_day / before16, 1) if before16 else None,
+            "missed": before16 - same_day}
 
 
 def revenue(conn, start, end):
@@ -76,19 +83,22 @@ def revenue(conn, start, end):
     buckets, d = [], start
     while d <= end:
         if weekly:
-            b_end = min(d + timedelta(days=6 - d.weekday()), end)          # pazara kadar
+            full_start = d - timedelta(days=d.weekday())                   # pazartesi
+            full_end = d + timedelta(days=6 - d.weekday())                 # pazar
             label = f"{d.day} {MONTHS[d.month - 1]}"
         else:
-            nxt = date(d.year + d.month // 12, d.month % 12 + 1, 1)
-            b_end = min(nxt - timedelta(days=1), end)
+            full_start = d.replace(day=1)
+            full_end = date(d.year + d.month // 12, d.month % 12 + 1, 1) - timedelta(days=1)
             label = f"{MONTHS[d.month - 1]} {d.year % 100:02d}"
+        b_end = min(full_end, end)
         net = orders = 0
         x = d
         while x <= b_end:
             n, c = daily.get(x.isoformat(), (0, 0))
             net, orders, x = net + n, orders + c, x + timedelta(days=1)
+        # Eksik dönem: aralık ayı/haftayı tam kapsamıyor (ör. ayın 17'si); çizgide düşüş gibi görünmesin
         buckets.append({"label": label, "start": d.isoformat(), "end": b_end.isoformat(),
-                        "net_kurus": net, "orders": orders})
+                        "net_kurus": net, "orders": orders, "partial": d > full_start or b_end < full_end})
         d = b_end + timedelta(days=1)
     return {"granularity": "hafta" if weekly else "ay", "buckets": buckets}
 

@@ -25,7 +25,7 @@ from backend.db import get_connection, init_db  # noqa: E402
 
 # ---------- Sabitler ----------
 SEED = 20261215
-START = date(2026, 1, 1)
+MONTHS_BACK = 24          # veri, bitiş ayından 24 ay önceki ayın 1'inden başlar
 DEFAULT_END = date(2026, 12, 14)
 
 # CRM demo hesapları (rol başına bir tane): README'de "yalnızca demo hesaplar" olarak yazılıdır
@@ -37,9 +37,9 @@ DEMO_ACCOUNTS = {
     "destek@refresh.test": "destek",
 }
 
-N_CUSTOMERS = 600
-N_INTERACTIONS = 150
-N_TICKETS = 100            # baskı hatası talepleri dahil toplam
+N_CUSTOMERS = 1000
+N_INTERACTIONS = 250
+N_TICKETS = 170            # baskı hatası talepleri dahil toplam
 NO_ORDER_RATE = 0.10       # yalnızca mesaj / bülten bırakan müşteriler
 CANCEL_RATE = 0.05
 REPRINT_RATE = 0.02        # baskı hatası → ücretsiz yeniden basım
@@ -72,7 +72,11 @@ ACADEMIC_WINDOWS = [((1, 2), (1, 20), 0.55),   # güz finalleri
                     ((6, 1), (6, 14), 0.55),   # bahar finalleri
                     ((6, 15), (7, 5), 1.6)]    # mezuniyet
 SATURDAY_WEIGHT = 1.4
-EARLY_TILT = 0.9           # yeni müşteriler yılın başına doğru daha sık (birikimli büyümeyi dengeler)
+SIGNUP_GROWTH = -0.9       # <0: kayıtlar dönemin başına ağırlıklı (açılış dönemi); 2. yıl büyümesi ~%75
+ONE_ORDER_SCALE = 0.25     # tek siparişli müşteri payı çarpanı (Uykuda segmenti %25'i geçmesin)
+ACTIVE_WINDOW = 200
+RATE_SCALE = 0.5           # sipariş aralığı yıllık sıklığa çevrilirken çarpan
+ACTIVE_SHARE = {"kulup": 0.9, "esnaf": 0.9, "ogrenci": 0.7, "bireysel": 0.65}   # hâlâ gelen müşteri olasılığı
 HOUR_WEIGHT = {10: 5, 11: 7, 12: 9, 13: 9, 14: 10, 15: 10, 16: 9, 17: 9, 18: 8, 19: 5}
 
 # Ürün ID'leri schema.sql'deki katalogla aynıdır
@@ -93,14 +97,31 @@ SEASON_BOOST = {
     12: {4: 1.8, 5: 1.8, 2: 1.5},                 # yılbaşı
 }
 
-CAMPAIGNS = [
-    ("Sevgililer Günü Kupa", "bireysel", "2026-02-01", "2026-02-14", "eposta", 150000),
-    ("Anneler Günü Kanvas", "bireysel", "2026-04-27", "2026-05-10", "eposta", 150000),
-    ("Mezuniyet Hoodie", "ogrenci", "2026-06-01", "2026-06-20", "sms", 100000),
-    ("Yaz Sticker", "esnaf", "2026-07-06", "2026-07-26", "sms", 80000),
-    ("Yeni Dönem Kulüp Tişörtü", "kulup", "2026-09-14", "2026-10-04", "eposta", 200000),
-    ("Yılbaşı Hediye", "tum_musteriler", "2026-12-01", "2026-12-14", "eposta", 200000),
+# Her yıl tekrarlanan kampanyalar: (ad, hedef, (ay, gün) başlangıç, (ay, gün) bitiş, kanal, bütçe)
+CAMPAIGN_TEMPLATES = [
+    ("Sevgililer Günü Kupa", "bireysel", (2, 1), (2, 14), "eposta", 150000),
+    ("Anneler Günü Kanvas", "bireysel", (4, 27), (5, 10), "eposta", 150000),
+    ("Mezuniyet Hoodie", "ogrenci", (6, 1), (6, 20), "sms", 100000),
+    ("Yaz Sticker", "esnaf", (7, 6), (7, 26), "sms", 80000),
+    ("Yeni Dönem Kulüp Tişörtü", "kulup", (9, 14), (10, 4), "eposta", 200000),
+    ("Yılbaşı Hediye", "tum_musteriler", (12, 1), (12, 14), "eposta", 200000),
 ]
+
+
+def period_start(end: date) -> date:
+    m = end.year * 12 + end.month - 1 - MONTHS_BACK
+    return date(m // 12, m % 12 + 1, 1)
+
+
+def campaigns_for(start: date, end: date):
+    """Dönemde başlayan kampanyalar (yıl adıyla): (ad, hedef, başlangıç, bitiş, kanal, bütçe)."""
+    out = []
+    for y in range(start.year, end.year + 1):
+        for name, seg, (m1, d1), (m2, d2), ch, budget in CAMPAIGN_TEMPLATES:
+            s, e = date(y, m1, d1), date(y, m2, d2)
+            if start <= s <= end:
+                out.append((f"{name} {y}", seg, s.isoformat(), e.isoformat(), ch, budget))
+    return out
 
 DESIGN_NOTES = {
     "ogrenci": [
@@ -304,7 +325,9 @@ def generate(conn, end: date, cutoff: datetime = None):
     # Açık sipariş durumları ayrı üreteçten: seed'in çalıştığı saat geçmiş günlerin verisini değiştirmez
     srng = random.Random(SEED + 1)
     cutoff = cutoff or datetime(end.year, end.month, end.day, 20, 0, 0)
-    days, day_w = business_days(START, end)
+    start = period_start(end)
+    CAMPAIGNS = campaigns_for(start, end)
+    days, day_w = business_days(start, end)
 
     def rt(d):
         return random_time(rng, d)
@@ -313,7 +336,7 @@ def generate(conn, end: date, cutoff: datetime = None):
 
     # 1) Müşteriler: ilk temas günü, tip, sipariş sayısı
     n_days = len(days)
-    signup_w = [w * (1 + EARLY_TILT / 2 - EARLY_TILT * i / n_days) for i, w in enumerate(day_w)]
+    signup_w = [w * (1 - SIGNUP_GROWTH / 2 + SIGNUP_GROWTH * i / n_days) for i, w in enumerate(day_w)]
     raw = []
     for _ in range(N_CUSTOMERS):
         ctype = wchoice(rng, CUSTOMER_TYPES)
@@ -322,7 +345,8 @@ def generate(conn, end: date, cutoff: datetime = None):
         if rng.random() < NO_ORDER_RATE:
             k = 0
         else:
-            lo, hi = rng.choices(ORDER_BUCKETS, weights=BUCKET_WEIGHTS[ctype])[0]
+            bw = BUCKET_WEIGHTS[ctype]
+            lo, hi = rng.choices(ORDER_BUCKETS, weights=[bw[0] * ONE_ORDER_SCALE] + bw[1:])[0]
             k = rng.randint(lo, hi)
         raw.append((first_dt, idx, ctype, k))
     raw.sort(key=lambda r: r[0])
@@ -342,9 +366,18 @@ def generate(conn, end: date, cutoff: datetime = None):
         if k == 0:
             continue
         planned.append((first_dt, cid, ctype))
-        later_days, later_w = days[idx + 1:], day_w[idx + 1:]
+        if k > 1:   # tekrar sipariş sayısı, müşterinin stüdyoyu tanıdığı süreyle orantılı (yıllık sıklık)
+            k = max(2, round(k * (end - first_dt.date()).days / 365 * RATE_SCALE))
+        later_days = days[idx + 1:]
+        later_w = day_w[idx + 1:]
         if later_days:
-            for d in rng.choices(later_days, weights=later_w, k=k - 1):
+            picks = rng.choices(later_days, weights=later_w, k=k - 1)
+            # Hâlâ gelen müşteri: son siparişi son ACTIVE_WINDOW gün içinde (kulüp ve esnaf daha sadık)
+            recent = [i for i, d in enumerate(later_days) if (end - d).days < ACTIVE_WINDOW]
+            if picks and recent and rng.random() < ACTIVE_SHARE[ctype]:
+                j = rng.choices(recent, weights=[later_w[i] for i in recent])[0]
+                picks[picks.index(max(picks))] = later_days[j]
+            for d in picks:
                 planned.append((rt(d), cid, ctype))
     planned.sort(key=lambda p: (p[0], p[1]))
 
@@ -596,7 +629,7 @@ def main():
         generate(conn, end, cutoff)
         seed_admin(conn)
         conn.commit()
-        print(f"Sentetik veri üretildi · seed {SEED} · dönem {START} – {cutoff:%Y-%m-%d %H:%M}")
+        print(f"Sentetik veri üretildi · seed {SEED} · dönem {period_start(end)} – {cutoff:%Y-%m-%d %H:%M}")
         profile(conn)
     finally:
         conn.close()

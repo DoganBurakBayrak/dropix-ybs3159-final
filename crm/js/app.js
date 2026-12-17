@@ -112,6 +112,10 @@
     toggle.setAttribute("aria-expanded", String(open));
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+  // Dar ekranda menü açıkken dışına tıklanınca kapanır
+  document.addEventListener("click", function (e) {
+    if (menu.classList.contains("is-open") && !e.target.closest("#crm-menu, .menu-toggle")) closeMenu();
+  });
 
   // ---------- Oturum ----------
   document.getElementById("logout").addEventListener("click", function () {
