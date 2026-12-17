@@ -25,7 +25,7 @@ def segment_of(m):
     f, r = m["frequency"], m["recency_days"]
     if f == 0:
         return "yok"
-    if r > 150:
+    if r > 230:
         return "uykuda"
     if r > 60 and f >= 2:
         return "kaybolmak_uzere"

@@ -79,8 +79,8 @@ Kurallar sırayla denenir, müşteri ilk uyan segmente girer:
 | Sıra | Segment | Kural |
 |---|---|---|
 | 1 | Henüz sipariş yok | F = 0 |
-| 2 | Uykuda | R > 150 |
-| 3 | Kaybolmak Üzere | 60 < R ≤ 150 ve F ≥ 2 |
+| 2 | Uykuda | R > 230 |
+| 3 | Kaybolmak Üzere | 60 < R ≤ 230 ve F ≥ 2 |
 | 4 | Yeni Gelenler | İlk teslim edilen sipariş son 30 günde |
 | 5 | Sadık Kulüpler | Tip kulüp ve F ≥ 3 |
 | 6 | Hediye Avcıları | Hediye payı ≥ %50 |
