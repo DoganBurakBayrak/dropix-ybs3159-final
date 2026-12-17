@@ -12,6 +12,7 @@ from datetime import timedelta
 from flask import Flask, jsonify, redirect, request, send_from_directory
 
 from backend.api.admin import bp as admin_bp, is_logged_in
+import backend.api.crm_customers  # noqa: F401  (CRM müşteri uç noktalarını admin_bp'ye ekler)
 from backend.api.forms import bp as forms_bp
 from backend.db import init_db
 

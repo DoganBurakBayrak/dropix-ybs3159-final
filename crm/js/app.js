@@ -32,6 +32,15 @@
       });
     },
 
+    labels: {
+      order: { beklemede: "Beklemede", onaylandi: "Onaylandı", hazir: "Hazır", teslim_edildi: "Teslim edildi", iptal: "İptal" },
+      ticket: { acik: "Açık", islemde: "İşlemde", cozuldu: "Çözüldü" },
+      category: { soru: "Soru", sikayet: "Şikâyet", baski_hatasi: "Baskı hatası", teklif: "Teklif" },
+      channel: { web_form: "Web formu", magaza: "Mağaza", asistan: "Asistan", telefon: "Telefon",
+                 iletisim_formu: "İletişim formu", eposta: "E-posta", sms: "SMS", instagram: "Instagram", crm_notu: "CRM notu" }
+    },
+    label: function (group, key) { return (CRM.labels[group] || {})[key] || key || "—"; },
+
     esc: function (value) {
       return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];

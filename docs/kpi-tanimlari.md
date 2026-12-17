@@ -62,3 +62,27 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 ## Analitik tanımları
 
 RFM segmentleri ve kohort tablosunun tanımları, ilgili istem uygulandığında bu dosyaya eklenecek.
+
+## Müşteri metrikleri ve segmentler (Müşteriler ekranı, A5'te Segmentler ekranı)
+
+Hesap yalnızca **teslim edilmiş** siparişlerle yapılır (`backend/services/segments.py`).
+
+| Metrik | Tanım |
+|---|---|
+| R (yakınlık) | Bugün − son teslim edilen siparişin tarihi (gün) |
+| F (sıklık) | Teslim edilen sipariş sayısı |
+| M (parasal) | Teslim edilen satırların toplamı (adet × birim fiyat − indirim; ücretsiz yeniden basım 0) |
+| Hediye payı | Hediyelik kategorisindeki harcama / M |
+
+Kurallar sırayla denenir, müşteri ilk uyan segmente girer:
+
+| Sıra | Segment | Kural |
+|---|---|---|
+| 1 | Henüz sipariş yok | F = 0 |
+| 2 | Uykuda | R > 120 |
+| 3 | Kaybolmak Üzere | 60 < R ≤ 120 ve F ≥ 2 |
+| 4 | Yeni Gelenler | İlk teslim edilen sipariş son 30 günde |
+| 5 | Sadık Kulüpler | Tip kulüp ve F ≥ 3 |
+| 6 | Hediye Avcıları | Hediye payı ≥ %50 |
+| 7 | Düzenli Müşteriler | F ≥ 2 |
+| 8 | Tek Seferlik | Geri kalanlar (F = 1) |
