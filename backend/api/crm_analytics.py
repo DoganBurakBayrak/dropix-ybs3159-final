@@ -12,7 +12,7 @@ from backend.db import get_connection
 
 MAX_DAYS = 731
 WEEKLY_UP_TO = 92        # 3 aya kadar haftalık, daha uzunsa aylık ciro
-DELIVERY_BUCKETS = ("0–2 saat", "2–4 saat", "4–6 saat", "Aynı gün akşam", "Ertesi gün", "2+ gün")
+DELIVERY_BUCKETS = ("0–2 saat", "2–4 saat", "4–6 saat", "6+ saat (aynı gün akşam)", "Ertesi gün", "2+ gün")
 CATEGORIES = {"tekstil": "Tekstil", "kagit_baski": "Kâğıt baskı", "hediyelik": "Hediyelik", "hizmet": "Hizmet"}
 TYPES = {"ogrenci": "Öğrenci", "kulup": "Kulüp", "esnaf": "Esnaf", "bireysel": "Diğer"}
 MONTHS = ("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
@@ -46,8 +46,8 @@ def period_kpis(conn, start, end):
 def delivery(conn, start, end):
     """Yalnızca 16:00'dan önce gelen teslim edilmiş siparişler: aynı gün sözü bu siparişlere verilir.
 
-    Aynı takvim gününde teslim: 18:00 ve sonrası ya da 6 saatten uzun ise "aynı gün akşam",
-    değilse süreye göre 0–2 / 2–4 / 4–6 saat. Sonraki iş günü "ertesi gün", daha sonrası "2+ gün".
+    Dilimler birbirini dışlar: önce teslim günü (aynı gün / sonraki iş günü / daha sonra), aynı gün
+    teslimlerde yalnızca geçen süre: 0–2, 2–4, 4–6 saat ve 6 saatten uzun ("aynı gün akşam").
     """
     rows = conn.execute("""
         SELECT order_date, delivered_at FROM orders
@@ -62,7 +62,7 @@ def delivery(conn, start, end):
             continue
         hours = (d - o).total_seconds() / 3600
         if d.date() == o.date():
-            i = 3 if d.hour >= 18 or hours >= 6 else 0 if hours < 2 else 1 if hours < 4 else 2
+            i = 0 if hours < 2 else 1 if hours < 4 else 2 if hours < 6 else 3
         else:
             i = 4 if d.date() <= next_business_day(o.date()) else 5
         counts[i] += 1

@@ -327,3 +327,29 @@ button, input, select, textarea { font: inherit; }
   .chart-box, .chart-box--square { height: 260px; }
 }
 .feed, .msg, .order, .insight { overflow-wrap: anywhere; }
+
+/* ---------- Segmentler ---------- */
+.seg-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin-bottom: var(--space-5); }
+.seg-card { display: grid; gap: var(--space-2); align-content: start; }
+.seg-card--churn { border-top: 4px solid var(--color-accent); }
+.seg-card__head h3 { font-size: var(--text-lg); }
+.seg-card__count { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--color-muted); }
+.seg-card__count strong { font-family: var(--font-heading); font-size: var(--text-xl); color: var(--color-navy); }
+.seg-card__rule { margin: 0; font-size: var(--text-sm); }
+.seg-card__rfm { display: flex; gap: var(--space-2); margin: 0; }
+.seg-card__rfm span, .rfm-score {
+  display: inline-block; min-width: 3.2rem; padding: 0.15rem 0.5rem; border-radius: var(--radius-sm);
+  background: rgb(26 43 76 / 0.08); color: var(--color-navy); font-weight: 700; font-size: var(--text-sm); text-align: center;
+}
+.seg-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+.rfm-list { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: grid; gap: var(--space-2); font-size: var(--text-sm); }
+.rfm-list li { display: flex; gap: var(--space-3); align-items: baseline; }
+
+/* Kohort ısı haritası */
+.cohort { display: grid; gap: var(--space-3); }
+.cohort-table th, .cohort-table td { padding: var(--space-2); white-space: nowrap; }
+.cohort-cell { font-variant-numeric: tabular-nums; font-weight: 600; border: 2px solid var(--color-white); }
+.cohort-cell--partial { outline: 2px dashed rgb(14 14 16 / 0.35); outline-offset: -4px; }
+.cohort-empty { background: var(--color-surface); }
+.cohort-avg th, .cohort-avg td { border-top: 2px solid var(--color-navy); font-weight: 700; }
+.cohort-scale { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }

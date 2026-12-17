@@ -163,6 +163,7 @@
         "<dt>Kazanım</dt><dd>" + CRM.esc(meta.channels[c.acquisition_channel]) + "</dd><dt>Kayıt</dt><dd>" + CRM.date(c.created_at) + "</dd>" +
         "<dt>E-posta izni</dt><dd>" + consent("eposta") + "</dd><dt>SMS izni</dt><dd>" + consent("sms") + "</dd>" +
         "</dl></section>" +
+        rfmPanel(c) +
         '<section class="panel"><h3>Notlar ve temaslar</h3>' + notesList(d.notes) +
         '<form class="note-form" data-note novalidate><label for="n-text">Not ekle</label>' +
         '<select class="select" name="interaction_type" aria-label="Not türü">' + options(meta.note_types, "not") + "</select>" +
@@ -175,6 +176,19 @@
         '<section class="panel"><h3>Kampanyalar</h3>' + campaignList(d.campaigns) + "</section></div></div>";
       el._customer = c;
     }).catch(function (err) { CRM.error(el, err, function () { profile(el, id); }); });
+  }
+  // RFM puanları: 1–5, tüm müşteriler içinde beşte birlik dilime göre (kpi-tanimlari.md)
+  function rfmPanel(c) {
+    if (c.r_score == null) return '<section class="panel"><h3>RFM puanları</h3><p class="state state--small">Teslim edilmiş siparişi olmadığı için puan yok.</p></section>';
+    var row = function (letter, name, score, text) {
+      return '<li><span class="rfm-score" aria-label="' + name + " puanı " + score + ' / 5">' + letter + " " + score + '</span><span><strong>' + name + "</strong> · " + text + "</span></li>";
+    };
+    return '<section class="panel"><h3>RFM puanları</h3><ul class="rfm-list">' +
+      row("R", "Yakınlık", c.r_score, "son sipariş " + daysAgo(c.last_order) + "; yakın tarih yüksek puan") +
+      row("F", "Sıklık", c.f_score, c.frequency + " teslim edilen sipariş") +
+      row("M", "Harcama", c.m_score, "toplam " + CRM.money(c.monetary_kurus)) +
+      '</ul><p class="field__hint">Her puan 1–5 arası: müşteri, siparişi olan tüm müşteriler içinde hangi beşte birlik dilimdeyse o puanı alır. ' +
+      "R, F ve M'nin üçü de en az 4 ise Şampiyonlar segmentine girer (Uykuda, Soğuyan ve Kaybolmak Üzere kuralları önce gelir).</p></section>";
   }
   function card(label, value, hint) {
     return '<article class="panel kpi"><p class="kpi__label">' + label + '</p><p class="kpi__value">' + value + "</p>" +
@@ -219,6 +233,11 @@
   // ---------- Ekran ----------
   function render(el, params) {
     loadMeta().then(function () {
+      if (params[0] === "segment") {      // Segmentler ekranından: #musteriler/segment/<anahtar>
+        state = { q: "", type: "", segment: meta.segments[params[1]] ? params[1] : "", source: "", status: "", from: "", to: "", sort: "spend", dir: "desc", page: 1 };
+        el.innerHTML = listShell();
+        return loadList();
+      }
       if (params[0]) return profile(el, params[0]);
       el.innerHTML = listShell();
       loadList();

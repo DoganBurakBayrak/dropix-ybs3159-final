@@ -21,7 +21,7 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için 
    ```
    python database/seed/seed.py
    ```
-   Bitişten geriye 24 aylık veri üretilir (1.000 kurgusal müşteri, "Müşteri 0001" biçiminde). Veri betiğin çalıştığı ana kadar gelir; hiçbir kayıt gelecek tarihli olmaz. Geçmiş bir günle bitirmek için: `python database/seed/seed.py --end 2026-12-14`
+   Bitişten geriye 25 aylık veri üretilir (800 kurgusal müşteri, "Müşteri 0001" biçiminde; açılış ayından sonra karşılaştırılabilir 24 ay). Veri betiğin çalıştığı ana kadar gelir; hiçbir kayıt gelecek tarihli olmaz. Geçmiş bir günle bitirmek için: `python database/seed/seed.py --end 2026-12-14`
 
    Bu adım CRM demo hesaplarını da oluşturur.
 

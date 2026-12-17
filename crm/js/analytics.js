@@ -30,7 +30,7 @@
     if (p === "30") from.setDate(to.getDate() - 29);
     else if (p === "90") from.setDate(to.getDate() - 89);
     else if (p === "yil") from = new Date(to.getFullYear(), 0, 1);
-    else from = new Date(to.getFullYear(), to.getMonth() - 11, 1);     // son 12 ay
+    else from.setDate(to.getDate() - 364);     // son 12 ay = son 365 gün (veri kalitesi kontrolüyle aynı pencere)
     return { from: iso(from), to: iso(to), preset: p };
   }
   function tl(kurus) { return CRM.money(kurus); }

@@ -7,7 +7,7 @@ run_checks() aynı sonuçları liste olarak döndürür (CRM Veri Kalitesi panel
 import hashlib
 import sqlite3
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,6 +159,52 @@ def check_reproducible(conn):
     return 0 if prints[0] == prints[1] else 1
 
 
+def profile_targets(conn):
+    """Sentetik verinin anlattığı hikâye tutarlı mı (İstem 13-R3)? [(no, ad, ihlal), ...]
+
+    Referans gün: son sentetik sipariş günü (seed'in çalıştığı gün). "Son 12 ay" = son 365 gün,
+    önceki dönem = ondan önceki 365 gün; Analiz ekranındaki "Son 12 ay" ile aynı pencere.
+    """
+    from collections import Counter
+
+    from backend.services.segments import CHURN, customer_metrics
+    last = conn.execute("SELECT MAX(substr(order_date, 1, 10)) FROM orders WHERE is_synthetic = 1").fetchone()[0]
+    if not last:
+        return []
+    ref = date.fromisoformat(last)
+    cur = (ref - timedelta(days=364), ref)
+    prev = (cur[0] - timedelta(days=365), cur[0] - timedelta(days=1))
+    line = ("CASE WHEN i.is_free_reprint = 1 THEN 0 "
+            "ELSE i.quantity * i.unit_price_at_sale_kurus - i.discount_kurus END")
+
+    def net(w):
+        return conn.execute(f"""SELECT COALESCE(SUM({line}), 0) FROM orders o JOIN order_items i USING (order_id)
+                                 WHERE o.order_status = 'teslim_edildi' AND date(o.order_date) BETWEEN ? AND ?""",
+                            (w[0].isoformat(), w[1].isoformat())).fetchone()[0]
+
+    def new(w):
+        return conn.execute("""SELECT COUNT(*) FROM (SELECT MIN(date(order_date)) AS f FROM orders
+                                WHERE order_status = 'teslim_edildi' GROUP BY customer_id) WHERE f BETWEEN ? AND ?""",
+                            (w[0].isoformat(), w[1].isoformat())).fetchone()[0]
+
+    n_cur, n_prev, c_cur, c_prev = net(cur), net(prev), new(cur), new(prev)
+    growth = 100 * (n_cur / n_prev - 1) if n_prev else float("inf")
+    new_diff = 100 * abs(c_cur - c_prev) / max(c_prev, 1)
+    seg = Counter(m["segment"] for m in customer_metrics(conn, today=ref))
+    total = sum(seg.values())
+    churn = 100 * sum(seg[k] for k in CHURN) / total
+    top_key, top_n = seg.most_common(1)[0]
+    top = 100 * top_n / total
+    f = lambda x: f"{x:.1f}".replace(".", ",")
+    return [
+        (22, f"Son 12 ayda ciro büyümesi %30–40 dışında (ölçülen %{f(growth)})", 0 if 30 <= growth <= 40 else 1),
+        (23, f"Yeni müşteri iki dönemde %15'ten fazla farklı ({c_prev} → {c_cur}, fark %{f(new_diff)})",
+         0 if new_diff <= 15 else 1),
+        (24, f"Uykuda + Soğuyan + Kaybolmak Üzere %40'ı geçiyor (ölçülen %{f(churn)})", 0 if churn <= 40 else 1),
+        (25, f"Bir segment %25'i geçiyor (en büyük: {top_key} %{f(top)})", 0 if top <= 25 else 1),
+    ]
+
+
 def run_checks(conn=None):
     """[(no, ad, ihlal_sayısı, 'PASS'/'FAIL'), ...] döndürür."""
     own = conn is None
@@ -169,6 +215,7 @@ def run_checks(conn=None):
                    (7, "İptal ve yeniden basım satışa girmiyor", check_revenue_rule(conn)),
                    (12, "Aynı seed ile yeniden üretilebilirlik", check_reproducible(conn))]
         results += [(no, name, conn.execute(sql).fetchone()[0]) for no, name, sql in SQL_CHECKS]
+        results += profile_targets(conn)
         return [(no, name, n, "PASS" if n == 0 else "FAIL") for no, name, n in sorted(results)]
     finally:
         if own:

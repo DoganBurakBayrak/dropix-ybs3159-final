@@ -16,6 +16,7 @@ import backend.api.crm_analytics  # noqa: F401  (CRM uç noktaları admin_bp'ye 
 import backend.api.crm_campaigns  # noqa: F401
 import backend.api.crm_customers  # noqa: F401
 import backend.api.crm_messages  # noqa: F401
+import backend.api.crm_segments  # noqa: F401
 from backend.api.forms import bp as forms_bp
 from backend.db import init_db
 

@@ -59,7 +59,7 @@ Hepsi seçilen tarih aralığındaki **teslim edilmiş** siparişlerle, sipariş
 
 | Grafik | Tanım |
 |---|---|
-| Teslim süresi (saat kadranı, polarArea) | Yalnızca **16:00'dan önce gelen** teslim edilmiş siparişler (aynı gün sözü bunlara verilir; yüzde ile kadran aynı siparişleri anlatır). Teslim anı − sipariş anı: aynı takvim gününde 18:00 ve sonrası ya da 6 saatten uzunsa "aynı gün akşam", değilse 0–2 / 2–4 / 4–6 saat; sonraki iş günü "ertesi gün"; daha sonrası "2+ gün". Dilim yarıçapı sipariş sayısının karekökü, böylece dilim alanı sayıyla orantılı ve küçük dilimler kaybolmaz. Büyük sayı: bu siparişlerden aynı gün teslim edilenlerin oranı, yanında seçili dönem. 16:00 sonrası gelenlerin sayısı grafiğin altında not olarak yazılır. |
+| Teslim süresi (saat kadranı, polarArea) | Yalnızca **16:00'dan önce gelen** teslim edilmiş siparişler (aynı gün sözü bunlara verilir; yüzde ile kadran aynı siparişleri anlatır). Dilimler birbirini dışlar, her sipariş tek dilime düşer: önce teslim gününe bakılır (aynı gün / sonraki iş günü "ertesi gün" / daha sonrası "2+ gün"); aynı gün teslimler yalnızca geçen süreye (teslim anı − sipariş anı) göre 0–2, 2–4, 4–6 saat ve 6 saatten uzun ("aynı gün akşam") diye ayrılır. Dilim toplamı = kadrandaki sipariş sayısı. Dilim yarıçapı sipariş sayısının karekökü, böylece dilim alanı sayıyla orantılı ve küçük dilimler kaybolmaz. Büyük sayı: bu siparişlerden aynı gün teslim edilenlerin oranı, yanında seçili dönem. 16:00 sonrası gelenlerin sayısı grafiğin altında not olarak yazılır. |
 | Ciro ve akademik takvim | Net satışın çizgisi; aralık 92 günü geçmiyorsa haftalık, geçiyorsa aylık. Seçili aralık bir ayı ya da haftayı tam kapsamıyorsa (ör. ayın 17'si) o nokta **eksik dönem**: içi boş nokta ve kesikli çizgiyle gösterilir, en yüksek / en düşük hesabına girmez. Arka plan bantları her yıl tekrar eder: sınav dönemi (2–20 Ocak, 1–14 Haziran), etkinlik dönemi (Mayıs bahar şenlikleri, 15 Haziran–5 Temmuz mezuniyet, 15 Eylül–30 Kasım yeni dönem ve kulüp etkinlikleri). |
 | Ürün karması | Her müşteri tipinin net satışında tekstil, kâğıt baskı, hediyelik ve hizmet kategorilerinin payı (%100 yığılmış çubuk). |
 
@@ -67,7 +67,7 @@ Her grafiğin altında veriden üretilen bir cümle, bir aksiyon önerisi ve "Ta
 
 **Aynı gün teslim oranının dönemi:** Bugün ekranında son 30 gün, Analiz'de seçili dönem; iki ekranda da oranın yanında yazılı. Tanım ikisinde de aynı: 16:00'dan önce gelen teslim edilmiş siparişlerden aynı takvim gününde teslim edilenlerin payı.
 
-**Sentetik veri dönemi:** Seed'in çalıştığı aydan 24 ay öncesinin 1'inden bugüne. Kampanyalar her yıl tekrarlanır (ör. "Yılbaşı Hediye 2025").
+**Sentetik veri dönemi:** Seed'in çalıştığı aydan 25 ay öncesinin 1'inden bugüne (ilk ay açılış dönemi; karşılaştırılan iki 12 aylık dönem bunun dışında kalır). "Son 12 ay" = son 365 gün. Kampanyalar her yıl tekrarlanır (ör. "Yılbaşı Hediye 2025").
 
 **Renkler:** Kategori renkleri mavi `#3A62B4`, turuncu `#F47230`, turkuaz `#0F9E8A`, sarı `#F2A600`. Renk körlüğü ayrımı ve parlaklık kontrollerinden geçti. Turuncu ve sarının beyaz zemine karşıtlığı 3:1'in altında olduğu için çubuklarda yüzde etiketi ve tablo görünümü var. Teslim süresinde aynı gün dilimleri maviden koyu maviye, sonraki günler turuncu. Ciro çizgisi lacivert.
 
@@ -79,11 +79,7 @@ Her grafiğin altında veriden üretilen bir cümle, bir aksiyon önerisi ve "Ta
 - Önceki dönem karşılaştırmasında önceki değer 0 ise değişim yüzdesi gösterilmez (sıfıra bölme yok).
 - Para değerleri Türk lirası olarak biçimlendirilir (ör. 1.250,00 ₺).
 
-## Analitik tanımları
-
-RFM segmentleri ve kohort tablosunun tanımları, ilgili istem uygulandığında bu dosyaya eklenecek.
-
-## Müşteri metrikleri ve segmentler (Müşteriler ekranı, A5'te Segmentler ekranı)
+## Müşteri metrikleri ve segmentler (Müşteriler ve Segmentler ekranları)
 
 Hesap yalnızca **teslim edilmiş** siparişlerle yapılır (`backend/services/segments.py`).
 
@@ -96,19 +92,41 @@ Hesap yalnızca **teslim edilmiş** siparişlerle yapılır (`backend/services/s
 
 Kurallar sırayla denenir, müşteri ilk uyan segmente girer:
 
+**RFM puanları (1–5):** Teslim edilmiş en az bir siparişi olan müşteriler arasında beşte birlik dilimler. Puan = 1 + ⌊5 × (değeri kendisinden küçük olan müşteri sayısı) / müşteri sayısı⌋. R'de son siparişe kalan gün sayısının eksisi kullanılır (yakın tarih yüksek puan), F'de sipariş sayısı, M'de toplam harcama. Eşit değerler aynı puanı alır, bu yüzden dilimler tam eşit olmayabilir (ör. çok sayıda F = 1). Siparişi olmayan müşteride puan yoktur. Puanlar 360° profilde açıklamasıyla, segment kartlarında ortalama olarak gösterilir.
+
 | Sıra | Segment | Kural | Aksiyon önerisi |
 |---|---|---|---|
 | 1 | Henüz sipariş yok | F = 0 | İlk siparişe yönelik tasarım seansı daveti |
-| 2 | Uykuda | R > 230 | Yılda bir büyük fırsatta (dönem başı, yılbaşı) hatırlatma; sık mesaj yok |
-| 3 | Soğuyan | 120 < R ≤ 230 | Son siparişine benzer yeni tasarım örneği + sınırlı süreli küçük indirim |
-| 4 | Kaybolmak Üzere | 60 < R ≤ 120 ve F ≥ 2 | Kişisel mesajla son siparişini hatırlatma, hızlı teslim önerisi |
-| 5 | Yeni Gelenler | İlk teslim edilen sipariş son 30 günde | Memnuniyet sorusu, ikinci sipariş önerisi |
-| 6 | Sadık Kulüpler | Tip kulüp ve F ≥ 3 | Yeni dönem ve etkinlik takvimine göre erken toplu tişört teklifi |
-| 7 | Hediye Avcıları | Hediye payı ≥ %50 | Özel günler öncesi kişiye özel hediye fikirleri |
-| 8 | Düzenli Müşteriler | F ≥ 2 | Sık aldığı ürünle ilgili yeni tasarım örnekleri |
-| 9 | Tek Seferlik | Geri kalanlar (F = 1) | İlk siparişini tamamlayan ürün önerisi |
+| 2 | Uykuda | R > 230 gün | Yılda bir büyük fırsatta (dönem başı, yılbaşı) hatırlatma; sık mesaj yok |
+| 3 | Soğuyan | 120 < R ≤ 230 gün | Son siparişine benzer yeni tasarım örneği + sınırlı süreli küçük indirim |
+| 4 | Kaybolmak Üzere | 60 < R ≤ 120 gün ve F ≥ 2 | Kişisel mesajla son siparişini hatırlatma, hızlı teslim önerisi |
+| 5 | Şampiyonlar | R, F ve M puanlarının üçü de ≥ 4 | İndirim değil ayrıcalık: yeni ürünleri önce onlara göster, tavsiye iste |
+| 6 | Yeni Gelenler | İlk teslim edilen sipariş son 30 günde | Memnuniyet sorusu, ikinci sipariş önerisi |
+| 7 | Sadık Kulüpler | Tip kulüp ve F ≥ 3 | Yeni dönem ve etkinlik takvimine göre erken toplu tişört teklifi |
+| 8 | Hediye Avcıları | Hediye payı ≥ %50 | Özel günler öncesi kişiye özel hediye fikirleri |
+| 9 | Düzenli Müşteriler | F ≥ 2 | Sık aldığı ürünle ilgili yeni tasarım örnekleri |
+| 10 | Tek Seferlik | Geri kalanlar (F = 1) | İlk siparişini tamamlayan ürün önerisi |
 
-60–120 gün arasında tek siparişi olan müşteri "Kaybolmak Üzere"ye girmez; kural sırasına göre Hediye Avcıları ya da Tek Seferlik olur.
+Burada R gün olarak son siparişten bu yana geçen süredir. 60–120 gün arasında tek siparişi olan müşteri "Kaybolmak Üzere"ye girmez; kural sırasına göre Şampiyonlar, Hediye Avcıları ya da Tek Seferlik olur.
+
+**Kaybedilmeye yakın segmentler:** Uykuda + Soğuyan + Kaybolmak Üzere. Segmentler ekranında turuncu kenarla gösterilir, toplam payı ekranın başında yazar.
+
+## Kohort tablosu (Segmentler ekranı)
+
+Kohort = müşterinin ilk teslim edilen siparişinin ayı. Hücre (kohort, Ay k): o kohorttaki müşterilerden, ilk sipariş ayından k ay sonraki takvim ayında en az bir siparişi teslim edilenlerin yüzdesi. Ay 0 her zaman %100 olduğu için gösterilmez; Ay 1–11 gösterilir. Varsayılan son 12 kohort, "Tümünü göster" ile hepsi. Henüz gelmemiş aylar boş; içinde bulunulan ay eksik dönemdir (* ile işaretli), renk ölçeğine ve ortalamaya girmez. Ortalama satırı: eksik olmayan hücrelerin kohort büyüklüğüyle ağırlıklı ortalaması. Renk: tek renk (turkuaz) beş basamak, en yüksek orana göre; yazı karşıtlığı her basamakta en az 4,5:1.
+
+## Sentetik veri hedefleri (veri kalitesi 22–25)
+
+Referans gün son sentetik sipariş günüdür; "son 12 ay" = son 365 gün, önceki dönem = ondan önceki 365 gün (Analiz'deki "Son 12 ay" ile aynı).
+
+| No | Hedef |
+|---|---|
+| 22 | Son 12 ayda net satış, önceki 12 aya göre %30–40 artmış |
+| 23 | Yeni müşteri (ilk teslim edilen siparişi dönemde olan) sayısı iki dönemde birbirinden en fazla %15 farklı |
+| 24 | Uykuda + Soğuyan + Kaybolmak Üzere toplamı müşterilerin en fazla %40'ı |
+| 25 | Hiçbir segment müşterilerin %25'inden fazla değil |
+
+Seed bu hedeflere göre ayarlıdır. Denenen tarihlerden 17, 21, 25 ve 29 Aralık ile 5 ve 12 Ocak'ta dördü de tuttu. 26 Ocak'ta 24 numaralı hedef %42,8 çıktı (Ocak finallerindeki durgunlukta son siparişler 60 günü geçiyor); akademik takvimin sakin dönemlerinde seed çalıştırılırsa bu kontrol FAIL verebilir.
 
 ## Kampanya metrikleri (Kampanyalar ekranı)
 

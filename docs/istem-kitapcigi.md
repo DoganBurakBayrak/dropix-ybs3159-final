@@ -714,3 +714,54 @@ A5: Segmentler (RFM + kohort).
 - *Dönem (4):* Bugün ekranında "Son 30 gün" zaten yazıyordu. Analiz'de yüzdenin altına "Seçili dönem: 1 Oca – 17 Ara" ekleniyor.
 - *Mobil (6, 9):* Menü 900 px altında gizleniyor, ☰ ile açılıyor; dışına tıklanınca ya da Esc ile kapanıyor. Pano sütunları, kartlar ve grafikler tek sütuna iniyor, kadranın yüzdesi başlığın altına geçiyor. 520 px altında hazır aralık düğmeleri, arama çubuğu, profil bilgileri ve mesaj işlemleri alt satıra sarılıyor. Ürün karmasında lejant HTML ile çiziliyor, dört kategori her genişlikte görünüyor ve satıra sarılıyor. 600 px altında müşteri tipi adları çubukların üstüne yazılıyor; ekran bu sınırı geçince grafikler yeniden çiziliyor. Bu düzen CSS kurallarıyla yapıldı ama Claude Code tarayıcıda 390 ve 320 px'te ekran görüntüsü almadı; kontrol kullanıcının F12 cihaz görünümünde yapacağı incelemeye bağlı.
 - *Testler:* Son 12 ayda net satış, aynı gün oranı (%83,7) ve kadran toplamı elle yapılan sorguyla aynı. Çizgi ve karma toplamları net satışa eşit. Rollerin analiz yetkisi doğru. Önceki ekranların temel işlemleri (müşteri, mesaj, kampanya, siteden sipariş) yeni veriyle çalışıyor; veriyi değiştiren testler geçici kopyada yapıldı.
+
+---
+
+## İSTEM 13-R3 · Veri tutarlılığı, kadran düzeltmesi ve A5 (RFM, Şampiyonlar, kohort)
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 17.12.2026
+**Kullanılan skill:** dataviz (kohort ısı haritası renkleri ve yazı karşıtlığı)
+
+**C — Context (Bağlam):** 24 aylık sentetik veride hikâye çelişkili: son 12 ayda ciro %95 artarken yeni müşteri 503'ten 329'a düşüyor ve müşterilerin %55'i Uykuda, Soğuyan ya da Kaybolmak Üzere'de. Saat kadranının "aynı gün akşam" dilimi süreyle değil saatle tanımlı olduğu için dilimler birbirini dışlamıyor. Segmentlerde harcama (Monetary) boyutu eksik. CRM'in son aşaması A5 (Segmentler ekranı) yapılmadı.
+
+**O — Objective (Amaç):** Sentetik veriyi tutarlı bir büyüme hikâyesi anlatacak şekilde ayarlamak ve bu hedefleri denetlenebilir yapmak, kadranı her siparişin tek dilime düştüğü hale getirmek, A5'i RFM puanları, Şampiyonlar segmenti, segment kartları ve kohort tablosuyla tamamlamak.
+
+**S — Style (Biçim):**
+1. Seed tutarlılığı: Son 12 ayda ciro bir önceki 12 aya göre %30–40 artsın; yeni müşteri sayısı iki dönemde birbirine yakın olsun (fark %15'i geçmesin); Uykuda + Soğuyan + Kaybolmak Üzere toplamı %40'ı geçmesin; hiçbir segment %25'i geçmesin. Bu hedefleri veri kalitesi kontrollerine ekle, sonuçları tablo olarak göster.
+2. Kadran dilimleri birbirini dışlasın: Önce teslim gününe bakılsın (aynı gün, ertesi gün, 2+ gün); aynı gün teslimler yalnızca geçen süreye göre 0–2 saat, 2–4 saat, 4–6 saat ve 6 saatten uzun ("aynı gün akşam") diye ayrılsın. Her sipariş tek dilime düşsün; dilim toplamı kadrandaki sipariş sayısına eşit olsun.
+3. RFM: Her müşteri için R, F, M puanlarını (1–5, beşte birlik dilimlere göre) hesapla, 360° profilde açıklamasıyla göster, segment kartlarında ortalama R/F/M puanlarını göster.
+4. Şampiyonlar segmenti: R, F ve M puanlarının üçü de en az 4. Uykuda / Soğuyan / Kaybolmak Üzere kontrolünden sonra gelsin. Segment tablosu yeniden gösterilsin; Sadık Kulüpler boşalmasın, hiçbir segment %25'i geçmesin.
+5. Segment kartları: Müşteri sayısı ve payı, ortalama harcama, ortalama son sipariş, ortalama RFM, aksiyon önerisi, "Kampanya başlat" ve "Müşterileri gör" bağlantıları (yalnızca o ekranı görebilen role).
+6. Kohort tablosu varsayılan olarak son 12 kohortu göstersin; "Tümünü göster" ile hepsine açılsın.
+7. Rol kontrolü, testler ve tanımların kpi-tanimlari.md'ye yazılması planlandığı gibi kalsın.
+
+**T — Tone (Üslup):** Deneyimli bir CRM ve veri analizi geliştiricisi gibi; sayılar birbiriyle çelişmesin, kurallar açık ve tekrarlanabilir olsun.
+
+**A — Audience (Kitle):** Segmentlere göre kampanya planlayacak stüdyo yöneticisi ve pazarlama sorumlusu, veriyi ve segment mantığını inceleyecek öğretim üyesi.
+
+**R — Response (Çıktı):** Önce veri tutarlılığı, sonra A5. Bitince test et, commit et, push et ve raporla.
+
+**Kabul kriterleri:** Veri kalitesinde dört yeni kontrol (ciro büyümesi %30–40, yeni müşteri farkı ≤ %15, kaybedilmeye yakın segmentler ≤ %40, tek segment ≤ %25) PASS; kadran dilim toplamı kadrandaki sipariş sayısına eşit ve her sipariş tek dilimde; RFM puanları elle yapılan hesapla aynı ve 360° profilde görünüyor; Şampiyonlar segmenti var, Sadık Kulüpler boş değil; segment kartlarında ortalama RFM ve aksiyon önerisi var; kohort tablosu 12 kohortla açılıyor, "Tümünü göster" ile genişliyor; yetkisiz rol 403 alıyor.
+
+**Sonuç notu:**
+- *Seed modeli değişti:* Eski modelde müşteri başına sabit sipariş sayısı vardı ve üstüne yamalar eklenmişti. Bu model dört hedefi birlikte tutturamadı: büyümeyi düşürünce yeni müşteri de düşüyordu. Yerine bir müşteri yaşam döngüsü kuruldu:
+  - Müşterilerin %48'i açılış ayında geliyor, gerisi dönem boyunca eşit akıyor.
+  - Her müşterinin tipine göre yıllık bir sipariş sıklığı var.
+  - Bir kısmı dönem sonuna kadar geliyor (kulüp ve esnaf %90, öğrenci %75, diğer %70); diğerleri ortalama 400–600 gün sonra bırakıyor.
+  - Veri 25 ay geriden başlıyor: açılış ayı karşılaştırılan iki 12 aylık dönemin dışında kalıyor ve "yeni müşteri" sayısını şişirmiyor.
+  - Bülten abonesi (siparişsiz) payı %18'e çıkarıldı; müşteri sayısı 800, sipariş 5.562.
+- *Tarihe dayanıklılık:* İlk denemelerde seed bir gün sonra çalıştırılınca büyüme %35'ten %61'e sıçrıyordu, çünkü bitiş günü değişince bütün rastgele dizi kayıyordu. Her müşteri ve her sipariş kendi sabit üretecini aldı; artık hangi gün çalıştırılırsa çalıştırılsın aynı müşteri tabanı çıkıyor, yalnızca dönem kayıyor.
+- *"Son 12 ay" değişti:* Analiz'deki "Son 12 ay" ay başından değil son 365 günden hesaplanıyor. Ay başına bağlı pencere Ocak başında 11 aya kısalıyor ve büyümeyi %47'ye çıkarıyordu; kontrol ile ekran artık aynı pencereyi kullanıyor.
+- *Hedef sonuçları (17.12.2026):*
+
+| No | Hedef | Ölçülen | Sonuç |
+|---|---|---|---|
+| 22 | Ciro büyümesi %30–40 | %33,0 | PASS |
+| 23 | Yeni müşteri farkı ≤ %15 | 162 → 153 (%5,6) | PASS |
+| 24 | Uykuda + Soğuyan + Kaybolmak Üzere ≤ %40 | %35,0 | PASS |
+| 25 | Tek segment ≤ %25 | en büyük: Henüz sipariş yok %20,4 | PASS |
+
+  17, 21, 25, 29 Aralık ile 5 ve 12 Ocak'ta dört hedef de tuttu. 26 Ocak'ta 24 numaralı hedef %42,8 çıktı (Ocak finalleri durgunluğu); seed o dönemde çalıştırılırsa bu kontrol FAIL verebilir. Veri kalitesi 25/25.
+- *Kadran:* Dilimler artık birbirini dışlıyor: 510, 567, 343, 76, 178, 40. Toplamları 16:00 öncesi teslim edilen 1.714 siparişe, bu sayı da 16:00 sonrasıyla birlikte dönemdeki teslim edilen siparişe eşit.
+- *RFM ve Şampiyonlar:* Puanlar eşit değerlerin aynı puanı aldığı beşte birlik dilimlerle hesaplanıyor; M puanı 127–128 kişilik eşit dilimlere bölündü. 637 müşterinin üç puanı da elle hesapla aynı. Segmentler: Henüz sipariş yok 163, Uykuda 112, Soğuyan 60, Kaybolmak Üzere 108, Şampiyonlar 106, Yeni Gelenler 16, Sadık Kulüpler 46, Hediye Avcıları 33, Düzenli 149, Tek Seferlik 7. Yeni Gelenler ve Tek Seferlik küçük kaldı.
+- *Segmentler ekranı:* On kart; kaybedilmeye yakın üç segment turuncu kenarlı. Kampanya bağlantısı segmenti seçili formu açıyor, müşteri bağlantısı listeyi o segmentle süzüyor. Kohort tablosunda 26 kohort var, varsayılan son 12. Isı haritasının sürekli bir renk geçişiyle iki yazı rengi 4,5:1 karşıtlığı tutturamıyordu (en iyi eşikte 4,2:1); beş basamaklı tek renk ölçeğe geçildi, her basamakta yazı karşıtlığı en az 4,8:1.
+- *Testler:* Segment kartlarının sayıları ve ortalamaları, bir kohort hücresi (Oca 2025, Ay 3) ve Analiz'deki "Son 12 ay" büyümesi elle yapılan hesapla aynı. Pazarlama ve yönetici segmentleri görüyor, üretim ve destek 403 alıyor.

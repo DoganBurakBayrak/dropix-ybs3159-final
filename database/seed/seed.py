@@ -12,6 +12,7 @@ gerçek kayıtlara ve ürün kataloğuna dokunmaz. Aynı seed ve bitiş tarihiyl
 her çalıştırmada aynı veri üretilir.
 """
 import argparse
+import math
 import random
 import sys
 from collections import Counter, defaultdict
@@ -25,7 +26,8 @@ from backend.db import get_connection, init_db  # noqa: E402
 
 # ---------- Sabitler ----------
 SEED = 20261215
-MONTHS_BACK = 24          # veri, bitiş ayından 24 ay önceki ayın 1'inden başlar
+MONTHS_BACK = 25          # veri, bitiş ayından 25 ay önceki ayın 1'inden başlar: son 24 ay tam dolu,
+                          # açılış ayı karşılaştırılan iki 12 aylık dönemin dışında kalır
 DEFAULT_END = date(2026, 12, 14)
 
 # CRM demo hesapları (rol başına bir tane): README'de "yalnızca demo hesaplar" olarak yazılıdır
@@ -37,10 +39,10 @@ DEMO_ACCOUNTS = {
     "destek@refresh.test": "destek",
 }
 
-N_CUSTOMERS = 1000
+N_CUSTOMERS = 800
 N_INTERACTIONS = 250
 N_TICKETS = 170            # baskı hatası talepleri dahil toplam
-NO_ORDER_RATE = 0.10       # yalnızca mesaj / bülten bırakan müşteriler
+NO_ORDER_RATE = 0.18       # yalnızca mesaj / bülten bırakan müşteriler
 CANCEL_RATE = 0.05
 REPRINT_RATE = 0.02        # baskı hatası → ücretsiz yeniden basım
 DISCOUNT_IN_CAMPAIGN = 0.25
@@ -55,14 +57,22 @@ ACQUISITION = {
     "bireysel": {"instagram": 35, "tavsiye": 25, "web": 20, "magaza": 20},
     "esnaf": {"tavsiye": 35, "magaza": 35, "web": 15, "instagram": 15},
 }
-# Müşteri başına sipariş sayısı: (alt, üst) aralığı ve tipe göre ağırlık
-ORDER_BUCKETS = [(1, 1), (2, 3), (4, 8), (8, 16)]
-BUCKET_WEIGHTS = {
-    "ogrenci": [50, 32, 13, 5],
-    "kulup": [30, 28, 20, 22],
-    "bireysel": [55, 30, 12, 3],
-    "esnaf": [30, 30, 20, 20],
+# Müşteri yaşam döngüsü:
+# - Müşterilerin LAUNCH_SHARE kadarı açılıştaki ilk LAUNCH_DAYS günde gelir, gerisi dönem boyunca akar.
+# - Her müşterinin tipine göre yıllık sipariş sıklığı vardır (sipariş / yıl, ağırlık).
+# - LOYAL olasılığıyla dönem sonuna kadar gelir; değilse ortalaması MEAN_LIFE gün olan bir süre sonra bırakır.
+LAUNCH_SHARE = 0.48
+LAUNCH_DAYS = 30
+YEARLY_RATE = {
+    "ogrenci": [(2.5, 40), (4, 35), (7, 25)],
+    "kulup": [(4, 30), (7, 40), (12, 30)],
+    "bireysel": [(2.5, 45), (3.5, 35), (6, 20)],
+    "esnaf": [(5, 30), (9, 40), (14, 30)],
 }
+# Hedefler (veri kalitesi 22–25): son 365 günde ciro önceki 365 güne göre %30–40 artar, yeni müşteri sayısı
+# iki dönemde %15'ten az farklı, Uykuda + Soğuyan + Kaybolmak Üzere ≤ %40, hiçbir segment > %25.
+LOYAL = {"kulup": 0.9, "esnaf": 0.9, "ogrenci": 0.75, "bireysel": 0.7}
+MEAN_LIFE = {"kulup": 600, "esnaf": 600, "ogrenci": 450, "bireysel": 400}
 SALES_CHANNELS = {"magaza": 50, "web_form": 25, "telefon": 15, "asistan": 10}
 # Akademik takvim: Ekim–Kasım kulüp etkinlikleri, Mayıs bahar şenlikleri yoğun; yaz tatili sakin
 MONTH_WEIGHT = {1: 0.9, 2: 1.2, 3: 1.1, 4: 1.2, 5: 1.5, 6: 1.1,
@@ -72,11 +82,6 @@ ACADEMIC_WINDOWS = [((1, 2), (1, 20), 0.55),   # güz finalleri
                     ((6, 1), (6, 14), 0.55),   # bahar finalleri
                     ((6, 15), (7, 5), 1.6)]    # mezuniyet
 SATURDAY_WEIGHT = 1.4
-SIGNUP_GROWTH = -0.9       # <0: kayıtlar dönemin başına ağırlıklı (açılış dönemi); 2. yıl büyümesi ~%75
-ONE_ORDER_SCALE = 0.25     # tek siparişli müşteri payı çarpanı (Uykuda segmenti %25'i geçmesin)
-ACTIVE_WINDOW = 200
-RATE_SCALE = 0.5           # sipariş aralığı yıllık sıklığa çevrilirken çarpan
-ACTIVE_SHARE = {"kulup": 0.9, "esnaf": 0.9, "ogrenci": 0.7, "bireysel": 0.65}   # hâlâ gelen müşteri olasılığı
 HOUR_WEIGHT = {10: 5, 11: 7, 12: 9, 13: 9, 14: 10, 15: 10, 16: 9, 17: 9, 18: 8, 19: 5}
 
 # Ürün ID'leri schema.sql'deki katalogla aynıdır
@@ -241,6 +246,16 @@ def delivery_time(rng, dt: datetime) -> datetime:
     return at(nd, rng.randint(10, 13), rng.randrange(60))
 
 
+def poisson(rng, lam: float) -> int:
+    """Poisson dağılımlı rastgele sayı (Knuth); lam küçük olduğu için yeterli."""
+    limit, k, p = math.exp(-lam), 0, 1.0
+    while True:
+        p *= rng.random()
+        if p <= limit:
+            return k
+        k += 1
+
+
 def fmt(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -334,82 +349,77 @@ def generate(conn, end: date, cutoff: datetime = None):
     prices = dict(conn.execute("SELECT product_id, current_price_kurus FROM products"))
     camp_ranges = [(date.fromisoformat(c[2]), date.fromisoformat(c[3])) for c in CAMPAIGNS]
 
-    # 1) Müşteriler: ilk temas günü, tip, sipariş sayısı
+    # 1) Müşteriler: ilk temas günü (açılış dönemi + düzenli akış), tip
     n_days = len(days)
-    signup_w = [w * (1 - SIGNUP_GROWTH / 2 + SIGNUP_GROWTH * i / n_days) for i, w in enumerate(day_w)]
+    launch = [i for i, d in enumerate(days) if (d - days[0]).days < LAUNCH_DAYS]
+    # Her müşterinin kendi üreteci var: seed hangi gün çalıştırılırsa çalıştırılsın aynı müşteri tabanı
+    # (tip, kayıt anı, sıklık, kalma süresi) çıkar; yalnızca dönem kayar. Böylece hedefler tarihe bağlı oynamaz.
     raw = []
-    for _ in range(N_CUSTOMERS):
-        ctype = wchoice(rng, CUSTOMER_TYPES)
-        idx = rng.choices(range(n_days), weights=signup_w)[0]
-        first_dt = rt(days[idx])
-        if rng.random() < NO_ORDER_RATE:
-            k = 0
+    for n_ in range(N_CUSTOMERS):
+        crng = random.Random(f"{SEED}-musteri-{n_}")
+        ctype = wchoice(crng, CUSTOMER_TYPES)
+        if crng.random() < LAUNCH_SHARE:
+            idx = launch[int(crng.random() * len(launch))]
         else:
-            bw = BUCKET_WEIGHTS[ctype]
-            lo, hi = rng.choices(ORDER_BUCKETS, weights=[bw[0] * ONE_ORDER_SCALE] + bw[1:])[0]
-            k = rng.randint(lo, hi)
-        raw.append((first_dt, idx, ctype, k))
+            idx = crng.choices(range(n_days), weights=day_w)[0]
+        raw.append((random_time(crng, days[idx]), idx, ctype, crng.random() < NO_ORDER_RATE, crng))
     raw.sort(key=lambda r: r[0])
 
-    customers = []  # (customer_id, created_dt, ctype)
-    for i, (first_dt, idx, ctype, k) in enumerate(raw, start=1):
+    customers = []  # (customer_id, created_dt, ctype, idx, sipariş sayısı)
+    planned = []    # (dt, customer_id, ctype)
+    for i, (first_dt, idx, ctype, no_order, crng) in enumerate(raw, start=1):
         cur = conn.execute(
             "INSERT INTO customers (created_at, customer_type, acquisition_channel, display_name, is_synthetic)"
             " VALUES (?, ?, ?, ?, 1)",
             (fmt(first_dt), ctype, wchoice(rng, ACQUISITION[ctype]), f"Müşteri {i:04d}"),
         )
-        customers.append((cur.lastrowid, first_dt, ctype, idx, k))
-
-    # 2) Sipariş tarihleri (ilk sipariş = ilk temas anı)
-    planned = []  # (dt, customer_id, ctype)
-    for cid, first_dt, ctype, idx, k in customers:
-        if k == 0:
+        cid = cur.lastrowid
+        if no_order:
+            customers.append((cid, first_dt, ctype, idx, 0))
             continue
-        planned.append((first_dt, cid, ctype))
-        if k > 1:   # tekrar sipariş sayısı, müşterinin stüdyoyu tanıdığı süreyle orantılı (yıllık sıklık)
-            k = max(2, round(k * (end - first_dt.date()).days / 365 * RATE_SCALE))
-        later_days = days[idx + 1:]
-        later_w = day_w[idx + 1:]
-        if later_days:
-            picks = rng.choices(later_days, weights=later_w, k=k - 1)
-            # Hâlâ gelen müşteri: son siparişi son ACTIVE_WINDOW gün içinde (kulüp ve esnaf daha sadık)
-            recent = [i for i, d in enumerate(later_days) if (end - d).days < ACTIVE_WINDOW]
-            if picks and recent and rng.random() < ACTIVE_SHARE[ctype]:
-                j = rng.choices(recent, weights=[later_w[i] for i in recent])[0]
-                picks[picks.index(max(picks))] = later_days[j]
-            for d in picks:
-                planned.append((rt(d), cid, ctype))
+        # 2) Sipariş tarihleri: ilk sipariş ilk temas anında; tekrarlar müşteri aktif kaldığı sürece
+        rate = crng.choices([r for r, _ in YEARLY_RATE[ctype]], weights=[w for _, w in YEARLY_RATE[ctype]])[0]
+        life = None if crng.random() < LOYAL[ctype] else crng.expovariate(1 / MEAN_LIFE[ctype])
+        last_day = end if life is None else min(end, first_dt.date() + timedelta(days=life))
+        active = [j for j in range(idx + 1, n_days) if days[j] <= last_day]
+        n = poisson(crng, rate * (last_day - first_dt.date()).days / 365) if active else 0
+        picks = crng.choices([days[j] for j in active], weights=[day_w[j] for j in active], k=n) if n else []
+        # Her siparişin içeriği (ürün, adet, iptal, teslim, indirim) kendi üretecinden: dönem kayınca değişmez
+        planned.append((first_dt, cid, ctype, crng.random()))
+        planned.extend((random_time(crng, d), cid, ctype, crng.random()) for d in picks)
+        customers.append((cid, first_dt, ctype, idx, 1 + n))
     planned.sort(key=lambda p: (p[0], p[1]))
 
     # 3) Siparişler ve kalemler
     orders_by_customer = defaultdict(list)  # cid → [(order_id, dt, status)]
     delivered = []
-    for dt, cid, ctype in planned:
+    for dt, cid, ctype, oseed in planned:
+        orng = random.Random(oseed)
         d = dt.date()
         due = d if dt.hour < 16 else next_business_day(d)
         delivered_at = None
-        if rng.random() < CANCEL_RATE:
+        if orng.random() < CANCEL_RATE:
             status = "iptal"
         else:
-            t = delivery_time(rng, dt)
+            t = delivery_time(orng, dt)
             if t <= cutoff:
                 status, delivered_at = "teslim_edildi", fmt(t)
             else:                      # teslim anı gelmedi: sipariş üretimde bekler
                 status = open_status(srng, dt, cutoff)
-        items = pick_items(rng, ctype, d.month)
+        items = pick_items(orng, ctype, d.month)
         appt = None
         if any(pid == 10 for pid, _ in items):
-            appt = f"{rng.randint(10, 19):02d}:{rng.choice(['00', '30'])}"
-        note = rng.choice(DESIGN_NOTES[ctype]) if rng.random() < 0.7 else None
+            appt = f"{orng.randint(10, 19):02d}:{orng.choice(['00', '30'])}"
+        note = orng.choice(DESIGN_NOTES[ctype]) if orng.random() < 0.7 else None
         cur = conn.execute(
             "INSERT INTO orders (customer_id, order_date, due_date, appointment_time, order_status,"
             " sales_channel, design_note, delivered_at, is_synthetic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)",
-            (cid, fmt(dt), due.isoformat(), appt, status, wchoice(rng, SALES_CHANNELS), note, delivered_at),
+            (cid, fmt(dt), due.isoformat(), appt, status, wchoice(orng, SALES_CHANNELS), note, delivered_at),
         )
         oid = cur.lastrowid
         in_campaign = any(s <= d <= e for s, e in camp_ranges)
         disc_rate = DISCOUNT_IN_CAMPAIGN if in_campaign else DISCOUNT_OUTSIDE
-        pct = rng.choice([10, 15]) if rng.random() < disc_rate else 0
+        pct = orng.choice([10, 15]) if orng.random() < disc_rate else 0
         for pid, qty in items:
             gross = qty * prices[pid]
             conn.execute(
