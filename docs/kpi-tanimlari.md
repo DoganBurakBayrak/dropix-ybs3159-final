@@ -36,7 +36,7 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 
 **Üretim panosu:** Açık siparişlerin tamamı ile bugün teslim edilenler gösterilir. Kart, `due_date <= bugün` ise turuncu kenarlıkla "bugün yetişmeli" olarak işaretlenir. İptal edilen sipariş panodan çıkar ve bir daha değiştirilemez.
 
-## Dönem KPI'ları (Analiz ekranında güncellenecek)
+## Dönem KPI'ları (Analiz ekranı)
 
 
 | KPI | Formül | Not |
@@ -50,6 +50,22 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 | Tekrar satın alma oranı | Pay: dönemde 2 veya daha fazla geçerli siparişi olan müşteri sayısı. Payda: dönemde en az 1 geçerli siparişi olan müşteri sayısı | Yüzde olarak gösterilir; payda 0 ise "—". |
 | Açık mesaj / talep | `tickets.status` değeri `acik` veya `islemde` olan kayıt sayısı | Dönemden bağımsız, anlık durum. |
 | Pasif müşteri | Son geçerli siparişinin üzerinden 120 günden fazla geçmiş müşteri | "Kaybedildi" değil, "pasifleşme riski" olarak etiketlenir. |
+
+Analiz ekranında gösterilenler: net satış, teslim edilen sipariş, ortalama sipariş, yeni müşteri, tekrar satın alma oranı. Her biri, seçilen aralıkla aynı uzunluktaki bir önceki dönemle karşılaştırılır (oranlarda fark puan olarak).
+
+## Analiz grafikleri
+
+Hepsi seçilen tarih aralığındaki **teslim edilmiş** siparişlerle, sipariş tarihine göre hesaplanır (`backend/api/crm_analytics.py`).
+
+| Grafik | Tanım |
+|---|---|
+| Teslim süresi (saat kadranı, polarArea) | Teslim anı − sipariş anı. Aynı takvim günündeyse 0–2, 2–4, 4–6 saat ya da "aynı gün akşam" (6 saatten uzun); sonraki iş günü "ertesi gün"; daha sonrası "2+ gün". Büyük sayı: 16:00'dan önce gelen siparişlerden aynı gün teslim edilenlerin oranı (Bugün ekranıyla aynı tanım). |
+| Ciro ve akademik takvim | Net satışın çizgisi; aralık 92 günü geçmiyorsa haftalık, geçiyorsa aylık. Arka plan bantları her yıl tekrar eder: sınav dönemi (2–20 Ocak, 1–14 Haziran), etkinlik dönemi (Mayıs bahar şenlikleri, 15 Haziran–5 Temmuz mezuniyet, 15 Eylül–30 Kasım yeni dönem ve kulüp etkinlikleri). |
+| Ürün karması | Her müşteri tipinin net satışında tekstil, kâğıt baskı, hediyelik ve hizmet kategorilerinin payı (%100 yığılmış çubuk). |
+
+Her grafiğin altında veriden üretilen bir cümle, bir aksiyon önerisi ve "Tablo olarak göster" görünümü vardır.
+
+**Renkler:** Kategori renkleri mavi `#3A62B4`, turuncu `#F47230`, turkuaz `#0F9E8A`, sarı `#F2A600`. Renk körlüğü ayrımı ve parlaklık kontrollerinden geçti. Turuncu ve sarının beyaz zemine karşıtlığı 3:1'in altında olduğu için çubuklarda yüzde etiketi ve tablo görünümü var. Teslim süresinde aynı gün dilimleri maviden koyu maviye, sonraki günler turuncu. Ciro çizgisi lacivert.
 
 ## Hesaplama kuralları
 

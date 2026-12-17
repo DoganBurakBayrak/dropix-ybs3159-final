@@ -258,3 +258,32 @@ button, input, select, textarea { font: inherit; }
 .campaign-form h2 { font-size: var(--text-xl); margin-bottom: var(--space-3); }
 .campaign-form form { display: grid; gap: var(--space-3); }
 .audience { margin: 0; padding: var(--space-3); background: var(--color-surface); border-radius: var(--radius-sm); font-size: var(--text-sm); }
+
+/* ---------- Analiz ---------- */
+.filter-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-bottom: var(--space-4); }
+.filter-row .field label { font-size: var(--text-sm); }
+.chart-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); margin-top: var(--space-4); }
+.chart-card { display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
+.chart-card--wide { grid-column: 1 / -1; }
+@media (min-width: 1200px) {
+  .chart-grid { grid-template-columns: 2fr 3fr; }
+  .chart-card--wide:last-child { grid-column: 1 / -1; }
+  .chart-card--wide:nth-child(2) { grid-column: auto; }
+}
+.chart-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.chart-card h2 { font-size: var(--text-lg); }
+.chart-card__sub { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
+.hero-number { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.hero-number span { font-family: var(--font-heading); font-size: 2.25rem; line-height: 1; color: var(--color-navy); margin-right: var(--space-1); }
+.chart-box { position: relative; height: 300px; }
+.chart-box--square { height: 300px; }
+.chart-box--short { height: 240px; }
+.insight { margin: 0; font-size: var(--text-sm); }
+.insight--action { padding: var(--space-2) var(--space-3); background: var(--color-surface); border-left: 3px solid var(--color-navy); border-radius: var(--radius-sm); }
+.band-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+.band-legend li { display: flex; align-items: center; gap: var(--space-2); }
+.swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgb(14 14 16 / 0.15); }
+.swatch--sinav { background: rgba(14, 14, 16, 0.07); }
+.swatch--etkinlik { background: rgba(15, 158, 138, 0.18); }
+.table-view summary { cursor: pointer; font-size: var(--text-sm); font-weight: 600; color: var(--color-navy); }
+.table-view .table-wrap { margin-top: var(--space-2); }
