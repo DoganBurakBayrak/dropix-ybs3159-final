@@ -437,3 +437,79 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 **Kabul kriterleri:** Üç form da veritabanına yazıyor ve kayıt numarası dönüyor; hatalı isteklerde 400 ve Türkçe alan hataları; fiyat sunucudan geliyor; KVKK onayı olmadan kayıt yok; honeypot doluyken kayıt yok; Gmail bilgisi yokken form çalışıyor.
 
 **Sonuç notu:** Veritabanının geçici kopyasında test edildi: doğru sipariş 201 ve "R-…" numarası döndü, fiyat katalogdan (35000 kuruş) yazıldı; Pazar, geçmiş tarih, 5 adet kulüp tişörtü, olmayan ürün, hatalı e-posta/telefon, KVKK onaysız ve boş istekler 400 ve Türkçe alan hatalarıyla reddedildi; honeypot dolu istek kayıt oluşturmadı. Bize Ulaşın mesajı büyük harfli e-postaya rağmen mevcut müşteriye bağlandı, baskı hatası "yüksek" öncelikle açıldı. Bülten izni `consents` tablosuna düştü. 16:00 kuralı baskıda çalışıyor, tasarım seansında uygulanmıyor. Gmail bilgisi yokken formlar sorunsuz çalıştı (mail adımı atlandı). Bilinen sınır: formlar JavaScript gerektiriyor.
+
+---
+
+## İSTEM 11 · Ürün, galeri ve hakkımızda görselleri (görsel üretimi)
+**Parça:** Web sitesi / Görsel · **Araç:** Google Flow · **Tarih:** 17.12.2026
+
+**C — Context (Bağlam):** REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu. Hero görseli hazır (İstem 08): aydınlık, beyaz duvarlı küçük bir stüdyo, lacivert-siyah-beyaz renkler, turuncu küçük vurgular. Sitenin Ürünler, Galeri ve Hakkımızda sayfaları için aynı aileden görseller gerekiyor.
+
+**O — Objective (Amaç):** Aşağıdaki 17 görseli, hero ile aynı ışık ve renk dünyasında, fotoğraf gerçekçiliğinde üret. Her görsel için "Ortak tarif + o görselin konusu" birlikte verilir.
+
+**S — Style (Biçim) · Ortak tarif:** Fotoğraf gerçekçiliğinde, aydınlık ve sade bir ürün fotoğrafı. Doğal gün ışığı, yumuşak gölgeler, sığ alan derinliği. Zemin beyaz ya da açık gri masa, arka plan sade beyaz duvar. Renkler lacivert, siyah, beyaz; küçük turuncu vurgular olabilir. Ürünlerin üzerindeki baskılar soyut, geometrik ya da çizim tarzında olsun. Görselde okunur yazı, harf, logo, marka adı, insan yüzü ve el olmasın.
+
+Konular (dosya adı → konu):
+
+*Ürünler (kare 1:1, en az 1200×1200, ürün ortada):*
+1. `urun-tisort` → Katlanmış siyah tişört, göğsünde renkli soyut dalga deseni.
+2. `urun-hoodie` → Askıda asılı lacivert kapüşonlu sweatshirt, göğsünde turuncu-beyaz geometrik grafik.
+3. `urun-kulup-tisort` → Masada üst üste katlanmış aynı tasarımlı on beyaz tişörtlük deste, göğüslerinde lacivert yıldız-dağ çizimi.
+4. `urun-kupa` → Beyaz seramik kupa, üzerinde lacivert çizgi tarzı martı ve dalga çizimi.
+5. `urun-kanvas` → Duvara yaslanmış 30x40 kanvas tablo, üzerinde suluboya tarzı gün batımında sahil manzarası.
+6. `urun-poster-a3` → Duvara bantla tutturulmuş A3 poster, üzerinde turuncu ve lacivert soyut geometrik kompozisyon.
+7. `urun-poster-a2` → Çerçevesiz büyük A2 poster, üzerinde minimalist dağ ve güneş illüstrasyonu.
+8. `urun-sticker` → Masaya dağılmış yirmi kadar kesimli sticker: kahve fincanı, yıldız, şimşek, kedi, bulut gibi basit çizimler.
+9. `urun-restorasyon` → Masada yan yana iki fotoğraf baskısı: solda yıpranmış, solmuş, çizikli eski siyah-beyaz bir sahil kasabası sokağı fotoğrafı; sağda aynı sahnenin temizlenmiş, net, yeniden basılmış hâli. Fotoğraflarda insan yok.
+10. `urun-tasarim-seansi` → Stüdyo masasında açık bir dizüstü bilgisayar, ekranında renkli bir tişört tasarım taslağı; yanında kalem ve kâğıt eskizler.
+
+*Galeri (yatay 4:3, en az 1600×1200):*
+11. `galeri-1` → Raflarda dizili, farklı renkli baskılı tişörtler.
+12. `galeri-2` → Bir sırada yan yana duran, her biri farklı çizimli beş kupa.
+13. `galeri-3` → Duvara grid düzeninde asılmış altı farklı poster.
+14. `galeri-4` → Isı transfer baskı makinesinin plakası altında düz serilmiş bir tişört.
+15. `galeri-5` → Kraft kâğıda sarılmış, üzerinde turuncu kurdele olan teslimata hazır sipariş paketleri.
+16. `galeri-6` → Dizüstü bilgisayarın yanında laptop kapağına yapıştırılmış renkli sticker'lar.
+
+*Hakkımızda (yatay 3:2, en az 1600×1067):*
+17. `hakkimizda-studyo` → Küçük, aydınlık baskı stüdyosunun geniş açı görünümü: tezgâh, baskı makinesi, raflarda ürünler, duvarda posterler; insan yok.
+
+**T — Tone (Üslup):** Profesyonel ürün ve iç mekân fotoğrafçısı gibi davran.
+
+**A — Audience (Kitle):** Sitenin ziyaretçileri: üniversite öğrencileri ve kulüpler, hediye arayanlar, küçük esnaf.
+
+**R — Response (Çıktı):** Her konu için bir görsel, belirtilen oranda. Dosyalar konu listesindeki adlarla kaydedilir; site için WebP'ye çevrilip küçültülür.
+
+**Kabul kriterleri:** 17 görsel aynı ışık ve renk dünyasında; okunur yazı, logo, yüz ya da el yok; ürün görsellerinde ürün kesilmeden ortada.
+
+**Sonuç notu:** (görseller gelince eklenecek)
+
+---
+
+## İSTEM 12 · İçerik bölümleri: ana sayfa, ürün kartları + detay, galeri, hakkımızda
+**Parça:** Web sitesi / Front-end · **Araç:** Claude · **Tarih:** 17.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):** REFRESH sitesinin tasarım sistemi, header/footer, hero ve formlar hazır. Ürünler, Galeri ve Hakkımızda sayfaları yalnızca başlıktan ibaret; ana sayfada hero'nun altı boş. Görseller İstem 11'deki dosya adlarıyla `website/assets/images/` altına gelecek (ürünler 800×800, galeri 1200×900, hakkımızda 1200×800 WebP).
+
+**O — Objective (Amaç):** Rubrikteki "hikâye, ürün kartları + detay, galeri, footer" maddesini karşılayan içerik bölümlerini kur:
+1. **Ana sayfa:** "Nasıl çalışır?" (3 adım: fikrini anlat → birlikte tasarlayalım → aynı gün teslim al), "Neler basıyoruz?" (4 ürün kartı, Ürünler sayfasına bağlantı), "Kimler için?" (öğrenci ve kulüpler, hediye arayanlar, esnaf, eski fotoğrafını yenilemek isteyenler) ve sipariş çağrısı yapan koyu bant.
+2. **Ürünler:** 10 ürün kartı, kategoriye göre gruplu (görsel, ad, fiyat, kısa açıklama). "Detay" düğmesi `<dialog>` içinde açılır: açıklama, fiyat, en az adet, teslim kuralı ve "Bu ürünü sipariş et" bağlantısı (`siparis.html?urun=ID`; sipariş formunda ürün önceden seçili gelir).
+3. **Galeri:** 6 görsellik ızgara; tıklayınca büyütülmüş görünüm (`<dialog>`), önceki/sonraki düğmeleri, ok tuşları ve Esc ile kapanma, kapanınca odak tıklanan görsele döner.
+4. **Hakkımızda:** Sorun ve çözüm hikâyesi, stüdyo görseli, "Nasıl çalışıyoruz?" (3 madde) ve sipariş çağrısı.
+
+**S — Style (Biçim):**
+- Yalnızca CLAUDE.md'deki ürün, fiyat, saat ve kurallar kullanılır; olmayan özellik, sahte yorum, sahte rakam yazılmaz. Adres yalnızca "Bandırma Merkez".
+- Ana sayfa dışındaki görseller `loading="lazy"`, `width`/`height` verili, anlamlı `alt` metinli. Sayfada tek `h1`.
+- Stiller `css/sections.css`, davranış `js/products.js` ve `js/gallery.js`; değerler `tokens.css`'ten. Kütüphane yok.
+- Görsel henüz yoksa kutunun yeri gri zeminle korunur, düzen kaymaz. 320 px'te taşma yok, klavye ile her şey kullanılabilir.
+
+**T — Tone (Üslup):** İçerik tasarımcısı ve erişilebilirliğe önem veren bir front-end geliştirici gibi davran. Metinler doğal, kısa, öğrencinin ve esnafın konuşma diline yakın; reklam dili yok.
+
+**A — Audience (Kitle):** Siteye ilk kez gelen öğrenciler, kulüpler, hediye arayanlar ve esnaf.
+
+**R — Response (Çıktı):** `index.html`, `urunler.html`, `galeri.html`, `hakkimizda.html` içerikleri; `css/sections.css`, `js/products.js`, `js/gallery.js`; `forms.js`'e `?urun=` ön seçimi. Sunucu kontrolü: sayfalar 200, tek `h1`, kırık iç bağlantı yok.
+
+**Kabul kriterleri:** Ürün detayı ve galeri büyütme fareyle ve klavyeyle çalışıyor; Esc ile kapanıyor, odak geri dönüyor; fiyatlar CLAUDE.md ile aynı; lorem ipsum ya da boş kart yok.
+
+**Sonuç notu:** İlk yazımda diyaloğun arka plana tıklayınca kapanma kontrolü diyaloğun kendi iç boşluğuna tıklanınca da kapatıyordu; tıklamanın diyalog kutusunun dışında olup olmadığına bakılacak şekilde düzeltildi. Galerideki satır içi stil `sections.css`'e taşındı. Kontrol: 7 sayfa 200, her sayfada tek `h1`, tekrar eden `id` yok, kırık iç bağlantı yok, sitedeki 10 fiyat veritabanı kataloğuyla aynı, JS dosyaları sözdizimi kontrolünden geçti. Görseller (İstem 11) henüz gelmediği için kutular gri görünüyor.

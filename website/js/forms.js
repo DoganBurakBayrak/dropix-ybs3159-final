@@ -160,5 +160,13 @@
       date.min = isoDate(today);
       date.max = isoDate(last);
     }
+
+    // Ürünler sayfasından gelindiyse (siparis.html?urun=4) ürün seçili gelir
+    var product = form.querySelector("[name=product_id]");
+    var wanted = new URLSearchParams(location.search).get("urun");
+    if (product && wanted && product.querySelector('option[value="' + CSS.escape(wanted) + '"]')) {
+      product.value = wanted;
+      updateProductHint(form);
+    }
   });
 })();

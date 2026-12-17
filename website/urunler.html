@@ -9,9 +9,11 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/sections.css">
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/nav.js" defer></script>
   <script src="js/forms.js" defer></script>
+  <script src="js/products.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#icerik">İçeriğe atla</a>
@@ -37,12 +39,212 @@
   </header>
 
   <main id="icerik">
-    <section class="section">
+    <section class="section page-intro">
       <div class="container">
         <h1>Ürünler ve fiyatlar</h1>
-        <p>Tişörtten kupaya, posterden kanvasa: fikrini getir, aynı gün teslim al.</p>
+        <p class="lead">Tişörtten kupaya, posterden kanvasa: fikrini getir, aynı gün teslim al. Fiyatlar adet başınadır; 16:00'ya kadar gelen sipariş aynı gün hazır.</p>
       </div>
     </section>
+    <section class="section">
+      <div class="container">
+        <section class="category" aria-labelledby="kat-tek">
+          <h2 id="kat-tek">Tekstil</h2>
+          <ul class="grid">
+          <li>
+            <article class="card product" id="urun-1">
+              <div class="media media--square"><img src="assets/images/urunler/urun-tisort.webp" width="800" height="800" loading="lazy" alt="Göğsünde renkli soyut dalga deseni basılı, katlanmış siyah tişört."></div>
+              <h3>Tişört baskı</h3>
+              <p class="product__price">350 TL</p>
+              <p class="product__text">Kendi tasarımın ya da stüdyoda birlikte hazırladığımız bir grafik tişörtüne basılır.</p>
+              <button class="btn btn--secondary" type="button" data-product="1" aria-haspopup="dialog">Detay<span class="visually-hidden">: Tişört baskı</span></button>
+              <template>
+                <p>Doğum günü, etkinlik ya da sadece sevdiğin bir çizim için tek adet bile basıyoruz. Tasarımı baskıdan önce ekranda birlikte kontrol ederiz.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>350 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          <li>
+            <article class="card product" id="urun-2">
+              <div class="media media--square"><img src="assets/images/urunler/urun-hoodie.webp" width="800" height="800" loading="lazy" alt="Askıda duran, göğsünde turuncu-beyaz geometrik grafik olan lacivert kapüşonlu sweatshirt."></div>
+              <h3>Hoodie baskı</h3>
+              <p class="product__price">650 TL</p>
+              <p class="product__text">Kapüşonlu sweatshirt üzerine baskı: kendine, takımına ya da hediye olarak.</p>
+              <button class="btn btn--secondary" type="button" data-product="2" aria-haspopup="dialog">Detay<span class="visually-hidden">: Hoodie baskı</span></button>
+              <template>
+                <p>Kış için sevilen bir seçenek. Grafiği sen getir ya da stüdyoda birlikte hazırlayalım.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>650 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          <li>
+            <article class="card product" id="urun-3">
+              <div class="media media--square"><img src="assets/images/urunler/urun-kulup-tisort.webp" width="800" height="800" loading="lazy" alt="Masada üst üste katlanmış, göğüslerinde aynı lacivert yıldız ve dağ çizimi olan beyaz tişörtler."></div>
+              <h3>Kulüp toplu tişört</h3>
+              <p class="product__price">280 TL / adet</p>
+              <p class="product__text">Kulüp ve etkinlik tişörtleri için toplu fiyat. En az 10 adet.</p>
+              <button class="btn btn--secondary" type="button" data-product="3" aria-haspopup="dialog">Detay<span class="visually-hidden">: Kulüp toplu tişört</span></button>
+              <template>
+                <p>Kulüp, topluluk ya da etkinlik ekibin için aynı tasarımı toplu basıyoruz. Fiyat adet başına 280 TL, sipariş en az 10 adet.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>280 TL / adet</dd>
+                  <dt>En az</dt><dd>10 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          </ul>
+        </section>
+        <section class="category" aria-labelledby="kat-hed">
+          <h2 id="kat-hed">Hediyelik</h2>
+          <ul class="grid">
+          <li>
+            <article class="card product" id="urun-4">
+              <div class="media media--square"><img src="assets/images/urunler/urun-kupa.webp" width="800" height="800" loading="lazy" alt="Üzerinde lacivert çizgi tarzı martı ve dalga çizimi olan beyaz seramik kupa."></div>
+              <h3>Kupa</h3>
+              <p class="product__price">180 TL</p>
+              <p class="product__text">Fotoğraf, isim ya da çizim: kişiye özel kupa.</p>
+              <button class="btn btn--secondary" type="button" data-product="4" aria-haspopup="dialog">Detay<span class="visually-hidden">: Kupa</span></button>
+              <template>
+                <p>Hediye arayanların en çok sorduğu ürün. Bir fotoğraf getirebilir ya da yapay zekâ ile birlikte yeni bir çizim hazırlayabiliriz.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>180 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          <li>
+            <article class="card product" id="urun-5">
+              <div class="media media--square"><img src="assets/images/urunler/urun-kanvas.webp" width="800" height="800" loading="lazy" alt="Duvara yaslanmış, suluboya tarzında gün batımında sahil manzarası basılı kanvas tablo."></div>
+              <h3>Kanvas tablo 30x40</h3>
+              <p class="product__price">450 TL</p>
+              <p class="product__text">Bir fotoğrafını ya da birlikte ürettiğimiz bir resmi 30x40 kanvasa basıyoruz.</p>
+              <button class="btn btn--secondary" type="button" data-product="5" aria-haspopup="dialog">Detay<span class="visually-hidden">: Kanvas tablo 30x40</span></button>
+              <template>
+                <p>Duvara asılmaya hazır 30x40 cm kanvas. Fotoğrafının baskıya uygun olup olmadığını önceden birlikte kontrol ederiz.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>450 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          </ul>
+        </section>
+        <section class="category" aria-labelledby="kat-kâğ">
+          <h2 id="kat-kâğ">Kâğıt baskı</h2>
+          <ul class="grid">
+          <li>
+            <article class="card product" id="urun-6">
+              <div class="media media--square"><img src="assets/images/urunler/urun-poster-a3.webp" width="800" height="800" loading="lazy" alt="Duvara bantla tutturulmuş, turuncu ve lacivert soyut geometrik desenli A3 poster."></div>
+              <h3>Poster A3</h3>
+              <p class="product__price">120 TL</p>
+              <p class="product__text">Etkinlik afişi, oda posteri ya da dükkân duyurusu için A3 baskı.</p>
+              <button class="btn btn--secondary" type="button" data-product="6" aria-haspopup="dialog">Detay<span class="visually-hidden">: Poster A3</span></button>
+              <template>
+                <p>Kulüp etkinliği, konser ya da dükkânındaki bir duyuru için. Afişin metnini ve düzenini stüdyoda birlikte hazırlayabiliriz.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>120 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          <li>
+            <article class="card product" id="urun-7">
+              <div class="media media--square"><img src="assets/images/urunler/urun-poster-a2.webp" width="800" height="800" loading="lazy" alt="Minimalist dağ ve güneş illüstrasyonu basılı büyük, çerçevesiz A2 poster."></div>
+              <h3>Poster A2</h3>
+              <p class="product__price">200 TL</p>
+              <p class="product__text">Daha büyük duvarlar ve vitrinler için A2 baskı.</p>
+              <button class="btn btn--secondary" type="button" data-product="7" aria-haspopup="dialog">Detay<span class="visually-hidden">: Poster A2</span></button>
+              <template>
+                <p>Vitrin, pano ya da odanın boş duvarı için A3&#x27;ün iki katı büyüklüğünde poster.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>200 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          <li>
+            <article class="card product" id="urun-8">
+              <div class="media media--square"><img src="assets/images/urunler/urun-sticker.webp" width="800" height="800" loading="lazy" alt="Masaya dağılmış kahve fincanı, yıldız, şimşek, kedi ve bulut çizimli kesimli sticker&#x27;lar."></div>
+              <h3>Sticker seti (20 adet)</h3>
+              <p class="product__price">90 TL</p>
+              <p class="product__text">Laptop, defter ya da ürün paketin için 20 adetlik kesimli sticker seti.</p>
+              <button class="btn btn--secondary" type="button" data-product="8" aria-haspopup="dialog">Detay<span class="visually-hidden">: Sticker seti (20 adet)</span></button>
+              <template>
+                <p>Kendi çizimlerin, kulübünün logosu ya da dükkânının paketleri için 20 adetlik set.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>90 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          </ul>
+        </section>
+        <section class="category" aria-labelledby="kat-hiz">
+          <h2 id="kat-hiz">Hizmet</h2>
+          <ul class="grid">
+          <li>
+            <article class="card product" id="urun-9">
+              <div class="media media--square"><img src="assets/images/urunler/urun-restorasyon.webp" width="800" height="800" loading="lazy" alt="Yan yana iki fotoğraf: solda yıpranmış, solmuş eski siyah-beyaz bir sahil kasabası sokağı, sağda aynı fotoğrafın temizlenmiş, net hâli."></div>
+              <h3>Fotoğraf restorasyonu + baskı</h3>
+              <p class="product__price">250 TL</p>
+              <p class="product__text">Yıpranmış, solmuş eski fotoğrafını yapay zekâ ile onarıp yeniden basıyoruz.</p>
+              <button class="btn btn--secondary" type="button" data-product="9" aria-haspopup="dialog">Detay<span class="visually-hidden">: Fotoğraf restorasyonu + baskı</span></button>
+              <template>
+                <p>Çizik, leke ve solmaları yapay zekâ araçlarıyla onarıyoruz. Her fotoğraf aynı sonucu vermez; baskıdan önce onarılmış hâlini birlikte inceleriz, beğenmezsen basmayız.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>250 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>16:00&#x27;ya kadar gelen sipariş aynı gün hazır.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          <li>
+            <article class="card product" id="urun-10">
+              <div class="media media--square"><img src="assets/images/urunler/urun-tasarim-seansi.webp" width="800" height="800" loading="lazy" alt="Stüdyo masasında ekranında renkli bir tişört taslağı açık dizüstü bilgisayar, yanında kalem ve kâğıt eskizler."></div>
+              <h3>Yapay zekâ tasarım seansı (30 dk)</h3>
+              <p class="product__price">150 TL</p>
+              <p class="product__text">Dosyan yoksa sorun değil: 30 dakikada fikrini yapay zekâ ile birlikte tasarıma çeviriyoruz.</p>
+              <button class="btn btn--secondary" type="button" data-product="10" aria-haspopup="dialog">Detay<span class="visually-hidden">: Yapay zekâ tasarım seansı (30 dk)</span></button>
+              <template>
+                <p>Aklındaki fikri anlatırsın, yapay zekâ araçlarıyla birlikte birkaç seçenek çıkarırız, beğendiğini baskıya hazır hâle getiririz.</p>
+                <dl>
+                  <dt>Fiyat</dt><dd>150 TL</dd>
+                  <dt>En az</dt><dd>1 adet</dd>
+                  <dt>Teslim</dt><dd>Randevu ile, Pazartesi–Cumartesi 10:00–20:00.</dd>
+                </dl>
+              </template>
+            </article>
+          </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+    <dialog class="dialog" id="urun-detay" aria-labelledby="urun-detay-baslik">
+      <button class="dialog__close" type="button" aria-label="Kapat"><span aria-hidden="true">×</span></button>
+      <h2 id="urun-detay-baslik"></h2>
+      <div class="dialog__body"></div>
+      <a class="btn btn--primary dialog__order" href="siparis.html">Bu ürünü sipariş et</a>
+    </dialog>
   </main>
 
   <footer class="site-footer on-dark">

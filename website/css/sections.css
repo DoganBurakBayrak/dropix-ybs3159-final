@@ -1,0 +1,224 @@
+/* REFRESH · İçerik bölümleri: başlıklar, adımlar, kartlar, ürün detayı, galeri, hikâye */
+
+.section__head {
+  max-width: 40rem;
+  margin-bottom: var(--space-6);
+}
+.section__head p {
+  font-size: var(--text-lg);
+}
+.page-intro {
+  padding-bottom: 0;
+}
+.lead {
+  max-width: 40rem;
+  font-size: var(--text-lg);
+}
+
+/* Görsel kutusu: görsel yokken de yer korunur */
+.media {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media--square { aspect-ratio: 1; }
+.media--wide { aspect-ratio: 4 / 3; }
+.media--story { aspect-ratio: 3 / 2; }
+
+/* Izgara */
+.grid {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Nasıl çalışır? adımları */
+.steps {
+  counter-reset: adim;
+}
+.step {
+  counter-increment: adim;
+}
+.step::before {
+  content: counter(adim);
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: var(--space-3);
+  border: 2px solid var(--color-black);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-key);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--color-black);
+}
+.step h3,
+.audience h3 {
+  margin-bottom: var(--space-2);
+}
+.step p,
+.audience p {
+  margin: 0;
+}
+
+/* Ürün kartı */
+.product {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+}
+.product h3 {
+  margin: 0;
+}
+.product__price {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-navy);
+}
+.product__text {
+  margin: 0;
+  flex: 1;
+}
+.product .btn {
+  align-self: start;
+}
+.category + .category {
+  margin-top: var(--space-7);
+}
+.category h2 {
+  margin-bottom: var(--space-5);
+  font-size: var(--text-2xl);
+}
+
+/* Diyaloglar (ürün detayı, galeri) */
+.dialog {
+  width: min(100% - 2 * var(--gutter), 40rem);
+  max-height: calc(100dvh - 2 * var(--gutter));
+  padding: var(--space-6);
+  border: 2px solid var(--color-black);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+}
+.dialog::backdrop {
+  background: rgb(14 14 16 / 0.6);
+}
+.dialog__close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-black);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.dialog h2 {
+  margin-right: 3rem;
+  font-size: var(--text-2xl);
+}
+.dialog dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-4) 0 var(--space-5);
+}
+.dialog dt {
+  font-weight: 600;
+}
+.dialog dd {
+  margin: 0;
+}
+
+/* Galeri */
+.gallery__item button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: zoom-in;
+}
+.gallery__item img {
+  transition: transform var(--transition-fast);
+}
+.gallery__item button:hover img {
+  transform: scale(1.03);
+}
+.gallery__item figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+.dialog--gallery {
+  width: min(100% - 2 * var(--gutter), 64rem);
+  padding: var(--space-4);
+}
+.dialog--gallery figure {
+  margin: 0;
+}
+.dialog--gallery img {
+  width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.dialog--gallery figcaption {
+  margin: var(--space-3) 3rem var(--space-3) 0;
+}
+.dialog__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Hikâye (hakkımızda) */
+.story {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .story { grid-template-columns: 1fr 1fr; }
+}
+
+/* Koyu çağrı bandı */
+.cta-band .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+.cta-band h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-2xl);
+}
+.cta-band p {
+  margin: 0;
+}
+.section-link {
+  margin-top: var(--space-5);
+}
+.gallery__item .media {
+  display: block;
+}

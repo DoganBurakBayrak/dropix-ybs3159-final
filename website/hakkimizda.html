@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/sections.css">
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/nav.js" defer></script>
   <script src="js/forms.js" defer></script>
@@ -38,9 +39,41 @@
 
   <main id="icerik">
     <section class="section">
+      <div class="container story">
+        <div>
+          <h1>Hikâyemiz</h1>
+          <p class="lead">Bandırma'da baskı yaptırmak neden günler sürsün diye yola çıktık.</p>
+          <p>Bandırma'da bir tişört ya da afiş bastırmak isteyen çoğu kişi aynı yerde takılıyor: matbaa hazır bir tasarım dosyası istiyor. Dosya yoksa ya bir tasarımcıya para ve zaman harcıyorsun ya da büyük şehirlerden sipariş verip günlerce kargo bekliyorsun.</p>
+          <p>REFRESH bu boşluk için kuruldu. Fikrini anlatman yeterli; stüdyoda yapay zekâ araçlarıyla birlikte tasarlıyor, aynı gün basıp teslim ediyoruz. Kulüp etkinliği, doğum günü hediyesi, dükkânın yeni menüsü ya da çekmecede solmaya yüz tutmuş eski bir fotoğraf olabilir.</p>
+          <p>Adımızı klavyedeki F5 tuşundan aldık: sayfayı yeniler gibi fikrini yeniliyoruz.</p>
+        </div>
+        <div class="media media--story">
+          <img src="assets/images/hakkimizda-studyo.webp" width="1200" height="800" loading="lazy"
+               alt="REFRESH stüdyosunun geniş görünümü: tezgâh, baskı makinesi, raflarda baskılı ürünler ve duvarda posterler.">
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--surface" aria-labelledby="calisma-baslik">
       <div class="container">
-        <h1>Hikâyemiz</h1>
-        <p>Bandırma'da baskı yaptırmak neden günler sürsün diye yola çıktık.</p>
+        <div class="section__head">
+          <h2 id="calisma-baslik">Nasıl çalışıyoruz?</h2>
+        </div>
+        <ul class="grid">
+          <li class="card audience"><h3>Dosya şartı yok</h3><p>Bir fikir, bir fotoğraf ya da kâğıda çizilmiş bir taslak yeterli. Gerisini stüdyoda birlikte hazırlarız.</p></li>
+          <li class="card audience"><h3>Aynı gün</h3><p>16:00'ya kadar gelen sipariş aynı gün hazır. Pazartesi–Cumartesi 10:00–20:00 açığız, Pazar kapalı.</p></li>
+          <li class="card audience"><h3>Son karar senin</h3><p>Baskıdan önce tasarımı ekranda birlikte kontrol ederiz. Onay vermeden basmayız.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section cta-band on-dark" aria-labelledby="cta-baslik">
+      <div class="container">
+        <div>
+          <h2 id="cta-baslik">Fikrini getir, birlikte tasarlayalım.</h2>
+          <p>Fiyatlara göz at ya da hemen randevu al.</p>
+        </div>
+        <a class="btn btn--primary" href="siparis.html">Sipariş Ver</a>
       </div>
     </section>
   </main>

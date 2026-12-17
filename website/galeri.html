@@ -9,9 +9,11 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/sections.css">
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/nav.js" defer></script>
   <script src="js/forms.js" defer></script>
+  <script src="js/gallery.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#icerik">İçeriğe atla</a>
@@ -37,12 +39,65 @@
   </header>
 
   <main id="icerik">
-    <section class="section">
+    <section class="section page-intro">
       <div class="container">
         <h1>Galeri</h1>
-        <p>Stüdyoda tasarlayıp bastığımız işlerden örnekler.</p>
+        <p class="lead">Stüdyodan kareler ve bastığımız ürünlerden örnekler. Büyütmek için görsele tıkla.</p>
       </div>
     </section>
+    <section class="section">
+      <div class="container">
+        <ul class="grid gallery">
+          <li class="gallery__item">
+            <figure>
+              <button type="button" data-index="0" aria-haspopup="dialog"><span class="media media--wide"><img src="assets/images/galeri/galeri-1.webp" width="1200" height="900" loading="lazy" alt="Raflarda dizili, farklı renklerde baskılı tişörtler."></span><span class="visually-hidden">Büyüt</span></button>
+              <figcaption>Farklı renk ve desenlerde tişört baskıları</figcaption>
+            </figure>
+          </li>
+          <li class="gallery__item">
+            <figure>
+              <button type="button" data-index="1" aria-haspopup="dialog"><span class="media media--wide"><img src="assets/images/galeri/galeri-2.webp" width="1200" height="900" loading="lazy" alt="Yan yana duran, her biri farklı çizimli beş beyaz kupa."></span><span class="visually-hidden">Büyüt</span></button>
+              <figcaption>Kişiye özel kupalar</figcaption>
+            </figure>
+          </li>
+          <li class="gallery__item">
+            <figure>
+              <button type="button" data-index="2" aria-haspopup="dialog"><span class="media media--wide"><img src="assets/images/galeri/galeri-3.webp" width="1200" height="900" loading="lazy" alt="Duvara düzenli sıralarla asılmış altı farklı poster."></span><span class="visually-hidden">Büyüt</span></button>
+              <figcaption>Poster duvarı</figcaption>
+            </figure>
+          </li>
+          <li class="gallery__item">
+            <figure>
+              <button type="button" data-index="3" aria-haspopup="dialog"><span class="media media--wide"><img src="assets/images/galeri/galeri-4.webp" width="1200" height="900" loading="lazy" alt="Isı transfer baskı makinesinin plakası altında düz serilmiş bir tişört."></span><span class="visually-hidden">Büyüt</span></button>
+              <figcaption>Baskı makinesinde bir tişört</figcaption>
+            </figure>
+          </li>
+          <li class="gallery__item">
+            <figure>
+              <button type="button" data-index="4" aria-haspopup="dialog"><span class="media media--wide"><img src="assets/images/galeri/galeri-5.webp" width="1200" height="900" loading="lazy" alt="Kraft kâğıda sarılmış, turuncu kurdeleli teslimata hazır paketler."></span><span class="visually-hidden">Büyüt</span></button>
+              <figcaption>Teslime hazır siparişler</figcaption>
+            </figure>
+          </li>
+          <li class="gallery__item">
+            <figure>
+              <button type="button" data-index="5" aria-haspopup="dialog"><span class="media media--wide"><img src="assets/images/galeri/galeri-6.webp" width="1200" height="900" loading="lazy" alt="Dizüstü bilgisayar kapağına yapıştırılmış renkli sticker&#x27;lar."></span><span class="visually-hidden">Büyüt</span></button>
+              <figcaption>Laptop sticker&#x27;ları</figcaption>
+            </figure>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <dialog class="dialog dialog--gallery" id="galeri-buyuk" aria-label="Büyütülmüş görsel">
+      <button class="dialog__close" type="button" aria-label="Kapat"><span aria-hidden="true">×</span></button>
+      <figure>
+        <img src="" alt="">
+        <figcaption aria-live="polite"></figcaption>
+      </figure>
+      <div class="dialog__nav">
+        <button class="btn btn--secondary" type="button" data-step="-1">‹ Önceki</button>
+        <button class="btn btn--secondary" type="button" data-step="1">Sonraki ›</button>
+      </div>
+    </dialog>
   </main>
 
   <footer class="site-footer on-dark">
