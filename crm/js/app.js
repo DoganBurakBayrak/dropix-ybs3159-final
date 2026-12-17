@@ -127,6 +127,7 @@
 
   function applySession(me) {
     screens = me.screens;
+    CRM.screens = screens;
     CRM.role = me.view_as || me.role;
     document.getElementById("user-email").textContent = me.email + " · " + me.role_label;
     // Menüde yalnızca rolün ekranları

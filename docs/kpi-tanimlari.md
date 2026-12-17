@@ -86,3 +86,17 @@ Kurallar sırayla denenir, müşteri ilk uyan segmente girer:
 | 6 | Hediye Avcıları | Hediye payı ≥ %50 |
 | 7 | Düzenli Müşteriler | F ≥ 2 |
 | 8 | Tek Seferlik | Geri kalanlar (F = 1) |
+
+## Kampanya metrikleri (Kampanyalar ekranı)
+
+| Metrik | Tanım |
+|---|---|
+| Alıcı | Kampanyaya "gonderildi" kaydı olan farklı müşteri sayısı |
+| Açılma | "acildi" kaydı olan müşteri / alıcı |
+| Siparişe dönüş | "siparise_dondu" kaydı olan müşteri / alıcı |
+
+Yeni kampanyada alıcı listesi, oluşturulduğu anda hedef segmentteki **aktif** ve seçilen kanala (e-posta / SMS) **izin vermiş** müşterilerden hazırlanır. Kampanya o gün başlar. Gerçek e-posta ya da SMS gönderilmez. Açılma ve siparişe dönüş yalnızca sentetik kampanyalarda dolu; yeni kampanyalarda bunları ölçecek bir gönderim altyapısı yok.
+
+## Mesaj kuralları (Mesajlar ekranı)
+
+"Açık ve işlemde" sekmesi önce yüksek öncelikli, sonra en eski mesajı gösterir. Durum "Çözüldü" yapılınca çözülme anı yazılır, yeniden açılınca silinir. Sorumlu: Tasarım, Tezgâh, Yönetici ya da atanmamış.
