@@ -9,6 +9,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request, send_from_directory
 
+from backend.api.forms import bp as forms_bp
 from backend.db import init_db
 
 ROOT = Path(__file__).resolve().parent
@@ -20,9 +21,13 @@ load_dotenv(ROOT / ".env")
 app = Flask(__name__, static_folder=None)
 # .env'de SECRET_KEY yoksa her açılışta geçici bir anahtar üretilir
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or os.urandom(32).hex()
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # form istekleri küçük olmalı
 
 
 # ---------- API ----------
+app.register_blueprint(forms_bp)
+
+
 @app.get("/api/health")
 def health():
     return jsonify(ok=True)

@@ -401,3 +401,39 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 **Kabul kriterleri:** Tek `h1`; iki CTA doğru sayfaya gidiyor; masaüstü ve telefonda farklı görsel; `fetchpriority="high"` var, `loading="lazy"` yok; yazı / arka plan kontrastı ≥ 4,5:1; telefonda tişört ve kupa görünür.
 
 **Sonuç notu:** İlk yazımda beyaz geçiş ekran genişliğinin yüzdesine göre (%40'ta) bitiyordu; tablet ve geniş ekranda yazı geçişin solduğu kısma taşıyacaktı. Geçiş, yazı alanının gerçek genişliğine göre (`max()` ve `calc()` ile) hesaplanacak şekilde düzeltildi; telefonda da yazının alt sınırına bağlandı. Yazının arkasında geçiş en az %88 beyaz; altta tamamen siyah piksel olsa bile kontrast başlıkta 10,65:1, metinde 14,61:1. Sunucu kontrolü: tek `h1`, CTA'lar `siparis.html` ve `urunler.html`'e gidiyor, görseller 70 KB ve 54 KB ile yükleniyor, `fetchpriority` ve `alt` yerinde.
+
+---
+
+## İSTEM 10 · Formlar ve API: sipariş / randevu, Bize Ulaşın, bülten
+**Parça:** Web sitesi / Back-end + Front-end · **Araç:** Claude · **Tarih:** 17.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):** REFRESH sitesinin altı sayfası, tasarım sistemi ve hero bölümü hazır. Flask sunucusu siteyi `/`, API'yi `/api` altında sunuyor. Ortak SQLite veritabanında `customers`, `orders`, `order_items`, `products`, `tickets` ve `consents` tabloları var; CRM de aynı veritabanını okuyacak. Henüz hiçbir form yok.
+
+**O — Objective (Amaç):** Sitedeki üç formu gerçekten çalışır hâle getir; her gönderim veritabanına yazılsın ve CRM'de hemen görünsün:
+1. **Sipariş / tasarım randevusu** (`siparis.html`) → `POST /api/orders`. Alanlar: ad, telefon, e-posta, ürün, adet, tarih, saat, fikir notu, KVKK onayı, isteğe bağlı kampanya e-postası izni. Müşteri e-postasına göre bulunur, yoksa yeni müşteri açılır. Sipariş `beklemede`, kanal `web_form` olarak açılır. Birim fiyat tarayıcıdan değil veritabanındaki ürün kataloğundan alınır.
+2. **Bize Ulaşın** (`iletisim.html`) → `POST /api/contact`. Alanlar: ad, e-posta, konu (soru, teklif, şikâyet, baskı hatası), mesaj, KVKK onayı. Mesaj `tickets` tablosuna `iletisim_formu` kaynağıyla yazılır; e-posta kayıtlı bir müşteriye aitse ona bağlanır.
+3. **Bülten** (bütün sayfaların footer'ı) → `POST /api/newsletter`. Alanlar: e-posta, iletişim izni, KVKK onayı. İzin `consents` tablosuna `eposta / verildi` olarak yazılır; kişi kayıtlı değilse adı e-posta adresi olan yeni bir müşteri açılır.
+
+İş kuralları (sunucuda zorunlu): Pazar günü ve geçmiş tarih seçilemez, en fazla 60 gün sonrası seçilebilir; saat 10:00–19:30 arası yarım saatlik dilimlerden biri olmalı; bugün seçildiyse saat geçmiş olamaz; saat 16:00'dan sonra bugüne baskı siparişi alınmaz (tasarım seansı hariç); kulüp toplu tişörtte en az 10 adet.
+
+**S — Style (Biçim):**
+- Doğrulama hem tarayıcıda hem sunucuda; hatalar Türkçe, ilgili alanın altında (`aria-invalid`, `aria-describedby`), ilk hatalı alana odak.
+- Her formda KVKK onay kutusu ve `kvkk.html` aydınlatma sayfasına bağlantı (kısa, demo amaçlı metin).
+- Spam koruması: ekranda görünmeyen honeypot alanı; doluysa kayıt yapılmaz.
+- Başarıda kayıt numaralı gerçek onay mesajı (ör. "Sipariş no: R-000123", "Mesaj no: T-000101").
+- E-posta isteğe bağlı: `.env`'de Gmail bilgisi varsa yeni kayıt bildirimi yalnızca stüdyonun kendi adresine (`GMAIL_USER`) gider, müşteriye mail atılmaz. Mail gönderilemezse form yine başarılı sayılır.
+- Dosyalar: `backend/api/forms.py` (Blueprint), `backend/services/validation.py`, `backend/services/mailer.py`, `website/js/forms.js`, `website/css/forms.css`, `website/kvkk.html`. Yeni kütüphane yok (Flask, sqlite3, smtplib).
+- Stiller `tokens.css` değerlerini kullanır; 320 px'te taşma yok.
+
+**T — Tone (Üslup):** Güvenliğe ve erişilebilirliğe önem veren bir full-stack geliştirici gibi davran. Kullanıcıya giden metinler doğal ve kısa olsun.
+
+**A — Audience (Kitle):** Telefondan sipariş veren öğrenciler, kulüpler, hediye arayanlar ve esnaf; kayıtları CRM'de görecek stüdyo yöneticisi.
+
+**R — Response (Çıktı):**
+1. Yukarıdaki dosyalar ve `siparis.html`, `iletisim.html`, altı sayfanın footer'ı.
+2. Veritabanının geçici bir kopyası üzerinde test: her uç nokta için doğru kayıt; Pazar, geçmiş tarih, 5 adet kulüp tişörtü, hatalı e-posta, KVKK onaysız, honeypot dolu istekler reddedilir; kayıtların ilgili tablolara düştüğü sorgu ile gösterilir.
+
+**Kabul kriterleri:** Üç form da veritabanına yazıyor ve kayıt numarası dönüyor; hatalı isteklerde 400 ve Türkçe alan hataları; fiyat sunucudan geliyor; KVKK onayı olmadan kayıt yok; honeypot doluyken kayıt yok; Gmail bilgisi yokken form çalışıyor.
+
+**Sonuç notu:** Veritabanının geçici kopyasında test edildi: doğru sipariş 201 ve "R-…" numarası döndü, fiyat katalogdan (35000 kuruş) yazıldı; Pazar, geçmiş tarih, 5 adet kulüp tişörtü, olmayan ürün, hatalı e-posta/telefon, KVKK onaysız ve boş istekler 400 ve Türkçe alan hatalarıyla reddedildi; honeypot dolu istek kayıt oluşturmadı. Bize Ulaşın mesajı büyük harfli e-postaya rağmen mevcut müşteriye bağlandı, baskı hatası "yüksek" öncelikle açıldı. Bülten izni `consents` tablosuna düştü. 16:00 kuralı baskıda çalışıyor, tasarım seansında uygulanmıyor. Gmail bilgisi yokken formlar sorunsuz çalıştı (mail adımı atlandı). Bilinen sınır: formlar JavaScript gerektiriyor.

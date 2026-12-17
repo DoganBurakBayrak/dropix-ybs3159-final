@@ -1,0 +1,130 @@
+/* REFRESH · Form stilleri (sipariş, iletişim, bülten) */
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44rem;
+}
+.form__row {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.field label,
+.field__label {
+  font-weight: 600;
+}
+.field__hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: rgb(14 14 16 / 0.72);
+}
+.req {
+  color: var(--color-error);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid rgb(14 14 16 / 0.35);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-text);
+  font: inherit;
+}
+.field textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--color-navy);
+}
+.field [aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* Onay kutuları */
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  align-items: start;
+}
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--color-navy);
+}
+.check .field-error {
+  grid-column: 2;
+}
+
+.field-error {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-error);
+}
+.field-error:empty {
+  display: none;
+}
+
+/* Gönderim sonucu */
+.form-status {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border-left: 4px solid currentColor;
+  background: var(--color-surface);
+  font-weight: 600;
+}
+.form-status:empty {
+  display: none;
+}
+.form-status--ok { color: var(--color-success); }
+.form-status--error { color: var(--color-error); }
+
+.form button[type="submit"] {
+  justify-self: start;
+}
+.form button[aria-busy="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* Honeypot: insanlar görmez, ekran okuyucu da okumaz */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Koyu zemin (footer bülteni) */
+.on-dark .field__hint { color: rgb(255 255 255 / 0.8); }
+.on-dark .field-error,
+.on-dark .req { color: var(--color-error-on-dark); }
+.on-dark .check input { accent-color: var(--color-accent); }
+.on-dark .form-status { background: rgb(255 255 255 / 0.08); }
+.on-dark .form-status--ok { color: var(--color-success-on-dark); }
+.on-dark .form-status--error { color: var(--color-error-on-dark); }
+
+.site-footer__newsletter {
+  margin-top: var(--space-7);
+}
+.site-footer__newsletter .form {
+  max-width: 36rem;
+}

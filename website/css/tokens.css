@@ -18,6 +18,8 @@
   /* Durum renkleri (yalnızca form ve CRM mesajları için) */
   --color-error: #B42318;       /* beyazda 6,57:1 */
   --color-success: #067647;     /* beyazda 5,69:1 */
+  --color-error-on-dark: #FDA29B;   /* lacivertte ~7:1 */
+  --color-success-on-dark: #75E0A7; /* lacivertte ~8:1 */
 
   /* Anlamsal eşlemeler */
   --color-bg: var(--color-white);

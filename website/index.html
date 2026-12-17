@@ -8,11 +8,13 @@
   <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/forms.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="preload" as="image" href="assets/images/hero-desktop.webp" media="(min-width: 768px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/images/hero-mobile.webp" media="(max-width: 767px)" fetchpriority="high">
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/nav.js" defer></script>
+  <script src="js/forms.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#icerik">İçeriğe atla</a>
@@ -86,8 +88,35 @@
         </ul>
       </div>
     </div>
+    <div class="container site-footer__newsletter">
+      <form id="bulten-formu" class="form" data-endpoint="/api/newsletter" novalidate aria-labelledby="bulten-baslik">
+        <h2 class="site-footer__title" id="bulten-baslik">Bülten</h2>
+        <p class="field__hint">Kampanya ve yeni ürün duyuruları için e-postanı bırak.</p>
+        <div class="field">
+          <label for="b-eposta">E-posta <span class="req" aria-hidden="true">*</span></label>
+          <input id="b-eposta" name="email" type="email" autocomplete="email" required maxlength="120"
+                 data-required="E-posta adresini yazmalısın.">
+        </div>
+        <div class="check">
+          <input id="b-izin" name="consent" type="checkbox" required
+                 data-required="Bülten için e-posta iznini işaretlemelisin.">
+          <label for="b-izin">REFRESH'ten kampanya ve duyuru e-postası almak istiyorum. <span class="req" aria-hidden="true">*</span></label>
+        </div>
+        <div class="check">
+          <input id="b-kvkk" name="kvkk" type="checkbox" required
+                 data-required="Devam etmek için KVKK aydınlatma metnini onaylamalısın.">
+          <label for="b-kvkk"><a href="kvkk.html">KVKK aydınlatma metnini</a> okudum. <span class="req" aria-hidden="true">*</span></label>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="b-web">Bu alanı boş bırakın</label>
+          <input id="b-web" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="btn btn--primary" type="submit">Kaydol</button>
+        <p class="form-status" role="status" tabindex="-1"></p>
+      </form>
+    </div>
     <div class="container site-footer__bottom">
-      <p>© 2026 REFRESH · YBS3159 final projesi için hazırlanmış kurgusal bir girişimdir.</p>
+      <p>© 2026 REFRESH · YBS3159 final projesi için hazırlanmış kurgusal bir girişimdir. · <a href="kvkk.html">KVKK aydınlatma metni</a></p>
     </div>
   </footer>
 </body>
