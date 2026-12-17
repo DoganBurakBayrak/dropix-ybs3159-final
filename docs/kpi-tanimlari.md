@@ -115,7 +115,7 @@ Burada R gün olarak son siparişten bu yana geçen süredir. 60–120 gün aras
 
 Kohort = müşterinin ilk teslim edilen siparişinin ayı. Hücre (kohort, Ay k): o kohorttaki müşterilerden, ilk sipariş ayından k ay sonraki takvim ayında en az bir siparişi teslim edilenlerin yüzdesi. Ay 0 her zaman %100 olduğu için gösterilmez; Ay 1–11 gösterilir. Varsayılan son 12 kohort, "Tümünü göster" ile hepsi. Henüz gelmemiş aylar boş; içinde bulunulan ay eksik dönemdir (* ile işaretli), renk ölçeğine ve ortalamaya girmez. Ortalama satırı: eksik olmayan hücrelerin kohort büyüklüğüyle ağırlıklı ortalaması. Renk: tek renk (turkuaz) beş basamak, en yüksek orana göre; yazı karşıtlığı her basamakta en az 4,5:1.
 
-## Sentetik veri hedefleri (veri kalitesi 22–25)
+## Sentetik veri hedefleri (veri kalitesi 22–25, yalnızca uyarı)
 
 Referans gün son sentetik sipariş günüdür; "son 12 ay" = son 365 gün, önceki dönem = ondan önceki 365 gün (Analiz'deki "Son 12 ay" ile aynı).
 
@@ -126,7 +126,7 @@ Referans gün son sentetik sipariş günüdür; "son 12 ay" = son 365 gün, önc
 | 24 | Uykuda + Soğuyan + Kaybolmak Üzere toplamı müşterilerin en fazla %40'ı |
 | 25 | Hiçbir segment müşterilerin %25'inden fazla değil |
 
-Seed bu hedeflere göre ayarlıdır. Denenen tarihlerden 17, 21, 25 ve 29 Aralık ile 5 ve 12 Ocak'ta dördü de tuttu. 26 Ocak'ta 24 numaralı hedef %42,8 çıktı (Ocak finallerindeki durgunlukta son siparişler 60 günü geçiyor); akademik takvimin sakin dönemlerinde seed çalıştırılırsa bu kontrol FAIL verebilir.
+Bu dördü mantık kontrolü değil, gerçekçilik hedefidir: tutmadığında rapor UYARI verir ve toplam sonuç başarısız sayılmaz. Mantık kontrolleri (1–21: gelecek tarihli kayıt, iptalin ciroya girmemesi, negatif tutar, kayıttan önce sipariş vb.) ihlalde FAIL verir. Seed bu hedeflere göre ayarlıdır. Denenen tarihlerden 17, 21, 25 ve 29 Aralık ile 5 ve 12 Ocak'ta dördü de tuttu. 26 Ocak'ta 24 numaralı hedef %42,8 çıktı (Ocak finallerindeki durgunlukta son siparişler 60 günü geçiyor); akademik takvimin sakin dönemlerinde seed çalıştırılırsa bu hedef uyarı verebilir; sınav döneminde bu oranın değişmesi gerçekçidir.
 
 ## Kampanya metrikleri (Kampanyalar ekranı)
 

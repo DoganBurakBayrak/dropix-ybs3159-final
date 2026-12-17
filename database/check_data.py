@@ -2,7 +2,7 @@
 
 Kullanım: python database/check_data.py
 Her kontrol PASS / FAIL ve ihlal sayısıyla yazdırılır; FAIL varsa çıkış kodu 1 olur.
-run_checks() aynı sonuçları liste olarak döndürür (CRM Veri Kalitesi paneli için).
+run_checks() aynı sonuçları liste olarak döndürür (durum: PASS / FAIL / UYARI) (CRM Veri Kalitesi paneli için).
 """
 import hashlib
 import sqlite3
@@ -197,16 +197,23 @@ def profile_targets(conn):
     top = 100 * top_n / total
     f = lambda x: f"{x:.1f}".replace(".", ",")
     return [
-        (22, f"Son 12 ayda ciro büyümesi %30–40 dışında (ölçülen %{f(growth)})", 0 if 30 <= growth <= 40 else 1),
-        (23, f"Yeni müşteri iki dönemde %15'ten fazla farklı ({c_prev} → {c_cur}, fark %{f(new_diff)})",
+        (22, f"Son 12 ayda ciro büyümesi %30–40 (ölçülen %{f(growth)})", 0 if 30 <= growth <= 40 else 1),
+        (23, f"Yeni müşteri farkı iki dönemde en fazla %15 ({c_prev} → {c_cur}, fark %{f(new_diff)})",
          0 if new_diff <= 15 else 1),
-        (24, f"Uykuda + Soğuyan + Kaybolmak Üzere %40'ı geçiyor (ölçülen %{f(churn)})", 0 if churn <= 40 else 1),
-        (25, f"Bir segment %25'i geçiyor (en büyük: {top_key} %{f(top)})", 0 if top <= 25 else 1),
+        (24, f"Uykuda + Soğuyan + Kaybolmak Üzere en fazla %40 (ölçülen %{f(churn)})", 0 if churn <= 40 else 1),
+        (25, f"Hiçbir segment %25'ten büyük değil (en büyük: {top_key} %{f(top)})", 0 if top <= 25 else 1),
     ]
 
 
+TARGET_NOS = (22, 23, 24, 25)   # gerçekçilik hedefleri: tutmazsa yalnızca UYARI, toplam sonucu bozmaz
+
+
 def run_checks(conn=None):
-    """[(no, ad, ihlal_sayısı, 'PASS'/'FAIL'), ...] döndürür."""
+    """[(no, ad, ihlal_sayısı, durum), ...] döndürür.
+
+    Mantık kontrolleri (1–21) ihlalde FAIL verir. Gerçekçilik hedefleri (22–25) seed'in çalıştığı güne
+    bağlıdır (ör. Ocak sınav döneminde kayıp segmentler büyür), bu yüzden tutmadığında yalnızca UYARI verir.
+    """
     own = conn is None
     conn = conn or get_connection()
     try:
@@ -216,7 +223,8 @@ def run_checks(conn=None):
                    (12, "Aynı seed ile yeniden üretilebilirlik", check_reproducible(conn))]
         results += [(no, name, conn.execute(sql).fetchone()[0]) for no, name, sql in SQL_CHECKS]
         results += profile_targets(conn)
-        return [(no, name, n, "PASS" if n == 0 else "FAIL") for no, name, n in sorted(results)]
+        return [(no, name, n, "PASS" if n == 0 else "UYARI" if no in TARGET_NOS else "FAIL")
+                for no, name, n in sorted(results)]
     finally:
         if own:
             conn.close()
@@ -266,11 +274,19 @@ def main():
     conn = get_connection()
     try:
         results = run_checks(conn)
-        print("--- Veri kalitesi kontrolleri ---")
-        for no, name, n, status in results:
+        logic = [r for r in results if r[0] not in TARGET_NOS]
+        targets = [r for r in results if r[0] in TARGET_NOS]
+        print("--- Mantık kontrolleri (ihlal = FAIL) ---")
+        for no, name, n, status in logic:
             print(f"{no:>2}. [{status}] {name}" + (f"  ({n} ihlal)" if n else ""))
-        fails = [r for r in results if r[3] == "FAIL"]
-        print(f"\nSonuç: {len(results) - len(fails)}/{len(results)} PASS")
+        print("\n--- Gerçekçilik hedefleri (tutmazsa UYARI, sonucu etkilemez) ---")
+        for no, name, n, status in targets:
+            print(f"{no:>2}. [{status}] {name}")
+        fails = [r for r in logic if r[3] == "FAIL"]
+        warns = [r for r in targets if r[3] == "UYARI"]
+        print(f"\nSonuç: {'BAŞARILI' if not fails else 'BAŞARISIZ'} · mantık {len(logic) - len(fails)}/{len(logic)} PASS"
+              f" · gerçekçilik {len(targets) - len(warns)}/{len(targets)} tuttu"
+              + (f" ({len(warns)} uyarı)" if warns else ""))
         print_profiles(conn)
     finally:
         conn.close()

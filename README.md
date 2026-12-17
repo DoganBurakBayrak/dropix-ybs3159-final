@@ -25,7 +25,7 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için 
 
    Bu adım CRM demo hesaplarını da oluşturur.
 
-   Veri kalitesini denetlemek için (21 kontrol, PASS / FAIL):
+   Veri kalitesini denetlemek için (21 mantık kontrolü PASS / FAIL; 4 gerçekçilik hedefi tutmazsa yalnızca UYARI):
    ```
    python database/check_data.py
    ```

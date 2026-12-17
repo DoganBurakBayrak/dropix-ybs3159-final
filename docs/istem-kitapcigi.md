@@ -765,3 +765,36 @@ A5: Segmentler (RFM + kohort).
 - *RFM ve Şampiyonlar:* Puanlar eşit değerlerin aynı puanı aldığı beşte birlik dilimlerle hesaplanıyor; M puanı 127–128 kişilik eşit dilimlere bölündü. 637 müşterinin üç puanı da elle hesapla aynı. Segmentler: Henüz sipariş yok 163, Uykuda 112, Soğuyan 60, Kaybolmak Üzere 108, Şampiyonlar 106, Yeni Gelenler 16, Sadık Kulüpler 46, Hediye Avcıları 33, Düzenli 149, Tek Seferlik 7. Yeni Gelenler ve Tek Seferlik küçük kaldı.
 - *Segmentler ekranı:* On kart; kaybedilmeye yakın üç segment turuncu kenarlı. Kampanya bağlantısı segmenti seçili formu açıyor, müşteri bağlantısı listeyi o segmentle süzüyor. Kohort tablosunda 26 kohort var, varsayılan son 12. Isı haritasının sürekli bir renk geçişiyle iki yazı rengi 4,5:1 karşıtlığı tutturamıyordu (en iyi eşikte 4,2:1); beş basamaklı tek renk ölçeğe geçildi, her basamakta yazı karşıtlığı en az 4,8:1.
 - *Testler:* Segment kartlarının sayıları ve ortalamaları, bir kohort hücresi (Oca 2025, Ay 3) ve Analiz'deki "Son 12 ay" büyümesi elle yapılan hesapla aynı. Pazarlama ve yönetici segmentleri görüyor, üretim ve destek 403 alıyor.
+
+---
+
+## İSTEM 13-R4 · Veri kalitesi: mantık kontrolleri ve gerçekçilik hedefleri ayrımı
+**Parça:** CRM (veri kalitesi) · **Araç:** Claude Code · **Tarih:** 17.12.2026
+
+**C — Context (Bağlam):** İstem 13-R3'te veri kalitesine dört gerçekçilik hedefi eklendi (22–25): ciro büyümesi %30–40, yeni müşteri farkı ≤ %15, kayıp segmentler ≤ %40, hiçbir segment > %25. Bu hedefler diğer kontroller gibi FAIL veriyor. Oysa sonuçları seed'in çalıştırıldığı güne bağlı: proje Ocak'ta çalıştırılırsa sınav dönemi yüzünden kayıp segmentler büyüyebiliyor ve bu gerçekçi bir durum. Kohort tablosundaki "Tümünü göster" verideki 26 kohortun hepsini açıyor.
+
+**O — Objective (Amaç):** Verinin bozuk olduğunu gösteren mantık hatalarıyla, verinin anlattığı hikâyeye ait gerçekçilik hedeflerini birbirinden ayırmak. Böylece takvime bağlı bir oran değişimi toplam sonucu başarısız göstermesin.
+
+**S — Style (Biçim):**
+1. Mantık kontrolleri (gelecek tarihli kayıt yok, iptaller ciroya girmiyor, negatif tutar yok, kayıt tarihinden önce sipariş yok vb.) FAIL versin.
+2. Gerçekçilik hedefleri (ciro büyümesi %30–40, yeni müşteri farkı ≤ %15, kayıp segmentler ≤ %40, hiçbir segment > %25) tutmadığında yalnızca UYARI versin ve toplam sonucu başarısız göstermesin.
+3. Rapor çıktısında iki grup ayrı başlıklarla görünsün.
+4. Kohort tablosundaki "Tümünü göster" verinin tamamını (26 kohort) göstermeye devam etsin.
+
+**T — Tone (Üslup):** Deneyimli bir veri kalitesi geliştiricisi gibi; hata ile beklenen dalgalanma birbirine karıştırılmasın.
+
+**A — Audience (Kitle):** Projeyi farklı tarihlerde çalıştırıp denetleyecek öğretim üyesi ve stüdyo yöneticisi.
+
+**R — Response (Çıktı):** Test et ve commit et; push etme, kullanıcı söyleyince edilecek.
+
+**Kabul kriterleri:** Rapor "Mantık kontrolleri" ve "Gerçekçilik hedefleri" başlıklarıyla iki gruba ayrılıyor; mantık kontrolü ihlalinde durum FAIL, toplam sonuç BAŞARISIZ ve çıkış kodu 1; gerçekçilik hedefi tutmadığında durum UYARI, toplam sonuç BAŞARILI ve çıkış kodu 0; kohort tablosunda "Tümünü göster" 26 kohortu açıyor.
+
+**Sonuç notu:**
+- Kontroller iki gruba ayrıldı. Mantık kontrolleri (1–21) ihlalde FAIL verir. Gerçekçilik hedefleri (22–25) tutmadığında UYARI verir. Toplam sonuç ve çıkış kodu yalnızca mantık kontrollerine bakar. Rapor iki başlıkla çıkar, son satır örneğin "Sonuç: BAŞARILI · mantık 21/21 PASS · gerçekçilik 4/4 tuttu" olur. Hedef adları ihlal cümlesi yerine hedef cümlesiyle yazıldı ("Uykuda + Soğuyan + Kaybolmak Üzere en fazla %40 (ölçülen %35,0)").
+- Testler:
+  - Bugünkü veride 21/21 mantık, 4/4 hedef; çıkış kodu 0.
+  - 26 Ocak'a kadar üretilen kopyada 24 numaralı hedef UYARI verdi. 20 numaralı kontrol de FAIL verdi; bu doğru bir sonuç, çünkü o kopya bugünden ileri tarihli kayıt içeriyor.
+  - Bir müşterinin kayıt tarihi ilk siparişinden sonraya çekilince 10 numaralı kontrol FAIL verdi.
+  - Hedef uyarısında sonuç BAŞARILI ve çıkış kodu 0; mantık ihlalinde BAŞARISIZ ve çıkış kodu 1.
+- Kohort tablosundaki "Tümünü göster" zaten verinin tamamını (26 kohort) açıyordu; değişiklik gerekmedi.
+- Not: Yeniden üretilebilirlik kontrolü veriyi iki kez baştan ürettiği için `check_data.py` birkaç dakika sürüyor.
