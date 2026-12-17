@@ -85,6 +85,24 @@ SQL_CHECKS = [
         SELECT COUNT(*) FROM orders
          WHERE (order_status = 'teslim_edildi') <> (delivered_at IS NOT NULL)
             OR delivered_at < order_date"""),
+    (20, "Gelecek tarihli kayıt (denetimin çalıştığı andan sonra)", """
+        SELECT (SELECT COUNT(*) FROM customers WHERE created_at > datetime('now', 'localtime'))
+             + (SELECT COUNT(*) FROM orders WHERE order_date > datetime('now', 'localtime')
+                                              OR delivered_at > datetime('now', 'localtime'))
+             + (SELECT COUNT(*) FROM tickets WHERE created_at > datetime('now', 'localtime')
+                                               OR resolved_at > datetime('now', 'localtime'))
+             + (SELECT COUNT(*) FROM interactions WHERE interaction_date > datetime('now', 'localtime'))
+             + (SELECT COUNT(*) FROM consents WHERE updated_at > datetime('now', 'localtime'))
+             + (SELECT COUNT(*) FROM campaign_events WHERE event_date > date('now', 'localtime'))"""),
+    # Referans gün: seed'in çalıştığı gün (son sentetik sipariş). Gecikmiş = teslim günü geçmiş, hâlâ açık.
+    (21, "Gecikmiş sentetik sipariş bekleyen işin %5'i ya da fazlası", """
+        WITH ref AS (SELECT MAX(substr(order_date, 1, 10)) AS d FROM orders WHERE is_synthetic = 1),
+             open AS (SELECT due_date FROM orders
+                       WHERE is_synthetic = 1 AND order_status IN ('beklemede', 'onaylandi', 'hazir'))
+        SELECT CASE WHEN (SELECT COUNT(*) FROM open) > 0
+                     AND 100 * (SELECT COUNT(*) FROM open, ref WHERE due_date < ref.d)
+                         >= 5 * (SELECT COUNT(*) FROM open)
+                    THEN 1 ELSE 0 END"""),
 ]
 
 

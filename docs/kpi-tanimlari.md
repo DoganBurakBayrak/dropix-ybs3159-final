@@ -30,6 +30,10 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 | Yeni müşteri (bu hafta) | `date(created_at)` bu haftanın Pazartesisi ile bugün arasında olan müşteri sayısı | İlk kez form dolduran ya da CRM'e eklenen kişi kayıt anında sayılır. |
 | Açık mesaj | `tickets.status` değeri `acik` veya `islemde` olan kayıt sayısı | Dönemden bağımsız. |
 
+**Gecikmiş sipariş:** `due_date` bugünden önce olduğu hâlde `beklemede`, `onaylandi` ya da `hazir` durumunda kalan sipariş. Sentetik veride gecikmiş / bekleyen iş oranı %5'in altında tutulur (veri kalitesi kontrolü 21).
+
+**Rol ve ekranlar:** Stüdyo yöneticisi tüm ekranlar; Üretim sorumlusu Bugün; Pazarlama sorumlusu Analiz, Segmentler, Kampanyalar; Müşteri hizmetleri Müşteriler, Mesajlar.
+
 **Üretim panosu:** Açık siparişlerin tamamı ile bugün teslim edilenler gösterilir. Kart, `due_date <= bugün` ise turuncu kenarlıkla "bugün yetişmeli" olarak işaretlenir. İptal edilen sipariş panodan çıkar ve bir daha değiştirilemez.
 
 ## Dönem KPI'ları (Analiz ekranında güncellenecek)

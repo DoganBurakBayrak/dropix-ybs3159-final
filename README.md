@@ -21,11 +21,11 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için 
    ```
    python database/seed/seed.py
    ```
-   Bitiş tarihini kaydırmak için: `python database/seed/seed.py --end 2026-12-19`
+   Veri, betiğin çalıştığı ana kadar üretilir; hiçbir kayıt gelecek tarihli olmaz. Geçmiş bir günle bitirmek için: `python database/seed/seed.py --end 2026-12-14`
 
-   Bu adım CRM demo yönetici hesabını da oluşturur.
+   Bu adım CRM demo hesaplarını da oluşturur.
 
-   Veri kalitesini denetlemek için (19 kontrol, PASS / FAIL):
+   Veri kalitesini denetlemek için (21 kontrol, PASS / FAIL):
    ```
    python database/check_data.py
    ```
@@ -35,9 +35,13 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için 
    ```
 6. Tarayıcıda açın: site `http://localhost:5000`, CRM `http://localhost:5000/admin`.
 
-## CRM demo hesabı
+## CRM demo hesapları
 
-Yalnızca demo hesap; gerçek bir şifre değildir, seed betiği oluşturur.
+Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. Hepsinin şifresi `demo1234`.
 
-- E-posta: `demo@refresh.test`
-- Şifre: `demo1234`
+| Rol | E-posta | Gördüğü ekranlar |
+|---|---|---|
+| Stüdyo yöneticisi | `yonetici@refresh.test` | Hepsi; üst bardan "Rol olarak görüntüle" ile diğer rollere geçebilir |
+| Üretim sorumlusu | `uretim@refresh.test` | Bugün (KPI'lar, üretim panosu, sipariş durumları) |
+| Pazarlama sorumlusu | `pazarlama@refresh.test` | Analiz, Segmentler, Kampanyalar |
+| Müşteri hizmetleri | `destek@refresh.test` | Müşteriler, Mesajlar |

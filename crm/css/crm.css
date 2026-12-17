@@ -79,6 +79,14 @@ button, input, select, textarea { font: inherit; }
 .topbar h1 { font-size: var(--text-xl); }
 .topbar__user { margin-left: auto; font-size: var(--text-sm); color: var(--color-muted); text-align: right; }
 .menu-toggle { display: none; }
+.view-as { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; }
+.view-as .select { min-height: 34px; padding: 0 var(--space-2); }
+.role-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0;
+  padding: var(--space-2) var(--space-5); background: rgb(255 107 44 / 0.14);
+  border-bottom: 2px solid var(--color-accent); font-size: var(--text-sm);
+}
+.role-banner[hidden], .view-as[hidden] { display: none; }
 .view { padding: var(--space-5); outline: none; }
 .view__intro { margin: 0 0 var(--space-5); color: var(--color-muted); }
 
@@ -92,6 +100,8 @@ button, input, select, textarea { font: inherit; }
   .sidebar.is-open { transform: none; }
   .menu-toggle { display: inline-flex; }
   .topbar__user span { display: none; }
+  .topbar { flex-wrap: wrap; }
+  .view-as label { display: none; }
   .view { padding: var(--space-4); }
 }
 

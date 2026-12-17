@@ -3,6 +3,7 @@
   "use strict";
 
   var views = {};
+  var screens = [];            // oturumdaki rolün görebildiği ekranlar (sunucudan)
   var TITLES = {
     bugun: "Bugün", analiz: "Analiz", musteriler: "Müşteriler",
     segmentler: "Segmentler", mesajlar: "Mesajlar", kampanyalar: "Kampanyalar"
@@ -67,8 +68,12 @@
 
   // ---------- Yönlendirme ----------
   function route() {
-    var parts = (location.hash.slice(1) || "bugun").split("/");
-    var name = TITLES[parts[0]] ? parts[0] : "bugun";
+    var parts = location.hash.slice(1).split("/");
+    var name = parts[0];
+    if (!TITLES[name]) {                     // adres boşsa rolün ilk ekranı
+      location.replace("#" + (screens[0] || "bugun"));
+      return;
+    }
     document.getElementById("view-title").textContent = TITLES[name];
     document.title = TITLES[name] + " · REFRESH CRM";
     document.querySelectorAll(".nav a").forEach(function (a) {
@@ -76,7 +81,9 @@
       else a.removeAttribute("aria-current");
     });
     closeMenu();
-    if (views[name]) {
+    if (screens.indexOf(name) === -1) {
+      viewEl.innerHTML = '<p class="state">Bu ekrana erişimin yok. Menüdeki ekranları kullanabilirsin.</p>';
+    } else if (views[name]) {
       views[name](viewEl, parts.slice(1));
     } else {
       viewEl.innerHTML = '<p class="state">Bu ekran sonraki aşamada eklenecek.</p>';
@@ -102,15 +109,51 @@
     CRM.api("/api/admin/logout", { method: "POST", body: {} })
       .finally(function () { location.href = "/admin/login"; });
   });
-  CRM.api("/api/admin/me").then(function (me) {
-    document.getElementById("user-email").textContent = me.email + " · " + me.role;
-  }).catch(function () {});
+  // Rol olarak görüntüle (yalnızca yönetici): seçim sunucudaki oturuma yazılır, yetkiler de değişir
+  function setViewAs(role) {
+    CRM.api("/api/admin/view-as", { method: "POST", body: { role: role } })
+      .then(function () { location.hash = ""; location.reload(); })
+      .catch(function (err) { CRM.toast(err.message); });
+  }
+
+  function applySession(me) {
+    screens = me.screens;
+    CRM.role = me.view_as || me.role;
+    document.getElementById("user-email").textContent = me.email + " · " + me.role_label;
+    // Menüde yalnızca rolün ekranları
+    document.querySelectorAll(".nav a").forEach(function (a) {
+      a.parentElement.hidden = screens.indexOf(a.getAttribute("href").slice(1)) === -1;
+    });
+    document.querySelector(".sidebar__brand").setAttribute("href", "#" + (screens[0] || ""));
+    if (me.roles.length) {
+      var box = document.getElementById("view-as-box");
+      var select = document.getElementById("view-as");
+      select.innerHTML = me.roles.map(function (r) {
+        return '<option value="' + r.value + '"' + (r.value === (me.view_as || me.role) ? " selected" : "") + ">" +
+          CRM.esc(r.label) + "</option>";
+      }).join("");
+      select.addEventListener("change", function () { setViewAs(select.value); });
+      box.hidden = false;
+    }
+    if (me.view_as) {
+      var banner = document.getElementById("role-banner");
+      banner.innerHTML = "<strong>" + CRM.esc(me.view_as_label) + "</strong> olarak görüntülüyorsun; menü ve yetkiler bu role göre. " +
+        '<button class="btn btn--small" type="button">Yöneticiye dön</button>';
+      banner.querySelector("button").addEventListener("click", function () { setViewAs("yonetici"); });
+      banner.hidden = false;
+    }
+  }
 
   document.getElementById("assistant").addEventListener("click", function () {
     CRM.toast("REFRESH Asistan yakında burada olacak.");
   });
 
-  window.addEventListener("hashchange", route);
-  // Ekran betikleri (defer) yüklendikten sonra ilk ekranı çiz
-  document.addEventListener("DOMContentLoaded", route);
+  // Ekran betikleri (defer) yüklendikten sonra oturumu öğren, ilk ekranı çiz
+  document.addEventListener("DOMContentLoaded", function () {
+    CRM.api("/api/admin/me").then(function (me) {
+      applySession(me);
+      window.addEventListener("hashchange", route);
+      route();
+    }).catch(function (err) { CRM.error(viewEl, err, function () { location.reload(); }); });
+  });
 })();

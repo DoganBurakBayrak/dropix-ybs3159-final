@@ -1,8 +1,11 @@
 """REFRESH · sentetik CRM verisi üretici.
 
 Kullanım:
-    python database/seed/seed.py                  # bitiş tarihi 2026-12-14
-    python database/seed/seed.py --end 2026-12-19 # bitişi sunum gününe kaydır
+    python database/seed/seed.py                  # veri şu ana kadar üretilir (önerilen)
+    python database/seed/seed.py --end 2026-12-14 # geçmiş bir günün 20:00'ına kadar üret
+
+Hiçbir kayıt seed'in çalıştığı andan sonraya düşmez: bugünün siparişleri yalnızca şu ana
+kadar üretilir, teslim saati gelmemiş olanlar açık (beklemede / onaylandı / hazır) kalır.
 
 Yalnızca sentetik kayıtları (is_synthetic = 1) silip yeniden üretir; siteden gelen
 gerçek kayıtlara ve ürün kataloğuna dokunmaz. Aynı seed ve bitiş tarihiyle
@@ -25,9 +28,14 @@ SEED = 20261215
 START = date(2026, 1, 1)
 DEFAULT_END = date(2026, 12, 14)
 
-# CRM demo hesabı: README'de "yalnızca demo hesap" olarak yazılıdır, gerçek şifre değildir
-DEMO_ADMIN_EMAIL = "demo@refresh.test"
-DEMO_ADMIN_PASSWORD = "demo1234"
+# CRM demo hesapları (rol başına bir tane): README'de "yalnızca demo hesaplar" olarak yazılıdır
+DEMO_PASSWORD = "demo1234"
+DEMO_ACCOUNTS = {
+    "yonetici@refresh.test": "yonetici",
+    "uretim@refresh.test": "uretim",
+    "pazarlama@refresh.test": "pazarlama",
+    "destek@refresh.test": "destek",
+}
 
 N_CUSTOMERS = 600
 N_INTERACTIONS = 150
@@ -37,7 +45,7 @@ CANCEL_RATE = 0.05
 REPRINT_RATE = 0.02        # baskı hatası → ücretsiz yeniden basım
 DISCOUNT_IN_CAMPAIGN = 0.25
 DISCOUNT_OUTSIDE = 0.03
-OPEN_DAYS = 3              # son 3 günün siparişlerinin bir kısmı açık kalır
+MAX_LATE_SHARE = 0.04      # gecikmiş sipariş / bekleyen iş üst sınırı (kontrol eşiği %5)
 
 # bireysel = CRM'de "Diğer" (hediye arayanlar, eski fotoğraf sahipleri vb.)
 CUSTOMER_TYPES = {"ogrenci": 30, "kulup": 20, "bireysel": 35, "esnaf": 15}
@@ -257,9 +265,49 @@ def reset_synthetic(conn):
     """)
 
 
-def generate(conn, end: date):
+def trim_future(conn, cutoff: datetime):
+    """Seed'in çalıştığı andan sonraya düşen sentetik kayıtları siler ya da düzeltir."""
+    c = fmt(cutoff)
+    synth = "SELECT customer_id FROM customers WHERE is_synthetic = 1"
+    future_c = f"SELECT customer_id FROM customers WHERE is_synthetic = 1 AND created_at > '{c}'"
+    future_o = f"SELECT order_id FROM orders WHERE is_synthetic = 1 AND order_date > '{c}'"
+    conn.executescript(f"""
+        DELETE FROM campaign_events WHERE customer_id IN ({future_c}) OR event_date > '{c[:10]}';
+        DELETE FROM tickets WHERE is_synthetic = 1
+           AND (created_at > '{c}' OR related_order_id IN ({future_o}) OR customer_id IN ({future_c}));
+        UPDATE tickets SET status = 'islemde', resolved_at = NULL WHERE is_synthetic = 1 AND resolved_at > '{c}';
+        DELETE FROM order_items WHERE order_id IN ({future_o});
+        DELETE FROM orders WHERE order_id IN ({future_o});
+        DELETE FROM interactions WHERE customer_id IN ({synth})
+           AND (interaction_date > '{c}' OR customer_id IN ({future_c}));
+        DELETE FROM consents WHERE customer_id IN ({future_c});
+        UPDATE consents SET permission_status = 'verildi',
+               updated_at = (SELECT created_at FROM customers x WHERE x.customer_id = consents.customer_id)
+         WHERE customer_id IN ({synth}) AND updated_at > '{c}';
+        DELETE FROM customers WHERE customer_id IN ({future_c});
+    """)
+
+
+def open_status(rng, dt: datetime, now: datetime) -> str:
+    """Teslim anı henüz gelmemiş siparişin üretimdeki yeri: yeni gelen beklemede, sonra onay, sonra hazır."""
+    waited = (now - dt).total_seconds() / 60
+    if waited < 20:
+        return "beklemede"
+    if waited < 60:
+        return rng.choice(["beklemede", "onaylandi"])
+    return rng.choices(["onaylandi", "hazir"], weights=[40, 60])[0]
+
+
+def generate(conn, end: date, cutoff: datetime = None):
+    """end gününe kadar veri üretir; cutoff (varsayılan end 20:00) sonrasına hiçbir kayıt düşmez."""
     rng = random.Random(SEED)
+    # Açık sipariş durumları ayrı üreteçten: seed'in çalıştığı saat geçmiş günlerin verisini değiştirmez
+    srng = random.Random(SEED + 1)
+    cutoff = cutoff or datetime(end.year, end.month, end.day, 20, 0, 0)
     days, day_w = business_days(START, end)
+
+    def rt(d):
+        return random_time(rng, d)
     prices = dict(conn.execute("SELECT product_id, current_price_kurus FROM products"))
     camp_ranges = [(date.fromisoformat(c[2]), date.fromisoformat(c[3])) for c in CAMPAIGNS]
 
@@ -270,7 +318,7 @@ def generate(conn, end: date):
     for _ in range(N_CUSTOMERS):
         ctype = wchoice(rng, CUSTOMER_TYPES)
         idx = rng.choices(range(n_days), weights=signup_w)[0]
-        first_dt = random_time(rng, days[idx])
+        first_dt = rt(days[idx])
         if rng.random() < NO_ORDER_RATE:
             k = 0
         else:
@@ -297,29 +345,24 @@ def generate(conn, end: date):
         later_days, later_w = days[idx + 1:], day_w[idx + 1:]
         if later_days:
             for d in rng.choices(later_days, weights=later_w, k=k - 1):
-                planned.append((random_time(rng, d), cid, ctype))
+                planned.append((rt(d), cid, ctype))
     planned.sort(key=lambda p: (p[0], p[1]))
 
     # 3) Siparişler ve kalemler
-    end_close = datetime(end.year, end.month, end.day, 20, 0, 0)
-    open_from = end - timedelta(days=OPEN_DAYS - 1)
     orders_by_customer = defaultdict(list)  # cid → [(order_id, dt, status)]
     delivered = []
     for dt, cid, ctype in planned:
         d = dt.date()
-        if d >= open_from:
-            status = rng.choices(["beklemede", "onaylandi", "hazir", "teslim_edildi", "iptal"],
-                                 weights=[25, 25, 20, 25, 5])[0]
-        else:
-            status = "iptal" if rng.random() < CANCEL_RATE else "teslim_edildi"
         due = d if dt.hour < 16 else next_business_day(d)
         delivered_at = None
-        if status == "teslim_edildi":
+        if rng.random() < CANCEL_RATE:
+            status = "iptal"
+        else:
             t = delivery_time(rng, dt)
-            if t > end_close:          # teslim henüz gerçekleşmediyse sipariş "hazır" bekler
-                status = "hazir"
-            else:
-                delivered_at = fmt(t)
+            if t <= cutoff:
+                status, delivered_at = "teslim_edildi", fmt(t)
+            else:                      # teslim anı gelmedi: sipariş üretimde bekler
+                status = open_status(srng, dt, cutoff)
         items = pick_items(rng, ctype, d.month)
         appt = None
         if any(pid == 10 for pid, _ in items):
@@ -342,7 +385,8 @@ def generate(conn, end: date):
                 (oid, pid, qty, prices[pid], gross * pct // 100),
             )
         orders_by_customer[cid].append((oid, dt, status))
-        if status == "teslim_edildi":
+        # Baskı hatası adayları: 7 günden eski teslimler (seed'in saati bu seçimi değiştirmesin)
+        if status == "teslim_edildi" and d <= end - timedelta(days=7):
             delivered.append((oid, cid, dt, items))
 
     # 4) Baskı hataları: ücretsiz yeniden basım + destek talebi
@@ -356,9 +400,9 @@ def generate(conn, end: date):
             " discount_kurus, is_free_reprint) VALUES (?, ?, ?, 0, 0, 1)",
             (oid, pid, qty),
         )
-        created = min(dt + timedelta(hours=rng.randint(2, 30)), end_close)
+        created = min(dt + timedelta(hours=rng.randint(2, 30)), cutoff)
         resolved = created + timedelta(hours=rng.randint(3, 48))
-        status, res = ("cozuldu", fmt(resolved)) if resolved <= end_close else ("islemde", None)
+        status, res = ("cozuldu", fmt(resolved)) if resolved <= cutoff else ("islemde", None)
         conn.execute(
             "INSERT INTO tickets (customer_id, related_order_id, source, sender_name, subject, message,"
             " category, priority, status, assigned_to, created_at, resolved_at, is_synthetic)"
@@ -371,7 +415,7 @@ def generate(conn, end: date):
     for _ in range(N_TICKETS - tickets):
         cid, first_dt, ctype, idx, k = rng.choice(customers)
         d = rng.choices(days[idx:], weights=day_w[idx:])[0]
-        created = max(random_time(rng, d), first_dt)
+        created = max(rt(d), first_dt)
         category = rng.choices(["soru", "sikayet", "teklif"], weights=[45, 20, 35])[0]
         subject, message = rng.choice(TICKET_TEMPLATES[category])
         related = None
@@ -387,7 +431,7 @@ def generate(conn, end: date):
         res = None
         if status == "cozuldu":
             resolved = created + timedelta(hours=rng.randint(2, 72))
-            if resolved <= end_close:
+            if resolved <= cutoff:
                 res = fmt(resolved)
             else:
                 status = "islemde"
@@ -408,7 +452,7 @@ def generate(conn, end: date):
         conn.execute(
             "INSERT INTO interactions (customer_id, interaction_date, channel, interaction_type, notes)"
             " VALUES (?, ?, ?, ?, ?)",
-            (cid, fmt(max(random_time(rng, d), first_dt)),
+            (cid, fmt(max(rt(d), first_dt)),
              rng.choices(["telefon", "magaza", "eposta", "instagram", "crm_notu"], weights=[25, 35, 15, 15, 10])[0],
              itype, INTERACTION_NOTES[itype]),
         )
@@ -423,7 +467,7 @@ def generate(conn, end: date):
             when = first_dt
             if revoked:
                 later = days[idx:]
-                when = max(random_time(rng, rng.choice(later)), first_dt)
+                when = max(rt(rng.choice(later)), first_dt)
             else:
                 consent_ok[channel].add(cid)
             conn.execute(
@@ -460,6 +504,21 @@ def generate(conn, end: date):
                     conn.execute("INSERT INTO campaign_events (campaign_id, customer_id, event_date, event_type)"
                                  " VALUES (?, ?, ?, 'siparise_dondu')", (camp_id, cid, dt.date().isoformat()))
                     break
+
+    # 9) Şu andan sonraya düşen kayıtlar silinir (bugünün henüz gelmemiş müşteri ve siparişleri)
+    trim_future(conn, cutoff)
+
+    # 10) Gecikmiş siparişler: teslim günü geçmiş ama hâlâ açık olanlar bekleyen işin küçük bir payı kalır
+    today = cutoff.date().isoformat()
+    pending = conn.execute("SELECT COUNT(*) FROM orders WHERE is_synthetic = 1"
+                           " AND order_status IN ('beklemede', 'onaylandi', 'hazir')").fetchone()[0]
+    late = [r[0] for r in conn.execute(
+        "SELECT order_id FROM orders WHERE is_synthetic = 1 AND order_status IN ('beklemede', 'onaylandi', 'hazir')"
+        " AND due_date < ? ORDER BY order_id", (today,))]
+    keep = min(len(late), int(pending * MAX_LATE_SHARE))
+    for oid in srng.sample(late, len(late) - keep):   # fazlası teslim gününün akşamı teslim edilmiş sayılır
+        conn.execute("UPDATE orders SET order_status = 'teslim_edildi', delivered_at = due_date || ' 18:30:00'"
+                     " WHERE order_id = ?", (oid,))
 
 
 def profile(conn):
@@ -507,28 +566,37 @@ def profile(conn):
 
 
 def seed_admin(conn):
-    """CRM demo yönetici hesabı (yalnızca demo; şifre veritabanında hash olarak durur)."""
-    conn.execute(
-        "INSERT INTO admin_users (email, password_hash) VALUES (?, ?)"
-        " ON CONFLICT (email) DO UPDATE SET password_hash = excluded.password_hash",
-        (DEMO_ADMIN_EMAIL, generate_password_hash(DEMO_ADMIN_PASSWORD)),
-    )
+    """CRM demo hesapları (yalnızca demo; şifreler veritabanında hash olarak durur)."""
+    conn.execute("DELETE FROM admin_users WHERE email = 'demo@refresh.test'")   # eski tek hesap
+    for email, role in DEMO_ACCOUNTS.items():
+        conn.execute(
+            "INSERT INTO admin_users (email, password_hash, role) VALUES (?, ?, ?)"
+            " ON CONFLICT (email) DO UPDATE SET password_hash = excluded.password_hash, role = excluded.role",
+            (email, generate_password_hash(DEMO_PASSWORD), role),
+        )
 
 
 def main():
     parser = argparse.ArgumentParser(description="REFRESH sentetik veri üretici")
-    parser.add_argument("--end", type=date.fromisoformat, default=DEFAULT_END,
-                        help="Veri döneminin bitiş tarihi (YYYY-MM-DD)")
+    parser.add_argument("--end", type=date.fromisoformat, default=None,
+                        help="Geçmiş bir bitiş günü (YYYY-MM-DD); verilmezse veri şu ana kadar üretilir")
     args = parser.parse_args()
+    now = datetime.now().replace(microsecond=0)
+    if args.end is None or args.end == now.date():
+        end, cutoff = now.date(), now
+    elif args.end < now.date():
+        end, cutoff = args.end, datetime(args.end.year, args.end.month, args.end.day, 20, 0, 0)
+    else:
+        parser.error("Bitiş tarihi bugünden ileri olamaz (gelecek tarihli kayıt üretilmez).")
 
     init_db()
     conn = get_connection()
     try:
         reset_synthetic(conn)
-        generate(conn, args.end)
+        generate(conn, end, cutoff)
         seed_admin(conn)
         conn.commit()
-        print(f"Sentetik veri üretildi · seed {SEED} · dönem {START} – {args.end}")
+        print(f"Sentetik veri üretildi · seed {SEED} · dönem {START} – {cutoff:%Y-%m-%d %H:%M}")
         profile(conn)
     finally:
         conn.close()

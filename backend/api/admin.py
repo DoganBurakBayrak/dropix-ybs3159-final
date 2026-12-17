@@ -1,6 +1,7 @@
 """CRM API'si (/api/admin). Giriş dışındaki her uç nokta yönetici oturumu ister."""
 import time
 from datetime import date, timedelta
+from functools import wraps
 
 from flask import Blueprint, jsonify, request, session
 from werkzeug.security import check_password_hash
@@ -12,6 +13,15 @@ bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 MAX_FAILS, LOCK_SECONDS = 5, 5 * 60
 _fails = {}  # ip → (yanlış deneme sayısı, kilit bitiş zamanı)
 
+# Rol → görebildiği ekranlar (menü sırası). Her API uç noktası bir ekrana bağlıdır.
+SCREENS = ("bugun", "analiz", "musteriler", "segmentler", "mesajlar", "kampanyalar")
+ROLES = {
+    "yonetici": ("Stüdyo yöneticisi", SCREENS),
+    "uretim": ("Üretim sorumlusu", ("bugun",)),
+    "pazarlama": ("Pazarlama sorumlusu", ("analiz", "segmentler", "kampanyalar")),
+    "destek": ("Müşteri hizmetleri", ("musteriler", "mesajlar")),
+}
+
 STATUSES = ("beklemede", "onaylandi", "hazir", "teslim_edildi", "iptal")
 OPEN_STATUSES = ("beklemede", "onaylandi", "hazir")
 # Kalem tutarı (kuruş): ücretsiz yeniden basım gelir sayılmaz
@@ -20,6 +30,26 @@ LINE_TOTAL = "CASE WHEN i.is_free_reprint = 1 THEN 0 ELSE i.quantity * i.unit_pr
 
 def is_logged_in():
     return "admin_id" in session
+
+
+def effective_role():
+    """Yönetici "rol olarak görüntüle" seçtiyse o rol, değilse hesabın kendi rolü."""
+    role = session.get("admin_role")
+    if role == "yonetici" and session.get("view_as") in ROLES:
+        return session["view_as"]
+    return role
+
+
+def screen(name):
+    """Uç noktayı bir ekrana bağlar; rolün o ekranı yoksa 403."""
+    def deco(view):
+        @wraps(view)
+        def wrapper(*args, **kwargs):
+            if name not in ROLES.get(effective_role(), ("", ()))[1]:
+                return jsonify(ok=False, error="Bu işlem için yetkin yok."), 403
+            return view(*args, **kwargs)
+        return wrapper
+    return deco
 
 
 @bp.before_request
@@ -77,7 +107,28 @@ def logout():
 def me():
     if not is_logged_in():
         return jsonify(ok=False), 401
-    return jsonify(ok=True, email=session["admin_email"], role=session["admin_role"])
+    role, eff = session["admin_role"], effective_role()
+    return jsonify(
+        ok=True, email=session["admin_email"], role=role, role_label=ROLES.get(role, (role,))[0],
+        view_as=eff if eff != role else None, view_as_label=ROLES.get(eff, (eff,))[0],
+        screens=list(ROLES.get(eff, ("", ()))[1]),
+        roles=[{"value": k, "label": v[0]} for k, v in ROLES.items()] if role == "yonetici" else [],
+    )
+
+
+@bp.post("/view-as")
+def view_as():
+    """Yalnızca yönetici: menüyü ve yetkileri seçilen rolün gördüğü hale getirir."""
+    if session.get("admin_role") != "yonetici":
+        return jsonify(ok=False, error="Bu işlem için yetkin yok."), 403
+    role = (request.get_json(silent=True) or {}).get("role")
+    if role not in ROLES:
+        return jsonify(ok=False, error="Geçersiz rol."), 400
+    if role == "yonetici":
+        session.pop("view_as", None)
+    else:
+        session["view_as"] = role
+    return jsonify(ok=True)
 
 
 # ---------- Bugün ekranı ----------
@@ -129,6 +180,7 @@ def _board(conn, today, source):
 
 
 @bp.get("/today")
+@screen("bugun")
 def today_view():
     today = date.today()
     source = request.args.get("source", "all")
@@ -141,6 +193,7 @@ def today_view():
 
 
 @bp.patch("/orders/<int:order_id>/status")
+@screen("bugun")
 def change_status(order_id):
     new = (request.get_json(silent=True) or {}).get("status")
     if new not in STATUSES:

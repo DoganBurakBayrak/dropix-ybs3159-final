@@ -616,3 +616,31 @@ A5: Segmentler (RFM + kohort).
 **Sonuç notu:**
 - *Uygulama öncesi kararlar:* Teslim süresi hesapları için `orders`'a `delivered_at` eklendi (tutarlılık CHECK'i ile). Müşteri tipi `ogrenci / kulup / esnaf / bireysel` olarak dörde ayrıldı, sitedeki sipariş formuna "Bu sipariş kimin için?" alanı eklendi. Seed'in aylık yoğunluğu akademik takvime göre ayarlandı (finaller sakin, mezuniyet, bahar ve kulüp dönemleri yoğun). Vurgu rengi sitedeki turuncu kaldı; turkuaz yalnızca grafiklerde ikinci veri rengi. Veritabanı yeniden üretildi, veri kalitesi 19/19 PASS (yeni kontrol: teslim zamanı tutarlılığı; Pazar / saat kontrolü yalnızca sentetik kayıtlara uygulanıyor, çünkü site formu gece de gönderilebilir).
 - *A1:* Giriş, Bugün ekranı (6 KPI, üretim panosu, 16:00 sayacı) ve CRM API'si kuruldu. Geçici veritabanı kopyasında 33 testin hepsi geçti: siteden verilen sipariş CRM panosunda "Gerçek" rozetiyle göründü; 6 KPI elle yapılan satır satır hesapla aynı çıktı; durum değişikliği kalıcı, "Teslim Edildi"de teslim anı yazılıyor, geri alınınca siliniyor; girişsiz sayfa ve API kapalı; 5 hatalı denemede 5 dakika kilit.
+
+---
+
+## İSTEM 13-R1 · CRM rolleri ve sentetik veri tutarlılığı
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 17.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):** CRM'in A1 aşaması bitti. CRM'de şu an tek bir yönetici rolü var. Ayrıca sentetik veride iki sorun var: seed bugünün siparişlerini günün sonuna kadar ürettiği için saati gelmemiş siparişler "teslim edildi" görünebiliyor ve üretim panosunda iki gün önceki çok sayıda sipariş hâlâ bekliyor; bu da %89'luk aynı gün teslim oranıyla çelişiyor. Hoca seed'i günün herhangi bir saatinde çalıştırabilir.
+
+**O — Objective (Amaç):** CRM'e rol tabanlı erişim eklemek ve sentetik veriyi seed'in çalıştırıldığı ana göre gerçekçi ve tutarlı yapmak.
+
+**S — Style (Biçim):**
+1. Seed zamanı: Seed çalıştırıldığı ana göre kurulsun. Hiçbir sentetik kaydın created_at'i ve delivered_at'i şu andan sonra olmasın; bugünün siparişleri yalnızca şu ana kadar üretilsin, saati gelmemiş olanlar teslim edilmemiş durumda kalsın.
+2. Bekleyen iş: Geçmiş günlerin sentetik siparişlerinin büyük çoğunluğu teslim edilmiş olsun; bekleyenler ağırlıkla bugünün siparişleri, gecikmiş siparişler toplamın %5'ini geçmesin. Aynı gün teslim oranı ile bekleyen iş sayısı tutarlı olsun.
+3. Veri kalitesi kontrollerine "gelecek tarihli kayıt yok" ve "gecikmiş sipariş oranı %5'in altında" kontrollerini ekle.
+4. Roller: Stüdyo yöneticisi (tüm ekranlar), Üretim sorumlusu (Bugün ve sipariş durumları), Pazarlama sorumlusu (Analiz, Segmentler, Kampanyalar), Müşteri hizmetleri (Müşteriler, Mesajlar). Sol menü yalnızca rolün ekranlarını göstersin; API de yetkisiz isteğe 403 dönsün.
+5. Her rol için seed ile bir demo hesap: yonetici@refresh.test, uretim@refresh.test, pazarlama@refresh.test, destek@refresh.test, hepsi aynı demo şifre. README'de tablo halinde "yalnızca demo hesaplar" olarak yazılsın.
+6. Üst barda yalnızca yönetici için "Rol olarak görüntüle" seçicisi olsun; seçince menü ve ekranlar o rolün gördüğü hale gelsin. Diğer roller bu seçiciyi görmesin.
+
+**T — Tone (Üslup):** Deneyimli bir CRM geliştiricisi gibi; sade ve güvenli.
+
+**A — Audience (Kitle):** Stüdyo çalışanları ve projeyi değerlendirecek hoca.
+
+**R — Response (Çıktı):** Önce ne yapacağını 3–4 maddede söyle, onayımı bekle. Sonra uygula, test et, Türkçe commit at ve push et. Kitapçığa "İstem 13-R1" olarak ekle, sonuç notunu yaz.
+
+**Kabul kriterleri:** Seed günün her saatinde çalıştırıldığında gelecek tarihli kayıt yok; gecikmiş sipariş oranı %5'in altında; her demo hesap yalnızca kendi ekranlarını görüyor; yetkisiz API isteği 403 dönüyor; yönetici rol seçiciyle geçiş yapabiliyor.
+
+**Sonuç notu:** İlk uygulamada bugünün saatleri "şu ana kadar" ile sınırlandı ama sipariş sayısı sınırlanmadı; sabah 10:05'te çalışan seed günün 44 siparişini beş dakikaya sıkıştırdı. Yaklaşım değiştirildi: veri tam üretilip şu andan sonraya düşen kayıtlar sonradan siliniyor; bugünün açık sipariş durumları ayrı bir rastgele üreteçten geliyor, böylece geçmiş günler seed'in saatinden bağımsız aynı kalıyor (10.12 öncesi veri farklı saatlerde birebir aynı çıktı). Seed bellekte 8 farklı anda (09:30, 10:05, 13:00, 15:59, 19:59, Pazar 12:00, Pazartesi 11:00 ve 18:40) çalıştırıldı: hiçbirinde gelecek tarihli kayıt ya da kırık bağlantı yok, gecikmiş oranı hep %5'in altında. Gecikmiş, teslim günü seed gününden önce olup hâlâ açık olan sipariş olarak tanımlandı ve bekleyen işe oranlandı. Veri kalitesi 21/21 PASS. Rol testleri 29/29: her demo hesap yalnızca kendi ekranlarını görüyor, yetkisiz API isteği 403; yönetici "rol olarak görüntüle" ile geçince yetkiler de sunucuda o role geçiyor. Eski tek `demo@refresh.test` hesabı kaldırıldı.
