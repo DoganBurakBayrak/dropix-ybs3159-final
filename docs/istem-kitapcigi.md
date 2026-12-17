@@ -482,7 +482,7 @@ Konular (dosya adı → konu):
 
 **Kabul kriterleri:** 17 görsel aynı ışık ve renk dünyasında; okunur yazı, logo, yüz ya da el yok; ürün görsellerinde ürün kesilmeden ortada.
 
-**Sonuç notu:** (görseller gelince eklenecek)
+**Sonuç notu:** Plan üretim sırasında değişti; değişiklikler İstem 11-R1'de.
 
 ---
 
@@ -513,3 +513,53 @@ Konular (dosya adı → konu):
 **Kabul kriterleri:** Ürün detayı ve galeri büyütme fareyle ve klavyeyle çalışıyor; Esc ile kapanıyor, odak geri dönüyor; fiyatlar CLAUDE.md ile aynı; lorem ipsum ya da boş kart yok.
 
 **Sonuç notu:** İlk yazımda diyaloğun arka plana tıklayınca kapanma kontrolü diyaloğun kendi iç boşluğuna tıklanınca da kapatıyordu; tıklamanın diyalog kutusunun dışında olup olmadığına bakılacak şekilde düzeltildi. Galerideki satır içi stil `sections.css`'e taşındı. Kontrol: 7 sayfa 200, her sayfada tek `h1`, tekrar eden `id` yok, kırık iç bağlantı yok, sitedeki 10 fiyat veritabanı kataloğuyla aynı, JS dosyaları sözdizimi kontrolünden geçti. Görseller (İstem 11) henüz gelmediği için kutular gri görünüyor.
+
+---
+
+## İSTEM 11-R1 · Görsel planının daraltılması (görsel üretimi)
+**Parça:** Web sitesi / Görsel · **Araç:** Google Flow · **Tarih:** 17.12.2026
+
+**C — Context (Bağlam):** İstem 11'de 17 görsel planlanmıştı (10 ürün, 6 galeri, 1 hakkımızda). Ürün görselleri üretilirken galerinin bir kısmının mevcut görsellerle doldurulabileceği görüldü.
+
+**O — Objective (Amaç):** Üretilecek görsel sayısını azalt; galeriyi yeni üretilen birkaç görselle mevcut ürün ve hero görsellerini birlikte kullanarak doldur.
+
+**S — Style (Biçim):** Ortak tarif İstem 11 ile aynı. Değişiklikler:
+- Ürünler: 10 ürünün hepsi İstem 11'deki konularla, kare (1:1).
+- Galeri: yalnızca 2 yeni görsel üretilir, İstem 11'deki 14 (ısı presi) ve 15 (sipariş paketleri) konularıyla; ikisi de kare. İstem 11'deki 11, 12, 13 ve 16 numaralı galeri görselleri üretilmez.
+- Galeri yatay değil, kare ızgara olur.
+- Hakkımızda: İstem 11'deki 17 numaralı konu ile tek yatay stüdyo görseli.
+
+**T — Tone (Üslup):** Profesyonel ürün ve iç mekân fotoğrafçısı gibi davran.
+
+**A — Audience (Kitle):** Sitenin ziyaretçileri: üniversite öğrencileri ve kulüpler, hediye arayanlar, küçük esnaf.
+
+**R — Response (Çıktı):** 10 ürün + 2 galeri + 1 hakkımızda görseli. Galeri sırası (8 görsel): ısı presi, sipariş paketleri, tişört, stüdyo poster duvarı, kupa, kanvas, sticker, hero.
+
+**Kabul kriterleri:** Görsellerde okunur yazı, logo, yüz ya da el yok; ürünler kesilmeden ortada.
+
+**Sonuç notu:** Google Flow ürün ve galeri görsellerini 1024×1024, stüdyo görsellerini 1376×768 üretti. Galerideki poster duvarı görseli (`galeri-studyo`) ayrı bir istemle üretilmedi; hakkımızda stüdyo istemiyle (İstem 11, konu 17) aynı üretimden çıkan ikinci varyanttır, kare ızgaraya posterler görünsün diye sola yaslanarak 768×768 kırpıldı. Tasarım seansının ikinci bir versiyonu da üretildi ama kullanılmadı. Tasarım seansı görselindeki ekranda bir tasarım programı arayüzü var; logo ya da program adı görünmüyor. Görseller Pillow ile WebP'ye çevrildi: ürünler ve galeri 800×800 (11–55 KB), hakkımızda 1200×670 (70 KB). Görseller kontrol edildi; yazı, logo, yüz ya da el yok.
+
+---
+
+## İSTEM 12-R1 · Galerinin kare ızgaraya geçmesi ve yeni görsellerin yerleştirilmesi
+**Parça:** Web sitesi / Front-end · **Araç:** Claude · **Tarih:** 17.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):** İstem 12'deki galeri 6 yatay (4:3) görsel için kurulmuştu. İstem 11-R1 ile görsel planı değişti: galeri 8 kare görselden oluşuyor, bir kısmı ürün ve hero görselleri. Hakkımızda görseli 3:2 değil, yaklaşık 16:9.
+
+**O — Objective (Amaç):** Galeriyi yeni plana göre 8 görsellik kare ızgaraya geçir, hakkımızda görselinin oranını düzelt.
+
+**S — Style (Biçim):**
+- Galeri sırası: ısı presi, sipariş paketleri, tişört, poster duvarı, kupa, kanvas, sticker, hero. Ürün ve hero görselleri kopyalanmaz, bulundukları yerden kullanılır.
+- Kare kutuda hero görseli sağa yaslanır, ürünler görünsün. Büyütülmüş görünümde görsel kırpılmadan gösterilir.
+- Her görselin `alt` metni görseldeki sahneyi anlatır. Hakkımızda kutusu 16:9.
+
+**T — Tone (Üslup):** Erişilebilirliğe önem veren bir front-end geliştirici gibi davran.
+
+**A — Audience (Kitle):** Siteye gelen öğrenciler, kulüpler, hediye arayanlar ve esnaf.
+
+**R — Response (Çıktı):** `galeri.html`, `hakkimizda.html`, `css/sections.css` güncellemesi; görsel bağlantılarının denetimi.
+
+**Kabul kriterleri:** Galeride 8 kare görsel ve büyütme çalışıyor; sitede kırık görsel bağlantısı yok.
+
+**Sonuç notu:** 7 sayfadaki 25 görsel bağlantısının hepsi açılıyor. Orijinal JPG'ler kullanıcı izniyle `images` klasöründen silindi (kullanıcıda kopyaları var).
