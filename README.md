@@ -29,6 +29,7 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için 
    ```
    python database/check_data.py
    ```
+   Veri kalitesi kontrolü birkaç dakika sürebilir: yeniden üretilebilirlik kontrolü veriyi bellekte iki kez baştan üretir. Bu üretim veritabanının bellekteki kopyasında yapılır; `refresh.db` ve siteden gelen kayıtlar değişmez.
 5. Sunucuyu başlatın:
    ```
    python app.py
