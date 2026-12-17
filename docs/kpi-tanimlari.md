@@ -15,8 +15,25 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 | Ücretsiz yeniden basım | `order_items.is_free_reprint = 1`. Tutarı 0 kabul edilir, gelir üretmez. |
 | Dönem | Seçilen başlangıç ve bitiş tarihleri arası (iki uç dahil). Varsayılan: bugün dahil son 30 gün. |
 | Önceki dönem | Seçilen dönemle aynı uzunlukta, hemen önceki aralık. |
+| Teslim anı | `orders.delivered_at`. Yalnızca `teslim_edildi` siparişte doludur; CRM'de sipariş "Teslim Edildi"ye çekildiği an yazılır, başka duruma çekilince silinir. |
+| Bugün | Sunucunun yerel tarihi. Hafta Pazartesi başlar. |
+| Müşteri tipi | `ogrenci` (Öğrenci), `kulup` (Kulüp / topluluk), `esnaf` (Esnaf), `bireysel` (ekranda "Diğer": hediye arayanlar, eski fotoğraf sahipleri vb.). Siteden gelen siparişte müşteri kendisi seçer. |
 
-## KPI'lar
+## Bugün ekranı KPI'ları (CRM açılış ekranı)
+
+| KPI | Formül | Not |
+|---|---|---|
+| Bugünkü sipariş | `date(order_date) = bugün` ve `order_status <> 'iptal'` olan sipariş sayısı | Gerçek + sentetik. |
+| Bugünkü ciro | `date(delivered_at) = bugün` olan teslim edilmiş siparişlerin kalem tutarları toplamı (ücretsiz yeniden basım hariç) | Ciro teslimde oluşur; iptal ve açık siparişler girmez. |
+| Bekleyen iş | `order_status` değeri `beklemede`, `onaylandi` veya `hazir` olan sipariş sayısı | Alt bilgi: bunlardan `due_date <= bugün` olanlar (bugün yetişmesi gereken ya da gecikmiş). |
+| Aynı gün teslim oranı | Pay: son 30 günde (bugün dahil) saat 16:00'dan önce verilmiş ve `date(delivered_at) = date(order_date)` olan sipariş sayısı. Payda: son 30 günde 16:00'dan önce verilmiş teslim edilmiş sipariş sayısı | 16:00 sonrası siparişlere aynı gün sözü verilmediği için paydaya girmez. Payda 0 ise "—". |
+| Yeni müşteri (bu hafta) | `date(created_at)` bu haftanın Pazartesisi ile bugün arasında olan müşteri sayısı | İlk kez form dolduran ya da CRM'e eklenen kişi kayıt anında sayılır. |
+| Açık mesaj | `tickets.status` değeri `acik` veya `islemde` olan kayıt sayısı | Dönemden bağımsız. |
+
+**Üretim panosu:** Açık siparişlerin tamamı ile bugün teslim edilenler gösterilir. Kart, `due_date <= bugün` ise turuncu kenarlıkla "bugün yetişmeli" olarak işaretlenir. İptal edilen sipariş panodan çıkar ve bir daha değiştirilemez.
+
+## Dönem KPI'ları (Analiz ekranında güncellenecek)
+
 
 | KPI | Formül | Not |
 |---|---|---|

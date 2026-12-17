@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS customers (
     customer_id          INTEGER PRIMARY KEY,
     created_at           TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
     customer_type        TEXT    NOT NULL DEFAULT 'bireysel'
-                         CHECK (customer_type IN ('bireysel', 'ogrenci_kulup', 'esnaf')),
+                         CHECK (customer_type IN ('ogrenci', 'kulup', 'esnaf', 'bireysel')),  -- bireysel = ekranda "Diğer"
     acquisition_channel  TEXT    NOT NULL DEFAULT 'web'
                          CHECK (acquisition_channel IN ('instagram', 'kampus', 'tavsiye', 'web', 'magaza')),
     display_name         TEXT    NOT NULL,
@@ -47,8 +47,11 @@ CREATE TABLE IF NOT EXISTS orders (
     sales_channel        TEXT    NOT NULL DEFAULT 'web_form'
                          CHECK (sales_channel IN ('web_form', 'magaza', 'asistan', 'telefon')),
     design_note          TEXT,
+    delivered_at         TEXT,               -- teslim anı; yalnızca teslim_edildi siparişte dolu
     is_synthetic         INTEGER NOT NULL DEFAULT 0 CHECK (is_synthetic IN (0, 1)),
-    CHECK (due_date IS NULL OR due_date >= substr(order_date, 1, 10))
+    CHECK (due_date IS NULL OR due_date >= substr(order_date, 1, 10)),
+    CHECK ((order_status = 'teslim_edildi') = (delivered_at IS NOT NULL)),
+    CHECK (delivered_at IS NULL OR delivered_at >= order_date)
 );
 CREATE INDEX IF NOT EXISTS ix_orders_customer ON orders(customer_id);
 CREATE INDEX IF NOT EXISTS ix_orders_date     ON orders(order_date);

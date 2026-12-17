@@ -16,12 +16,18 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from werkzeug.security import generate_password_hash  # noqa: E402
+
 from backend.db import get_connection, init_db  # noqa: E402
 
 # ---------- Sabitler ----------
 SEED = 20261215
 START = date(2026, 1, 1)
 DEFAULT_END = date(2026, 12, 14)
+
+# CRM demo hesabı: README'de "yalnızca demo hesap" olarak yazılıdır, gerçek şifre değildir
+DEMO_ADMIN_EMAIL = "demo@refresh.test"
+DEMO_ADMIN_PASSWORD = "demo1234"
 
 N_CUSTOMERS = 600
 N_INTERACTIONS = 150
@@ -33,58 +39,75 @@ DISCOUNT_IN_CAMPAIGN = 0.25
 DISCOUNT_OUTSIDE = 0.03
 OPEN_DAYS = 3              # son 3 günün siparişlerinin bir kısmı açık kalır
 
-CUSTOMER_TYPES = {"ogrenci_kulup": 50, "bireysel": 35, "esnaf": 15}
+# bireysel = CRM'de "Diğer" (hediye arayanlar, eski fotoğraf sahipleri vb.)
+CUSTOMER_TYPES = {"ogrenci": 30, "kulup": 20, "bireysel": 35, "esnaf": 15}
 ACQUISITION = {
-    "ogrenci_kulup": {"kampus": 40, "instagram": 35, "tavsiye": 15, "web": 10},
+    "ogrenci": {"instagram": 40, "kampus": 30, "tavsiye": 20, "web": 10},
+    "kulup": {"kampus": 50, "instagram": 25, "tavsiye": 15, "web": 10},
     "bireysel": {"instagram": 35, "tavsiye": 25, "web": 20, "magaza": 20},
     "esnaf": {"tavsiye": 35, "magaza": 35, "web": 15, "instagram": 15},
 }
 # Müşteri başına sipariş sayısı: (alt, üst) aralığı ve tipe göre ağırlık
 ORDER_BUCKETS = [(1, 1), (2, 3), (4, 8), (8, 16)]
 BUCKET_WEIGHTS = {
-    "ogrenci_kulup": [42, 30, 15, 13],
+    "ogrenci": [50, 32, 13, 5],
+    "kulup": [30, 28, 20, 22],
     "bireysel": [55, 30, 12, 3],
     "esnaf": [30, 30, 20, 20],
 }
 SALES_CHANNELS = {"magaza": 50, "web_form": 25, "telefon": 15, "asistan": 10}
-MONTH_WEIGHT = {1: 1.0, 2: 1.3, 3: 1.0, 4: 1.0, 5: 1.2, 6: 1.1,
-                7: 0.6, 8: 0.6, 9: 1.5, 10: 1.4, 11: 1.0, 12: 1.4}
+# Akademik takvim: Ekim–Kasım kulüp etkinlikleri, Mayıs bahar şenlikleri yoğun; yaz tatili sakin
+MONTH_WEIGHT = {1: 0.9, 2: 1.2, 3: 1.1, 4: 1.2, 5: 1.5, 6: 1.1,
+                7: 0.6, 8: 0.6, 9: 1.3, 10: 1.6, 11: 1.4, 12: 1.2}
+# Gün aralığına göre ek çarpan: final sınavları sakin, mezuniyet haftaları yoğun
+ACADEMIC_WINDOWS = [((1, 2), (1, 20), 0.55),   # güz finalleri
+                    ((6, 1), (6, 14), 0.55),   # bahar finalleri
+                    ((6, 15), (7, 5), 1.6)]    # mezuniyet
 SATURDAY_WEIGHT = 1.4
 EARLY_TILT = 0.9           # yeni müşteriler yılın başına doğru daha sık (birikimli büyümeyi dengeler)
 HOUR_WEIGHT = {10: 5, 11: 7, 12: 9, 13: 9, 14: 10, 15: 10, 16: 9, 17: 9, 18: 8, 19: 5}
 
 # Ürün ID'leri schema.sql'deki katalogla aynıdır
 PRODUCT_PREFS = {
-    "ogrenci_kulup": {1: 25, 2: 15, 3: 20, 8: 20, 6: 10, 7: 5, 10: 5},
+    "ogrenci": {1: 30, 2: 20, 8: 20, 4: 10, 6: 10, 10: 10},
+    "kulup": {3: 35, 1: 10, 2: 10, 8: 15, 6: 15, 7: 10, 10: 5},
     "bireysel": {4: 25, 5: 20, 9: 15, 1: 20, 2: 10, 6: 5, 10: 5},
     "esnaf": {6: 25, 7: 20, 8: 20, 10: 25, 1: 10},
 }
 # Ay → ürün çarpanı (mevsimsellik)
 SEASON_BOOST = {
-    2: {4: 2.0, 5: 2.0},
-    5: {4: 1.8, 5: 1.8, 9: 1.5},
-    6: {2: 1.8},
-    9: {3: 2.5, 2: 1.5, 1: 1.5},
-    10: {3: 2.0, 2: 1.5},
-    12: {4: 1.8, 5: 1.8, 2: 1.5},
+    2: {4: 2.0, 5: 2.0},                          # Sevgililer Günü
+    5: {3: 2.0, 8: 1.5, 4: 1.8, 5: 1.8, 9: 1.5},  # bahar şenlikleri, Anneler Günü
+    6: {2: 1.8, 4: 1.3},                          # mezuniyet
+    9: {3: 2.0, 2: 1.5, 1: 1.5},                  # yeni dönem
+    10: {3: 2.5, 6: 1.5, 7: 1.5},                 # kulüp etkinlikleri
+    11: {3: 2.0, 6: 1.5},
+    12: {4: 1.8, 5: 1.8, 2: 1.5},                 # yılbaşı
 }
 
 CAMPAIGNS = [
     ("Sevgililer Günü Kupa", "bireysel", "2026-02-01", "2026-02-14", "eposta", 150000),
     ("Anneler Günü Kanvas", "bireysel", "2026-04-27", "2026-05-10", "eposta", 150000),
-    ("Mezuniyet Hoodie", "ogrenci_kulup", "2026-06-01", "2026-06-20", "sms", 100000),
+    ("Mezuniyet Hoodie", "ogrenci", "2026-06-01", "2026-06-20", "sms", 100000),
     ("Yaz Sticker", "esnaf", "2026-07-06", "2026-07-26", "sms", 80000),
-    ("Yeni Dönem Kulüp Tişörtü", "ogrenci_kulup", "2026-09-14", "2026-10-04", "eposta", 200000),
+    ("Yeni Dönem Kulüp Tişörtü", "kulup", "2026-09-14", "2026-10-04", "eposta", 200000),
     ("Yılbaşı Hediye", "tum_musteriler", "2026-12-01", "2026-12-14", "eposta", 200000),
 ]
 
 DESIGN_NOTES = {
-    "ogrenci_kulup": [
+    "ogrenci": [
+        "Bölüm adı ve yıl, sade tek renk baskı.",
+        "Oda için konser posteri.",
+        "Laptop için sticker seti, kendi çizimim.",
+        "Mezuniyet hoodie'si, arkaya sınıf yılı.",
+        "Arkadaşa doğum günü kupası.",
+    ],
+    "kulup": [
         "Kulüp logosu ön göğüse, arkaya etkinlik adı.",
         "Bahar şenliği için ekip tişörtü, beden listesi ekte.",
-        "Bölüm adı ve yıl, sade tek renk baskı.",
         "Poster: konser duyurusu, tarih ve yer bilgisi.",
         "Sticker seti: kulüp maskotu, 3 farklı renk.",
+        "Tanışma günü afişi, A2.",
     ],
     "bireysel": [
         "Doğum günü için fotoğraflı kupa.",
@@ -141,6 +164,9 @@ def business_days(start: date, end: date):
         if d.weekday() != 6:
             days.append(d)
             w = MONTH_WEIGHT[d.month] * (SATURDAY_WEIGHT if d.weekday() == 5 else 1.0)
+            for (m1, d1), (m2, d2), mult in ACADEMIC_WINDOWS:
+                if (m1, d1) <= (d.month, d.day) <= (m2, d2):
+                    w *= mult
             weights.append(w)
         d += timedelta(days=1)
     return days, weights
@@ -154,6 +180,36 @@ def random_time(rng, day: date) -> datetime:
 def next_business_day(d: date) -> date:
     d += timedelta(days=1)
     return d + timedelta(days=1) if d.weekday() == 6 else d
+
+
+def at(day: date, hour: int, minute: int) -> datetime:
+    return datetime(day.year, day.month, day.day, hour, minute)
+
+
+def delivery_time(rng, dt: datetime) -> datetime:
+    """Siparişin teslim anı. 16:00'dan önce gelen çoğunlukla aynı gün, sonra gelen ertesi iş günü."""
+    d = dt.date()
+    close = at(d, 19, 59)
+    if dt.hour < 16:
+        kind = rng.choices(["hizli", "orta", "uzun", "aksam", "ertesi", "gec"], weights=[30, 32, 18, 10, 7, 3])[0]
+    else:
+        kind = rng.choices(["aksam", "ertesi", "gec"], weights=[10, 85, 5])[0]
+    if kind in ("hizli", "orta", "uzun"):
+        lo, hi = {"hizli": (30, 120), "orta": (120, 240), "uzun": (240, 360)}[kind]
+        t = dt + timedelta(minutes=rng.randint(lo, hi))
+        if t <= close:
+            return t
+        kind = "ertesi"
+    if kind == "aksam":
+        start = max(dt + timedelta(minutes=30), at(d, 18, 0))
+        if start <= close:
+            return start + timedelta(minutes=rng.randint(0, int((close - start).total_seconds() // 60)))
+        kind = "ertesi"
+    nd = next_business_day(d)
+    if kind == "gec":
+        nd = next_business_day(nd)
+        return at(nd, rng.randint(10, 18), rng.randrange(60))
+    return at(nd, rng.randint(10, 13), rng.randrange(60))
 
 
 def fmt(dt: datetime) -> str:
@@ -245,6 +301,7 @@ def generate(conn, end: date):
     planned.sort(key=lambda p: (p[0], p[1]))
 
     # 3) Siparişler ve kalemler
+    end_close = datetime(end.year, end.month, end.day, 20, 0, 0)
     open_from = end - timedelta(days=OPEN_DAYS - 1)
     orders_by_customer = defaultdict(list)  # cid → [(order_id, dt, status)]
     delivered = []
@@ -256,6 +313,13 @@ def generate(conn, end: date):
         else:
             status = "iptal" if rng.random() < CANCEL_RATE else "teslim_edildi"
         due = d if dt.hour < 16 else next_business_day(d)
+        delivered_at = None
+        if status == "teslim_edildi":
+            t = delivery_time(rng, dt)
+            if t > end_close:          # teslim henüz gerçekleşmediyse sipariş "hazır" bekler
+                status = "hazir"
+            else:
+                delivered_at = fmt(t)
         items = pick_items(rng, ctype, d.month)
         appt = None
         if any(pid == 10 for pid, _ in items):
@@ -263,8 +327,8 @@ def generate(conn, end: date):
         note = rng.choice(DESIGN_NOTES[ctype]) if rng.random() < 0.7 else None
         cur = conn.execute(
             "INSERT INTO orders (customer_id, order_date, due_date, appointment_time, order_status,"
-            " sales_channel, design_note, is_synthetic) VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
-            (cid, fmt(dt), due.isoformat(), appt, status, wchoice(rng, SALES_CHANNELS), note),
+            " sales_channel, design_note, delivered_at, is_synthetic) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)",
+            (cid, fmt(dt), due.isoformat(), appt, status, wchoice(rng, SALES_CHANNELS), note, delivered_at),
         )
         oid = cur.lastrowid
         in_campaign = any(s <= d <= e for s, e in camp_ranges)
@@ -282,7 +346,6 @@ def generate(conn, end: date):
             delivered.append((oid, cid, dt, items))
 
     # 4) Baskı hataları: ücretsiz yeniden basım + destek talebi
-    end_close = datetime(end.year, end.month, end.day, 20, 0, 0)
     n_reprint = round(len(delivered) * REPRINT_RATE)
     name_of = {c[0]: f"Müşteri {i:04d}" for i, c in enumerate(customers, start=1)}
     tickets = 0
@@ -443,6 +506,15 @@ def profile(conn):
         print(f"  {label:4} {sum(v for k, v in per.items() if lo <= k <= hi)} müşteri")
 
 
+def seed_admin(conn):
+    """CRM demo yönetici hesabı (yalnızca demo; şifre veritabanında hash olarak durur)."""
+    conn.execute(
+        "INSERT INTO admin_users (email, password_hash) VALUES (?, ?)"
+        " ON CONFLICT (email) DO UPDATE SET password_hash = excluded.password_hash",
+        (DEMO_ADMIN_EMAIL, generate_password_hash(DEMO_ADMIN_PASSWORD)),
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description="REFRESH sentetik veri üretici")
     parser.add_argument("--end", type=date.fromisoformat, default=DEFAULT_END,
@@ -454,6 +526,7 @@ def main():
     try:
         reset_synthetic(conn)
         generate(conn, args.end)
+        seed_admin(conn)
         conn.commit()
         print(f"Sentetik veri üretildi · seed {SEED} · dönem {START} – {args.end}")
         profile(conn)

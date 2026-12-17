@@ -16,7 +16,7 @@ CONTACT_TOPICS = {          # formdaki değer (= tickets.category) → konu baş
     "sikayet": "Şikâyet",
     "baski_hatasi": "Baskı hatası",
 }
-CLUB_PRODUCT_ID = 3          # Kulüp toplu tişört
+CUSTOMER_TYPES = ("ogrenci", "kulup", "esnaf", "bireysel")  # bireysel = "Kişisel / diğer"
 DESIGN_SESSION_ID = 10       # Yapay zekâ tasarım seansı (baskı değil, 16:00 kuralı yok)
 
 
@@ -71,6 +71,9 @@ def create_order():
     phone = v.check_phone(v.text(data, "phone"), errors)
     v.check_email(email, errors)
     v.check_kvkk(data, errors)
+    customer_type = v.text(data, "customer_type")
+    if customer_type not in CUSTOMER_TYPES:
+        errors["customer_type"] = "Siparişin kimin için olduğunu seç."
     if len(note) > 1000:
         errors["note"] = "Fikir notu en fazla 1000 karakter olabilir."
 
@@ -105,7 +108,6 @@ def create_order():
         if errors:
             return _bad_request(errors)
 
-        customer_type = "ogrenci_kulup" if product_id == CLUB_PRODUCT_ID else "bireysel"
         with conn:
             customer_id = _find_or_create_customer(conn, name, email, phone, customer_type)
             order_id = conn.execute(

@@ -65,6 +65,17 @@
                    data-required="E-posta adresini yazmalısın.">
           </div>
 
+          <div class="field">
+            <label for="s-tip">Bu sipariş kimin için? <span class="req" aria-hidden="true">*</span></label>
+            <select id="s-tip" name="customer_type" required data-required="Siparişin kimin için olduğunu seç.">
+              <option value="">Seç</option>
+              <option value="bireysel">Kendim ya da hediye</option>
+              <option value="ogrenci">Öğrenciyim</option>
+              <option value="kulup">Kulüp / topluluk adına</option>
+              <option value="esnaf">İşletmem için</option>
+            </select>
+          </div>
+
           <div class="form__row">
             <div class="field">
               <label for="s-urun">Ürün <span class="req" aria-hidden="true">*</span></label>

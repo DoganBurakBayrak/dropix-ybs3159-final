@@ -563,3 +563,56 @@ Konular (dosya adı → konu):
 **Kabul kriterleri:** Galeride 8 kare görsel ve büyütme çalışıyor; sitede kırık görsel bağlantısı yok.
 
 **Sonuç notu:** 7 sayfadaki 25 görsel bağlantısının hepsi açılıyor. Orijinal JPG'ler kullanıcı izniyle `images` klasöründen silindi (kullanıcıda kopyaları var).
+
+---
+
+## İSTEM 13 · CRM paneli (tam kapsam, aşamalı)
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 17.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):** REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu. Site, Flask back-end ve SQLite veritabanı hazır. CRM /admin altında çalışacak ve siteyle AYNI veritabanını kullanacak. CRM'de grafikler önemli ve her analiz yöneticiyi bir aksiyona götürmeli. Ekranlar, grafik türleri ve akış REFRESH'in aynı gün baskı iş modeline özgü olacak. docs/crm-hazirlik.md'deki eski planın yerine bu istem geçerli.
+
+**O — Objective (Amaç):** Yöneticinin sabah açıp "bugün ne var, hangi müşteriyle ilgilenmeliyim?" sorusuna cevap bulduğu, rubrikteki tüm CRM maddelerini karşılayan bir panel kurmak.
+
+**S — Style (Biçim ve kapsam):**
+Genel: HTML + CSS + JS, Chart.js crm/vendor/ içinden (lisans dosyasıyla). Sol menü, kart sistemi, düzenli tablolar. Sitenin marka kimliği: lacivert, beyaz, siyah, turkuaz vurgu, sitedeki fontlar ve logo. Her ekranda boş liste, yükleniyor ve hata durumları için mesaj. Sentetik ve gerçek (siteden gelen) kayıtlar ayırt edilebilir olsun (rozet + filtre). Hesaplar tutarlı: iptaller ciroya girmez.
+
+0. Ortam (.env): .env dosyasını sen oluştur. İçinde SECRET_KEY (rastgele, Flask oturumu için), GEMINI_API_KEY (boş), GMAIL_USER ve GMAIL_APP_PASSWORD (boş) olsun. .env .gitignore'da kalsın, repoya yalnızca aynı satırları boş değerlerle içeren .env.example gitsin. Uygulama değerleri .env'den okusun; GEMINI ve GMAIL boşsa hata vermeden çalışsın. README'ye "1. .env.example dosyasını kopyalayıp .env yapın" adımını ekle.
+1. Giriş: yalnızca yönetici, e-posta + şifre, şifre hash'li. Demo yönetici hesabı .env'de değil seed ile oluşsun (demo@refresh.test, basit bir demo şifre); bilgileri README'de "yalnızca demo hesap" diye yazılsın. Giriş yapmadan hiçbir CRM sayfası ve CRM API'si açılmaz.
+2. Bugün (açılış ekranı):
+   - 6 KPI kartı: bugünkü sipariş, bugünkü ciro, bekleyen iş, aynı gün teslim oranı (son 30 gün), yeni müşteri (bu hafta), açık mesaj.
+   - Üretim panosu: siparişler Beklemede / Onaylandı / Hazır / Teslim Edildi sütunlarında kart olarak. Kart üzerinden durum değiştirilebilir, iptal edilebilir; değişiklik veritabanına yazılır. Üstte 16:00 kesim saatine kalan süre.
+3. Analiz:
+   - Saat kadranı (Chart.js polarArea): teslim süresi dağılımı. Dilimler: 0–2 saat, 2–4 saat, 4–6 saat, aynı gün akşam, ertesi gün, 2+ gün. Ortada büyük yazıyla "Aynı gün teslim: %X".
+   - Akademik takvim etkisi: son 12 ay aylık ciro çizgisi; sınav dönemleri (Ocak, Haziran), mezuniyet ve kulüp etkinliği dönemleri arka planda hafif bantlarla işaretli.
+   - Ürün karması: ürün kategorilerinin satış payı, müşteri tipi (öğrenci / kulüp / esnaf / diğer) kırılımıyla.
+   - Tarih aralığı filtresi tüm grafikleri günceller.
+4. Müşteriler: arama, filtre (segment, kayıt tarihi, müşteri tipi, gerçek/sentetik), sıralama. Yeni müşteri ekleme ve düzenleme.
+   Müşteri 360° profili: bilgiler, tüm siparişleri, mesajları, notları (not eklenebilir), iletişim izni, segmenti. Değişiklikler kalıcı.
+5. Segmentler:
+   - RFM segment kartları (nokta bulutu değil): Sadık Kulüpler, Hediye Avcıları, Yeni Gelenler, Uykuda, Kaybolmak Üzere (en az 5). Her kartta müşteri sayısı, ortalama harcama, son sipariş ortalaması ve "Kampanya başlat" butonu.
+   - Altında kohort tablosu: kayıt ayına göre sonraki aylarda geri dönme oranı.
+6. Mesajlar: Bize Ulaşın mesajları; sorumlu kişi ve durum (açık / işlemde / çözüldü) değiştirilebilir.
+7. Kampanyalar: kampanya oluşturma, hedef segment seçme, hangi müşterilere gittiğinin listesi. Segment kartındaki butondan segment seçili gelir.
+8. Sağ altta "Asistan" butonu için yer bırak; yapay zekâ kısmında bağlayacağız, şimdi yalnızca görünür ve "yakında" mesajı versin.
+9. Müşteri tiplerini değiştirirken sitedeki form ve API de yeni tiplere uysun.
+10. CRM'de bir sipariş "Teslim Edildi"ye çekilince delivered_at o anın saatiyle otomatik dolsun.
+
+Aşamalar:
+A1: .env + Giriş + Bugün ekranı (KPI + üretim panosu). Siteden bir sipariş verip CRM'de görünmesini test et.
+A2: Müşteriler + 360° profil + kayıt işlemleri.
+A3: Mesajlar + Kampanyalar.
+A4: Analiz ekranı (3 grafik).
+A5: Segmentler (RFM + kohort).
+
+**T — Tone (Üslup):** Deneyimli bir CRM ve veri görselleştirme geliştiricisi gibi; sade, okunur, kısa yorumlu kod.
+
+**A — Audience (Kitle):** Stüdyo yöneticisi ve projeyi değerlendirecek hoca.
+
+**R — Response (Çıktı):** Kodu doğrudan yaz. Tüm KPI ve segment tanımlarını formülleriyle docs/kpi-tanimlari.md'ye yaz.
+
+**Kabul kriterleri:** Siteden verilen sipariş CRM'i yenileyince görünüyor; şifresiz girilemiyor; durum değişikliği kalıcı; KPI'lar elle kontrol edilen bir sorguyla aynı sonucu veriyor; en az 5 RFM segmenti ve kohort tablosu var; .env repoda yok, .env.example var.
+
+**Sonuç notu:**
+- *Uygulama öncesi kararlar:* Teslim süresi hesapları için `orders`'a `delivered_at` eklendi (tutarlılık CHECK'i ile). Müşteri tipi `ogrenci / kulup / esnaf / bireysel` olarak dörde ayrıldı, sitedeki sipariş formuna "Bu sipariş kimin için?" alanı eklendi. Seed'in aylık yoğunluğu akademik takvime göre ayarlandı (finaller sakin, mezuniyet, bahar ve kulüp dönemleri yoğun). Vurgu rengi sitedeki turuncu kaldı; turkuaz yalnızca grafiklerde ikinci veri rengi. Veritabanı yeniden üretildi, veri kalitesi 19/19 PASS (yeni kontrol: teslim zamanı tutarlılığı; Pazar / saat kontrolü yalnızca sentetik kayıtlara uygulanıyor, çünkü site formu gece de gönderilebilir).
+- *A1:* Giriş, Bugün ekranı (6 KPI, üretim panosu, 16:00 sayacı) ve CRM API'si kuruldu. Geçici veritabanı kopyasında 33 testin hepsi geçti: siteden verilen sipariş CRM panosunda "Gerçek" rozetiyle göründü; 6 KPI elle yapılan satır satır hesapla aynı çıktı; durum değişikliği kalıcı, "Teslim Edildi"de teslim anı yazılıyor, geri alınınca siliniyor; girişsiz sayfa ve API kapalı; 5 hatalı denemede 5 dakika kilit.

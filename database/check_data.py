@@ -57,10 +57,10 @@ SQL_CHECKS = [
     (11, "Tekrarlanan sentetik müşteri adı", """
         SELECT COUNT(*) FROM (SELECT display_name FROM customers WHERE is_synthetic = 1
                                GROUP BY display_name HAVING COUNT(*) > 1)"""),
-    (13, "Pazar günü ya da 10:00–20:00 dışı sipariş", """
+    (13, "Pazar günü ya da 10:00–20:00 dışı sentetik sipariş", """
         SELECT COUNT(*) FROM orders
-         WHERE strftime('%w', order_date) = '0'
-            OR CAST(substr(order_date, 12, 2) AS INTEGER) NOT BETWEEN 10 AND 19"""),
+         WHERE is_synthetic = 1 AND (strftime('%w', order_date) = '0'
+            OR CAST(substr(order_date, 12, 2) AS INTEGER) NOT BETWEEN 10 AND 19)"""),
     (14, "Ürünün en az adedinin altında kalem", """
         SELECT COUNT(*) FROM order_items i JOIN products p USING (product_id)
          WHERE i.quantity < p.min_quantity"""),
@@ -81,6 +81,10 @@ SQL_CHECKS = [
     (18, "Sentetik müşteride e-posta / telefon", """
         SELECT COUNT(*) FROM customers
          WHERE is_synthetic = 1 AND (email IS NOT NULL OR phone IS NOT NULL)"""),
+    (19, "Teslim zamanı tutarsız (teslimsiz sipariş dolu / teslim edilen boş / siparişten önce)", """
+        SELECT COUNT(*) FROM orders
+         WHERE (order_status = 'teslim_edildi') <> (delivered_at IS NOT NULL)
+            OR delivered_at < order_date"""),
 ]
 
 

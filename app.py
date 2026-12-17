@@ -7,8 +7,11 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, send_from_directory
+from datetime import timedelta
 
+from flask import Flask, jsonify, redirect, request, send_from_directory
+
+from backend.api.admin import bp as admin_bp, is_logged_in
 from backend.api.forms import bp as forms_bp
 from backend.db import init_db
 
@@ -22,10 +25,14 @@ app = Flask(__name__, static_folder=None)
 # .env'de SECRET_KEY yoksa her açılışta geçici bir anahtar üretilir
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or os.urandom(32).hex()
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # form istekleri küçük olmalı
+# Oturum çerezi: JavaScript okuyamaz, başka siteden gelen isteklerde gönderilmez, 8 saat geçerli
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
+                  PERMANENT_SESSION_LIFETIME=timedelta(hours=8))
 
 
 # ---------- API ----------
 app.register_blueprint(forms_bp)
+app.register_blueprint(admin_bp)
 
 
 @app.get("/api/health")
@@ -37,11 +44,23 @@ def health():
 @app.get("/admin")
 @app.get("/admin/")
 def crm_index():
+    if not is_logged_in():
+        return redirect("/admin/login")
     return send_from_directory(CRM_DIR, "index.html")
+
+
+@app.get("/admin/login")
+def crm_login():
+    if is_logged_in():
+        return redirect("/admin")
+    return send_from_directory(CRM_DIR, "login.html")
 
 
 @app.get("/admin/<path:filename>")
 def crm_files(filename):
+    # Yalnızca stil, betik ve görsel dosyaları; sayfalar yukarıdaki yollarla açılır
+    if filename.endswith(".html"):
+        return redirect("/admin")
     return send_from_directory(CRM_DIR, filename)
 
 
