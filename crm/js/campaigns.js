@@ -13,6 +13,7 @@
   function pct(a, b) { return b ? "%" + Math.round(100 * a / b) : "—"; }
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function campaignState(k) {
+    if (k.status === "taslak") return "Taslak";
     var today = iso(new Date());
     return k.end_date < today ? "Bitti" : k.start_date > today ? "Planlandı" : "Sürüyor";
   }
@@ -31,7 +32,7 @@
           d.campaigns.map(function (k) {
             return '<tr><td><a href="#kampanyalar/' + k.campaign_id + '">' + CRM.esc(k.campaign_name) + "</a> " + CRM.sourceBadge(k.is_synthetic) +
               '<br><span class="feed__meta">' + campaignState(k) + "</span></td><td>" + CRM.esc(k.target_label) + "</td><td>" + CRM.esc(k.channel_label) +
-              "</td><td>" + CRM.date(k.start_date) + " – " + CRM.date(k.end_date) + '</td><td class="num">' + k.sent +
+              "</td><td>" + (k.status === "taslak" ? "—" : CRM.date(k.start_date) + " – " + CRM.date(k.end_date)) + '</td><td class="num">' + k.sent +
               '</td><td class="num">' + pct(k.opened, k.sent) + '</td><td class="num">' + pct(k.converted, k.sent) +
               '</td><td class="num">' + CRM.money(k.budget_kurus) + "</td></tr>";
           }).join("") + "</tbody></table></div>" : '<p class="state">Henüz kampanya yok.</p>') + "</div>";
@@ -52,7 +53,7 @@
         card("Alıcı", r.length, CRM.date(k.start_date) + " – " + CRM.date(k.end_date) + " · " + campaignState(k)) +
         card("Açılma", pct(opened, r.length), opened + " kişi") +
         card("Siparişe dönüş", pct(conv, r.length), conv + " kişi") +
-        card("Bütçe", CRM.money(k.budget_kurus), "") + "</section>" +
+        card("Bütçe", CRM.money(k.budget_kurus), "") + "</section>" + texts(k) +
         '<section class="panel" style="margin-top:var(--space-4)"><h3>Alıcılar</h3>' +
         '<p class="field__hint">Liste, kampanya oluşturulduğu anda bu kanala izin vermiş aktif müşterilerden hazırlanır. Gerçek e-posta ya da SMS gönderilmez.</p>' +
         (r.length ? '<div class="table-wrap" style="margin-top:var(--space-3)"><table class="table"><thead><tr><th scope="col">Müşteri</th><th scope="col">Listeye eklendi</th><th scope="col">Sonuç</th></tr></thead><tbody>' +
@@ -62,6 +63,15 @@
               (x.converted ? "Siparişe döndü" : x.opened ? "Açtı" : "Gönderildi") + "</td></tr>";
           }).join("") + "</tbody></table></div>" : '<p class="state state--small">Alıcı yok.</p>') + "</section></div>";
     }).catch(function (err) { CRM.error(el, err, function () { detail(el, id); }); });
+  }
+  // Asistanın hazırladığı metinler (taslakta dolu)
+  function texts(k) {
+    if (!k.sms_text && !k.email_text) return "";
+    return '<section class="panel campaign-texts" style="margin-top:var(--space-4)"><h3>Kampanya metni</h3>' +
+      (k.status === "taslak" ? '<p class="field__hint">Taslak: REFRESH Asistan hazırladı, alıcı listesi oluşturulmadı. Gerçek e-posta ya da SMS gönderilmez.</p>' : "") +
+      (k.sms_text ? "<h4>SMS</h4><p>" + CRM.esc(k.sms_text) + "</p>" : "") +
+      (k.email_text ? "<h4>E-posta: " + CRM.esc(k.email_subject || "") + '</h4><p class="campaign-texts__body">' + CRM.esc(k.email_text) + "</p>" : "") +
+      "</section>";
   }
   function card(label, value, hint) {
     return '<article class="panel kpi"><p class="kpi__label">' + label + '</p><p class="kpi__value">' + value + "</p>" +

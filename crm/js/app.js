@@ -158,14 +158,20 @@
     }
   }
 
-  document.getElementById("assistant").addEventListener("click", function () {
-    CRM.toast("REFRESH Asistan yakında burada olacak.");
-  });
+  // Yönetici asistanı yalnızca yönetici ve pazarlama rolüne yüklenir (sunucu da diğer rollere 403 döner)
+  function loadAssistant() {
+    if (["yonetici", "pazarlama"].indexOf(CRM.role) === -1) return;
+    window.REFRESH_ASSISTANT = { mode: "admin" };
+    var s = document.createElement("script");
+    s.src = "/js/assistant.js";
+    document.body.appendChild(s);
+  }
 
   // Ekran betikleri (defer) yüklendikten sonra oturumu öğren, ilk ekranı çiz
   document.addEventListener("DOMContentLoaded", function () {
     CRM.api("/api/admin/me").then(function (me) {
       applySession(me);
+      loadAssistant();
       window.addEventListener("hashchange", route);
       route();
     }).catch(function (err) { CRM.error(viewEl, err, function () { location.reload(); }); });

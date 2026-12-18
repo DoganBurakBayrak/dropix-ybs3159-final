@@ -22,6 +22,24 @@ def init_db():
     conn = get_connection()
     try:
         conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+        _migrate(conn)
         conn.commit()
     finally:
         conn.close()
+
+
+# Sonradan eklenen sütunlar: eski veritabanı dosyalarına bir kez eklenir (veri silinmez)
+NEW_COLUMNS = {
+    "campaigns": [
+        ("status", "TEXT NOT NULL DEFAULT 'aktif' CHECK (status IN ('taslak', 'aktif'))"),
+        ("sms_text", "TEXT"), ("email_subject", "TEXT"), ("email_text", "TEXT"),
+    ],
+}
+
+
+def _migrate(conn):
+    for table, columns in NEW_COLUMNS.items():
+        have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        for name, ddl in columns:
+            if name not in have:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}")

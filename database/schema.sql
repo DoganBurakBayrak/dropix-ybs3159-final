@@ -119,6 +119,10 @@ CREATE TABLE IF NOT EXISTS campaigns (
     channel              TEXT    NOT NULL CHECK (channel IN ('eposta', 'sms', 'instagram')),
     budget_kurus         INTEGER NOT NULL DEFAULT 0 CHECK (budget_kurus >= 0),
     is_synthetic         INTEGER NOT NULL DEFAULT 0 CHECK (is_synthetic IN (0, 1)),
+    status               TEXT    NOT NULL DEFAULT 'aktif' CHECK (status IN ('taslak', 'aktif')),  -- taslak: alıcı listesi yok
+    sms_text             TEXT,               -- asistanın hazırladığı metinler (taslakta dolu)
+    email_subject        TEXT,
+    email_text           TEXT,
     CHECK (end_date >= start_date)
 );
 

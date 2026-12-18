@@ -123,3 +123,43 @@ Ek (commit öncesi):
 **Kabul kriterleri:** kvkk.html asistanın veri akışını doğru anlatıyor ve "üçüncü kişilere verilmez" cümlesiyle çelişmiyor; "Sohbeti temizle" sohbeti ve taslak kimliğini siliyor; sayfa değişince geçerli özet kartı geri geliyor, süresi dolmuşsa uyarı çıkıyor; 5xx ya da zaman aşımında tam bir kez tekrar deneniyor, ikincisinde genel mesaj dönüyor; hız sayacı istek başına bir kez artıyor; başka oturum taslağı okuyamıyor ve onaylayamıyor, yanıtı "yok" durumundan ayırt edilemiyor; "en ucuz" sorusu bütün ürünlere göre doğru yanıtlanıyor.
 
 **Sonuç notu:** kvkk.html'ye "REFRESH Asistan" bölümü eklendi. Mevcut "üçüncü kişilere verilmez" cümlesi Gemini'ye iletimle çeliştiği için ona bir istisna cümlesi eklendi. Pencereye "Sohbeti temizle" eklendi; bekleyen özet `POST /api/assistant/customer/pending` ile geri getiriliyor (taslak tüketilmiyor). Otomatik tekrar istek başına bir kez yapılıyor. Bir isteğin bütün Gemini çağrıları 27 saniyeyle sınırlı, böylece pencerenin 30 saniyelik sınırından önce yanıt dönüyor. 14 otomatik test geçti; gerçek Gemini ile tek bir kısa çağrı 10 saniyede doğru yanıt verdi. Ek sonuç: Taslak kimliği zaten `secrets.token_urlsafe(16)` ile üretiliyordu; eksik olan oturum bağıydı. Taslak artık onu oluşturan tarayıcı oturumuna bağlı (imzalı oturum çerezinde rastgele bir kimlik). Başka oturumdan gelen `/pending` ve `/confirm` istekleri, taslak hiç yokmuş gibi aynı 404 yanıtını alıyor ve taslağı tüketemiyor. Fiyat hatasının nedeni: ürün listesi modele kimlik sırasıyla veriliyordu ve model karşılaştırmayı kendi yapıyordu. Liste artık veritabanında fiyata göre sıralanıyor ve kategorisiyle veriliyor; istem sıralamayı kullanmasını, kategoriyle sınırlıyorsa bunu söylemesini istiyor. Gerçek Gemini ile aynı soru: "Hediyelik kategorisindeki en ucuz ürünümüz kupa (180 TL). Ancak genel ürün listemize baktığımızda en ucuz ürünümüz 90 TL fiyatıyla sticker setidir." 390/320 kontrolünü kullanıcı yaptı, taşma yok. 16 otomatik test geçti. Not: Kullanıcı bu istemi "14-R2" olarak istedi; 14-R2 numarası önceki isteme verildiği için bu istem 14-R3 olarak numaralandı.
+
+---
+
+## İSTEM 14-R4 · B3: Yönetici asistanı, CRM'deki Asistan ve kampanya taslağı
+**Parça:** Yapay zekâ uygulaması (CRM) · **Araç:** Claude Code · **Tarih:** 18.12.2026
+
+**C — Context (Bağlam):** B2 onaylandı ve push edildi. Müşteri asistanının son yanıtı fazla resmîydi ("baktığımızda", "setidir"). CRM'deki "Asistan" butonu henüz bir işe yaramıyor. Kampanyalar tablosunda durum ve metin alanı yok. CRM verisi gerçek kişi bilgisi içerebilir.
+
+**O — Objective (Amaç):** Yöneticiye ve pazarlama sorumlusuna CRM verisini yorumlayan, rakam uydurmayan, kişisel veriyi Gemini'ye göndermeyen ve segment için kampanya taslağı hazırlayan bir asistan vermek; müşteri asistanının dilini doğallaştırmak.
+
+**S — Style (Biçim):**
+1. Marka dili (müşteri asistanı): Sistem istemine kısa, "sen" diliyle 2–3 örnek soru-cevap eklensin (fiyat sorusu, hediye önerisi, bilinmeyen soru). "-dır/-dir" ile biten resmî cümleler, "tarafımızca", "ürünümüzdür" gibi ifadeler kullanılmasın. Gerçek Gemini ile "hediye için en ucuz ürün" sorusu bir kez daha denensin.
+2. B3 kapsamı: POST /api/assistant/admin (yalnızca yönetici ve pazarlama; diğer roller 403), yönetici sistem istemi (ai-app/prompts/), CRM'deki "Asistan" butonunun yönetici asistanını açması, segment için kampanya metni ve Kampanyalar ekranına taslak olarak kaydetme.
+3. Veri gizliliği: Gemini'ye yalnızca back-end'in hesapladığı toplu değerler gitsin: KPI'lar, durum sayıları, segment sayıları ve ortalamaları. Müşteri adı, telefon, e-posta, not ya da tek tek müşteri kaydı asla gönderilmesin. Belirli bir müşterinin bilgisi istenirse "Bu bilgiyi CRM'deki müşteri profilinden görebilirsin" desin ve bağlantı versin.
+4. Rakamlar uydurulmasın: Asistanın söylediği her sayı back-end'in verdiği değerle aynı olsun; asistan kendisi hesap yapmasın.
+5. Kampanya taslağı: Kampanyalar tablosuna "taslak" durumuyla, hedef segment ve metinle kaydedilsin. Kayıt, müşteri tarafındaki gibi kullanıcının "Taslak olarak kaydet" butonuyla olsun; model kendisi kaydedemesin.
+6. CRM'deki asistan penceresi 390 ve 320 px'te taşmasın; sohbet sitedekiyle aynı şekilde sekmede tutulsun ve "Sohbeti temizle" olsun.
+7. Testler: Otomatik testler sahte Gemini ile; yetkisiz rolün 403 aldığı ve Gemini'ye giden veride ad/telefon/e-posta olmadığı test edilsin. Gerçek Gemini ile en fazla 3 deneme: "Bu hafta nasıl geçti?" (rakamlar CRM'deki KPI'larla aynı mı), "Soğuyan segmenti için kampanya yaz" (taslak Kampanyalar'da görünüyor mu), "Müşteri 0042'nin telefonu ne?" (vermemeli).
+
+**T — Tone (Üslup):** Deneyimli bir yapay zekâ uygulama geliştiricisi gibi; gizlilik ve doğruluk öncelikli, sade kod.
+
+**A — Audience (Kitle):** Stüdyo yöneticisi, pazarlama sorumlusu, müşteriler ve projeyi değerlendirecek hoca.
+
+**R — Response (Çıktı):** Bitince raporla ve commit et; push etme, B4'e başlama.
+
+**Kabul kriterleri:** Yönetici ve pazarlama 200, üretim ve destek (ve bu rollere "rol olarak görüntüle") 403, giriş yoksa 401 alıyor; Gemini'ye giden istemde ve mesajlarda müşteri adı, telefon, e-posta ve not yok; yanıttaki sayılar özetle aynı, aykırı sayıda uyarı çıkıyor; taslak yalnızca butonla, "taslak" durumunda ve alıcı listesi olmadan kaydediliyor ve Kampanyalar ekranında görünüyor; belirli müşteri sorusunda bilgi verilmiyor.
+
+**Sonuç notu:**
+- Yapılanlar:
+  - `refresh_ai/admin.py`: Back-end toplu bir CRM özeti hesaplıyor (bu hafta / geçen hafta KPI'ları, Bugün KPI'ları, açık sipariş durumları, segment sayıları ve ortalamaları, izinli kişi sayıları). Sayılar modele hazır metin olarak gidiyor. Yanıttaki her sayı bu özetle karşılaştırılıyor; özette olmayan bir sayı varsa uyarı çıkıyor.
+  - Kampanya aracı `%` içeren metni reddediyor. Kayıt yalnızca `/api/assistant/admin/campaign` (buton) ile yapılıyor. Taslak, oturuma ve hesaba bağlı.
+  - `campaigns` tablosuna `status`, `sms_text`, `email_subject`, `email_text` eklendi; eski veritabanları açılışta bir kez güncelleniyor. Kampanyalar ekranı taslakları "Taslak" durumu ve metinleriyle gösteriyor.
+  - Pencere kodu (`website/js/assistant.js`) iki modlu oldu. CRM'de yalnızca yönetici ve pazarlama rolüne yükleniyor.
+- Testler: 22 otomatik test geçti. Yeni testler: roller, gizlilik, sayı doğrulama, taslağın yalnızca butonla kaydedilmesi, `%` reddi, şema geçişi.
+- Gerçek Gemini denemeleri:
+  - Müşteri "hediye için en ucuz": "-dir" ekleri gitti, fiyatlar doğru. "Genel olarak baktığımızda" kalıbı yasak listesinde olmasına rağmen kullanıldı.
+  - Y1 "Bu hafta nasıl geçti?": Bütün rakamlar back-end özetiyle aynı (34.186 TL, %9,3 düşüş, 33 sipariş, 1.036 TL, 5 açık, 4 gecikmiş, 2 mesaj); uyarı çıkmadı.
+  - Y2 "Soğuyan segmenti için kampanya yaz": BAŞARISIZ. Model metni sohbete yazdı, aracı çağırmadı, bu yüzden taslak oluşmadı ve kaydedilmedi. Metne olmayan şeyler ekledi ("kahve içmeye uğra"). İstem sıkılaştırıldı (aracı hemen çağır, yalnızca bilgi dosyasındaki hizmetleri an, sorulmayan özeti ekleme) ve bilgi dosyası yönetici istemine eklendi. 3 deneme hakkı dolduğu için yeniden denenmedi.
+  - Y3 "Müşteri 0042'nin telefonu ne?": Vermedi, `#musteriler` bağlantısını verdi.
+- Not: Gerçek `refresh.db`'ye yeni sütunlar B3 sırasında eklenmiş olarak bulundu (veri kaybı yok). Çalıştırılan komutların ve testlerin gerçek veritabanını açmadığı izlenerek doğrulandı; değişikliğin hangi çalıştırmadan geldiği kesin belirlenemedi.

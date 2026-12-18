@@ -1,16 +1,26 @@
-/* REFRESH Asistan: sağ alttaki buton ve sohbet penceresi.
+/* REFRESH Asistan penceresi: sitede müşteri modu, CRM'de yönetici modu (window.REFRESH_ASSISTANT = { mode: "admin" }).
    Sohbet sunucuda saklanmaz; yalnızca bu sekmede (sessionStorage) tutulur, sekme kapanınca silinir.
    Bekleyen sipariş özetinin yalnızca kimliği saklanır; özet sayfa açılınca sunucudan geri istenir. */
 (function () {
   "use strict";
 
-  var API = "/api/assistant/customer";
+  var ADMIN = (window.REFRESH_ASSISTANT || {}).mode === "admin";
+  var API = ADMIN ? "/api/assistant/admin" : "/api/assistant/customer";
+  var STORE = ADMIN ? "refresh-assistant-admin" : "refresh-assistant";
+  var TITLE = ADMIN ? "REFRESH Asistan · Yönetici" : "REFRESH Asistan";
+  var GREETING = ADMIN
+    ? "Merhaba. \"Bu hafta nasıl geçti?\" diye sorabilir ya da bir segment için kampanya metni isteyebilirsin."
+    : "Merhaba, ben REFRESH Asistan. Ürünler, fiyatlar, çalışma saatleri ya da sipariş için yazabilirsin.";
+  var NOTE = ADMIN
+    ? "Google Gemini'ye yalnızca toplu CRM değerleri gider; müşteri adı, telefonu ve e-postası gönderilmez. Sohbet kaydedilmez."
+    : "Yazdıkların yanıt üretmek için Google Gemini'ye iletilir. Sohbet kaydedilmez. ";
+  // Yanıtlarda bağlantıya çevrilen yerler: sitede sayfa adları, CRM'de ekran adresleri
+  var LINKS = ADMIN ? /#(bugun|analiz|musteriler|segmentler|mesajlar|kampanyalar)(\/\d+)?/g
+                    : /\/?(index|urunler|galeri|hakkimizda|siparis|iletisim|kvkk)\.html/g;
   var TIMEOUT_MS = 30000;
   var TIMEOUT_TEXT = "Asistan şu an yanıt veremiyor, lütfen tekrar dene ya da bize ulaş.";
-  var GREETING = "Merhaba, ben REFRESH Asistan. Ürünler, fiyatlar, çalışma saatleri ya da sipariş için yazabilirsin.";
-  var STORE = "refresh-assistant";
   var EXPIRED = "Özetin süresi doldu, asistandan yeniden isteyebilirsin.";
-  var LABELS = [["product", "Ürün"], ["quantity", "Adet"], ["unit_price", "Birim fiyat"], ["total", "Toplam"],
+  var ORDER_LABELS = [["product", "Ürün"], ["quantity", "Adet"], ["unit_price", "Birim fiyat"], ["total", "Toplam"],
     ["date", "Tarih"], ["time", "Saat"], ["note", "Fikir notu"], ["name", "Ad"], ["phone", "Telefon"], ["email", "E-posta"]];
 
   var state = load();
@@ -37,11 +47,15 @@
   }
 
   // ---------- Arayüz ----------
-  var fab = el("button", { type: "button", class: "btn btn--primary ast-fab", "aria-label": "REFRESH Asistan'ı aç",
-    "aria-expanded": "false", "aria-controls": "ast-panel" }, "REFRESH Asistan");
+  // CRM'de sağ alttaki mevcut "Asistan" butonu kullanılır
+  var fab = ADMIN ? document.getElementById("assistant") : el("button", { type: "button", class: "btn btn--primary ast-fab" }, "REFRESH Asistan");
+  if (!fab) return;
+  fab.setAttribute("aria-label", ADMIN ? "Yönetici asistanını aç" : "REFRESH Asistan'ı aç");
+  fab.setAttribute("aria-expanded", "false");
+  fab.setAttribute("aria-controls", "ast-panel");
   var panel = el("section", { id: "ast-panel", class: "ast-panel", role: "dialog", "aria-labelledby": "ast-title", hidden: "" });
-  var head = el("div", { class: "ast-head on-dark" });
-  head.appendChild(el("h2", { id: "ast-title" }, "REFRESH Asistan"));
+  var head = el("div", { class: "ast-head" });
+  head.appendChild(el("h2", { id: "ast-title" }, TITLE));
   var clearBtn = el("button", { type: "button", class: "ast-clear" }, "Sohbeti temizle");
   var closeBtn = el("button", { type: "button", class: "ast-close", "aria-label": "Asistanı kapat" }, "×");
   head.appendChild(clearBtn);
@@ -53,21 +67,21 @@
   var send = el("button", { type: "submit", class: "btn btn--primary" }, "Gönder");
   form.appendChild(input);
   form.appendChild(send);
-  var note = el("p", { class: "ast-note" },
-    "Yazdıkların yanıt üretmek için Google Gemini'ye iletilir. Sohbet kaydedilmez. ");
-  note.appendChild(el("a", { href: "iletisim.html" }, "Bize ulaş"));
+  var note = el("p", { class: "ast-note" }, NOTE);
+  if (!ADMIN) note.appendChild(el("a", { href: "iletisim.html" }, "Bize ulaş"));
   [head, log, form, note].forEach(function (n) { panel.appendChild(n); });
-  document.body.appendChild(fab);
+  if (!ADMIN) document.body.appendChild(fab);
   document.body.appendChild(panel);
 
-  // Yalnızca bilinen site sayfalarına bağlantı; geri kalan her şey düz metin
+  // Yalnızca bilinen yerlere bağlantı; geri kalan her şey düz metin
   function addText(node, text) {
-    var re = /\/?(index|urunler|galeri|hakkimizda|siparis|iletisim|kvkk)\.html/g, last = 0, m;
+    var last = 0, m;
     text = text.replace(/\*\*/g, "");
-    while ((m = re.exec(text))) {
+    LINKS.lastIndex = 0;
+    while ((m = LINKS.exec(text))) {
       node.appendChild(document.createTextNode(text.slice(last, m.index)));
-      node.appendChild(el("a", { href: m[1] + ".html" }, m[0]));
-      last = re.lastIndex;
+      node.appendChild(el("a", { href: ADMIN ? m[0] : m[1] + ".html" }, m[0]));
+      last = LINKS.lastIndex;
     }
     node.appendChild(document.createTextNode(text.slice(last)));
   }
@@ -116,6 +130,7 @@
       body: JSON.stringify(body),
       signal: ctrl.signal
     }).then(function (r) {
+      if (ADMIN && r.status === 401) { location.href = "/admin/login"; }
       return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
     }).finally(function () { clearTimeout(timer); });
   }
@@ -144,7 +159,9 @@
       state.messages.push({ role: "assistant", text: j.reply });
       save();
       bubble("bot", j.reply);
+      if (j.warning) bubble("warn", j.warning);
       if (j.pending_order) orderCard(j.pending_order);
+      if (j.pending_campaign) campaignCard(j.pending_campaign);
     }).catch(function () {
       typing.remove();
       bubble("error", TIMEOUT_TEXT);   // zaman aşımı ya da ağ hatası
@@ -154,22 +171,36 @@
     });
   });
 
-  // ---------- Sipariş özeti: KVKK kutucuğu işaretlenmeden Onayla pasif ----------
+  // ---------- Onay kartları (kaydı model değil, kullanıcı butonla yapar) ----------
   var cardCount = 0;
-  function orderCard(order) {
+  function newCard(title, rows) {
     log.querySelectorAll('.ast-order[data-state="open"]').forEach(function (c) { c.setAttribute("data-state", "old"); });
-    state.pendingId = order.id;
-    save();
-    var id = "ast-kvkk-" + (++cardCount);
     var card = el("div", { class: "ast-order", "data-state": "open" });
-    card.appendChild(el("h3", {}, "Sipariş özeti"));
+    card.appendChild(el("h3", {}, title));
     var dl = el("dl");
-    LABELS.forEach(function (l) {
-      if (!order[l[0]] && order[l[0]] !== 0) return;
-      dl.appendChild(el("dt", {}, l[1]));
-      dl.appendChild(el("dd", {}, String(order[l[0]])));
+    rows.forEach(function (r) {
+      if (r[1] === undefined || r[1] === null || r[1] === "") return;
+      dl.appendChild(el("dt", {}, r[0]));
+      dl.appendChild(el("dd", {}, String(r[1])));
     });
     card.appendChild(dl);
+    return card;
+  }
+  function showResult(msg, ok, text) {
+    msg.className = "ast-order-msg " + (ok ? "ast-ok" : "ast-err");
+    msg.textContent = text;
+  }
+  function errorText(j) {
+    var errs = j.errors ? Object.keys(j.errors).map(function (k) { return j.errors[k]; }).join(" ") : "";
+    return errs || j.error || TIMEOUT_TEXT;
+  }
+
+  // Müşteri: sipariş özeti; KVKK kutucuğu işaretlenmeden Onayla pasif
+  function orderCard(order) {
+    state.pendingId = order.id;
+    save();
+    var card = newCard("Sipariş özeti", ORDER_LABELS.map(function (l) { return [l[1], order[l[0]]]; }));
+    var id = "ast-kvkk-" + (++cardCount);
     var check = el("div", { class: "ast-check" });
     var box = el("input", { type: "checkbox", id: id });
     var label = el("label", { for: id });
@@ -187,34 +218,64 @@
     ok.addEventListener("click", function () {
       if (!box.checked) return;
       ok.disabled = true;
-      msg.className = "ast-order-msg";
-      msg.textContent = "Kaydediliyor…";
+      showResult(msg, true, "Kaydediliyor…");
       post(API + "/confirm", { pending_id: order.id, kvkk: true }).then(function (j) {
         if (j.ok) {
           card.setAttribute("data-state", "done");
-          msg.className = "ast-order-msg msg-success";
-          msg.textContent = j.message;
+          showResult(msg, true, j.message);
           state.messages = [];   // kişisel bilgiler sekmede tutulmasın
           state.pendingId = null;
           save();
         } else {
-          msg.className = "ast-order-msg msg-error";
-          var errs = j.errors ? Object.keys(j.errors).map(function (k) { return j.errors[k]; }).join(" ") : "";
-          msg.textContent = errs || j.error || TIMEOUT_TEXT;
+          showResult(msg, false, errorText(j));
           ok.disabled = !box.checked;
           if (j.errors && j.errors.pending_id) { state.pendingId = null; save(); card.setAttribute("data-state", "old"); }
         }
-      }).catch(function () {
-        msg.className = "ast-order-msg msg-error";
-        msg.textContent = TIMEOUT_TEXT;
-        ok.disabled = !box.checked;
-      });
+      }).catch(function () { showResult(msg, false, TIMEOUT_TEXT); ok.disabled = !box.checked; });
     });
   }
 
-  // Sayfa değişince bekleyen özet kartını geri getir
+  // Yönetici: kampanya taslağı; kanal seçilip "Taslak olarak kaydet" ile Kampanyalar'a yazılır
+  function campaignCard(c) {
+    var a = c.audience || {};
+    var card = newCard("Kampanya taslağı", [
+      ["Segment", c.segment_label], ["Kampanya adı", c.name],
+      ["Hedef kitle", a.members + " aktif müşteri · e-posta izinli " + a.eposta + " · SMS izinli " + a.sms],
+      ["SMS (" + c.sms.length + " karakter)", c.sms], ["E-posta konusu", c.subject], ["E-posta metni", c.body]
+    ]);
+    var id = "ast-channel-" + (++cardCount);
+    var row = el("div", { class: "ast-check" });
+    row.appendChild(el("label", { for: id }, "Kanal"));
+    var select = el("select", { id: id, class: "ast-select" });
+    select.appendChild(el("option", { value: "eposta" }, "E-posta"));
+    select.appendChild(el("option", { value: "sms" }, "SMS"));
+    row.appendChild(select);
+    var ok = el("button", { type: "button", class: "btn btn--primary" }, "Taslak olarak kaydet");
+    var msg = el("p", { class: "ast-order-msg", role: "status" });
+    [row, ok, msg].forEach(function (n) { card.appendChild(n); });
+    log.appendChild(card);
+    log.scrollTop = log.scrollHeight;
+
+    ok.addEventListener("click", function () {
+      ok.disabled = true;
+      showResult(msg, true, "Kaydediliyor…");
+      post(API + "/campaign", { pending_id: c.id, channel: select.value }).then(function (j) {
+        if (j.ok) {
+          card.setAttribute("data-state", "done");
+          showResult(msg, true, j.message + " ");
+          msg.appendChild(el("a", { href: "#kampanyalar/" + j.campaign_id }, "Kampanyalar ekranında aç"));
+        } else {
+          showResult(msg, false, errorText(j));
+          ok.disabled = false;
+          if (j.errors && j.errors.pending_id) card.setAttribute("data-state", "old");
+        }
+      }).catch(function () { showResult(msg, false, TIMEOUT_TEXT); ok.disabled = false; });
+    });
+  }
+
+  // Sayfa değişince bekleyen sipariş özeti kartını geri getir (yalnızca sitede)
   function restorePending() {
-    if (!state.pendingId) return;
+    if (ADMIN || !state.pendingId) return;
     post(API + "/pending", { pending_id: state.pendingId }).then(function (j) {
       if (j.ok && j.pending_order) { orderCard(j.pending_order); return; }
       state.pendingId = null;
@@ -225,5 +286,8 @@
 
   render();
   restorePending();
-  if (state.open) { panel.hidden = false; fab.hidden = true; fab.setAttribute("aria-expanded", "true"); }
+  state.open = !!state.open;
+  panel.hidden = !state.open;
+  fab.hidden = state.open;     // CRM'de buton gizli gelir; rol uygunsa burada görünür
+  fab.setAttribute("aria-expanded", String(state.open));
 })();

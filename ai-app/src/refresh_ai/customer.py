@@ -3,9 +3,6 @@
 Model siparişi kaydedemez. Model yalnızca taslak hazırlar; kayıt, kullanıcının pencerede
 KVKK kutucuğunu işaretleyip Onayla'ya basmasıyla gelen ayrı istekte yapılır (confirm_order).
 """
-import secrets
-import threading
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -14,18 +11,16 @@ from google.genai import types
 from backend.db import get_connection
 from backend.services.orders import notify_new_order, order_no, save_order, validate_order
 from refresh_ai import llm
+from refresh_ai.drafts import DraftStore
 
 AI_DIR = Path(__file__).resolve().parents[2]
 KNOWLEDGE = AI_DIR / "knowledge" / "refresh-bilgi.md"
 PROMPT = AI_DIR / "prompts" / "musteri-sistem-istemi.md"
 DAYS = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
 
-PENDING_TTL = 30 * 60      # bekleyen taslak 30 dakika geçerli
-PENDING_MAX = 200
-_pending = {}              # taslak kimliği → (bitiş zamanı, sahip oturum, temiz sipariş); yalnızca bellekte
+_drafts = DraftStore()     # bekleyen sipariş taslakları: 30 dakika, yalnızca bellekte, oturuma bağlı
 NOT_FOUND = "Sipariş özeti bulunamadı ya da süresi doldu. Asistandan özeti yeniden isteyebilirsin."
 CATEGORIES = {"tekstil": "Tekstil", "hediyelik": "Hediyelik", "kagit_baski": "Kâğıt baskı", "hizmet": "Hizmet"}
-_lock = threading.Lock()
 
 TOOL = types.FunctionDeclaration(
     name="siparis_taslagi_hazirla",
@@ -84,36 +79,9 @@ def system_prompt(now=None):
     )
 
 
-def _store(order, owner):
-    """Taslağı, onu oluşturan tarayıcı oturumuna bağlı olarak saklar. Kimlik tahmin edilemez (128 bit)."""
-    now = time.time()
-    with _lock:
-        for k in [k for k, item in _pending.items() if item[0] < now]:
-            del _pending[k]
-        while len(_pending) >= PENDING_MAX:
-            _pending.pop(next(iter(_pending)))
-        pid = secrets.token_urlsafe(16)
-        _pending[pid] = (now + PENDING_TTL, owner, order)
-    return pid
-
-
-def _get(pid, owner, take=False):
-    """Taslak yalnızca sahibi olan oturuma döner. Yoksa, süresi dolduysa ya da başka oturumsa None
-    (üç durum dışarıdan ayırt edilemez). take=True ise yalnızca sahibi için tüketilir."""
-    if not isinstance(pid, str) or not isinstance(owner, str) or not owner:
-        return None
-    with _lock:
-        item = _pending.get(pid)
-        if not item or not secrets.compare_digest(item[1], owner):
-            return None
-        if take:
-            del _pending[pid]
-    return item[2] if item[0] >= time.time() else None
-
-
 def peek_pending(pid, owner):
     """Bekleyen taslak bu oturumun ve hâlâ geçerliyse özetini döndürür (tüketilmez); yoksa None."""
-    order = _get(pid, owner)
+    order = _drafts.get(pid, owner)
     return {"id": pid, **summary(order)} if order else None
 
 
@@ -162,7 +130,7 @@ def reply(messages, owner):
     pending = None
     if drafts:
         order = drafts[-1]
-        pending = {"id": _store(order, owner), **summary(order)}
+        pending = {"id": _drafts.put(order, owner), **summary(order)}
     return {"reply": text, "pending_order": pending}
 
 
@@ -170,7 +138,7 @@ def confirm_order(pending_id, kvkk, owner):
     """Kullanıcının Onayla isteği. (ok, sonuç) döndürür; sonuç hata ya da sipariş numarasıdır."""
     if not kvkk:
         return False, {"kvkk": "Devam etmek için KVKK aydınlatma metnini onaylamalısın."}
-    order = _get(pending_id, owner, take=True)
+    order = _drafts.get(pending_id, owner, take=True)
     if not order:
         return False, {"pending_id": NOT_FOUND}
     data = {

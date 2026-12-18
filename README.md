@@ -53,6 +53,7 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 
 - `.env`'de `GEMINI_API_KEY` yoksa asistan "Asistan şu an yanıt veremiyor, lütfen bize ulaşın." der; site ve CRM yine çalışır.
 - Model `GEMINI_MODEL` ile değiştirilebilir; boşsa `gemini-3.5-flash-lite`.
+- Yönetici asistanı (CRM'de sağ alttaki "Asistan"): yalnızca yönetici ve pazarlama rolü. Gemini'ye yalnızca toplu CRM değerleri gider. Kampanya taslağı yalnızca "Taslak olarak kaydet" butonuyla Kampanyalar ekranına yazılır.
 - Müşteri asistanı siparişi kendisi kaydetmez: özeti ve toplamı gösterir; kayıt yalnızca ayrı onay isteğiyle (`POST /api/assistant/customer/confirm`, KVKK onayı zorunlu) yapılır.
 - Otomatik testler (Gemini taklit edilir, kota harcamaz, geçici veritabanında çalışır):
   `python -m unittest discover -s ai-app/tests -v`

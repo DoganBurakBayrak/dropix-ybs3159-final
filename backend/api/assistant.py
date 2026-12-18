@@ -7,10 +7,12 @@ from pathlib import Path
 from flask import Blueprint, jsonify, request, session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ai-app" / "src"))
-from refresh_ai import customer, llm  # noqa: E402
+from backend.api.admin import ROLES, effective_role, is_logged_in  # noqa: E402
+from refresh_ai import admin as admin_ai, customer, llm  # noqa: E402
 
 bp = Blueprint("assistant", __name__, url_prefix="/api/assistant")
 
+ADMIN_ROLES = ("yonetici", "pazarlama")   # yönetici asistanını kullanabilen roller
 RATE_LIMIT, RATE_WINDOW = 30, 10 * 60   # bir IP'den 10 dakikada en fazla 30 mesaj (kota koruması)
 _hits = {}                              # ip → istek zamanları
 
@@ -77,3 +79,51 @@ def customer_pending():
     if not order:
         return _not_found()
     return jsonify(ok=True, pending_order=order)
+
+
+# ---------- Yönetici asistanı ----------
+def _admin_guard():
+    """Giriş yoksa 401, rol yönetici ya da pazarlama değilse 403; uygunsa None."""
+    if not is_logged_in():
+        return jsonify(ok=False, error="Bu işlem için giriş yapmalısın."), 401
+    if effective_role() not in ADMIN_ROLES:
+        return jsonify(ok=False, error="Bu işlem için yetkin yok."), 403
+    return None
+
+
+def _admin_owner():
+    # Taslak hem tarayıcı oturumuna hem hesaba bağlanır
+    return f"{_owner(create=True)}:{session.get('admin_id')}"
+
+
+@bp.post("/admin")
+def admin_chat():
+    denied = _admin_guard()
+    if denied:
+        return denied
+    if _rate_limited():
+        return jsonify(ok=False, error="Çok fazla mesaj gönderdin, birkaç dakika sonra tekrar dene."), 429
+    data = request.get_json(silent=True) or {}
+    role = effective_role()
+    try:
+        result = admin_ai.reply(data.get("messages"), _admin_owner(), ROLES[role][0], ROLES[role][1])
+    except ValueError:
+        return jsonify(ok=False, error="Bir mesaj yaz."), 400
+    except llm.AssistantUnavailable:
+        return jsonify(ok=False, error=llm.FALLBACK), 503
+    return jsonify(ok=True, **result)
+
+
+@bp.post("/admin/campaign")
+def admin_save_campaign():
+    """'Taslak olarak kaydet' butonu: yalnızca kullanıcının isteğiyle, model tetikleyemez."""
+    denied = _admin_guard()
+    if denied:
+        return denied
+    data = request.get_json(silent=True) or {}
+    ok, result = admin_ai.save_campaign_draft(data.get("pending_id"), data.get("channel"), _admin_owner())
+    if not ok and "pending_id" in result:
+        return jsonify(ok=False, error="Kampanya taslağı bulunamadı.", errors=result), 404
+    if not ok:
+        return jsonify(ok=False, error="Taslak kaydedilemedi.", errors=result), 400
+    return jsonify(ok=True, **result, message="Taslak Kampanyalar ekranına kaydedildi."), 201
