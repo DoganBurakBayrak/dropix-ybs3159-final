@@ -1,12 +1,15 @@
 """Gemini çağrısı. Anahtar yalnızca ortam değişkeninden okunur; hata ayrıntısı dışarı verilmez."""
 import logging
 import os
+import time
 
 log = logging.getLogger("refresh_ai")
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 MAX_HISTORY = 10          # modele giden en fazla mesaj
 MAX_TOOL_ROUNDS = 3       # bir yanıtta en fazla araç turu
+TOTAL_SECONDS = 27        # bir istek için toplam süre; site penceresi 30 sn sonra vazgeçer
+MIN_RETRY_SECONDS = 4     # tekrar için en az bu kadar süre kalmalı
 FALLBACK = "Asistan şu an yanıt veremiyor, lütfen bize ulaşın."
 
 _client = None            # testler sahte bir istemciyle değiştirir
@@ -24,7 +27,7 @@ def _get_client():
             raise AssistantUnavailable()
         from google import genai
         from google.genai import types
-        _client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=30_000))
+        _client = genai.Client(api_key=key)
     return _client
 
 
@@ -41,6 +44,30 @@ def trim_history(messages):
     while clean and clean[0]["role"] != "user":
         clean.pop(0)
     return clean
+
+
+def _transient(e):
+    """Geçici hata mı: Gemini 5xx ya da zaman aşımı."""
+    from google.genai import errors
+    return isinstance(e, (errors.ServerError, TimeoutError)) or "Timeout" in type(e).__name__
+
+
+def _generate(client, model, contents, config, deadline, budget):
+    """Tek model çağrısı; 5xx ya da zaman aşımında, süre yetiyorsa bir kez daha dener.
+
+    budget: isteğin kalan tekrar hakkı (istek başına bir kez, araç turları dahil).
+    """
+    from google.genai import types
+    while True:
+        left = deadline - time.monotonic()
+        try:
+            cfg = config.model_copy(update={"http_options": types.HttpOptions(timeout=int(max(left, 1) * 1000))})
+            return client.models.generate_content(model=model, contents=contents, config=cfg)
+        except Exception as e:
+            if budget["retries"] < 1 or not _transient(e) or deadline - time.monotonic() < MIN_RETRY_SECONDS:
+                raise
+            budget["retries"] -= 1
+            log.warning("Asistan: geçici Gemini hatası (%s), bir kez daha deneniyor.", type(e).__name__)
 
 
 def chat(system, history, functions=(), handler=None):
@@ -62,8 +89,9 @@ def chat(system, history, functions=(), handler=None):
             for m in history
         ]
         model = os.getenv("GEMINI_MODEL") or DEFAULT_MODEL
+        deadline, budget = time.monotonic() + TOTAL_SECONDS, {"retries": 1}
         for _ in range(MAX_TOOL_ROUNDS + 1):
-            resp = client.models.generate_content(model=model, contents=contents, config=config)
+            resp = _generate(client, model, contents, config, deadline, budget)
             calls = resp.function_calls or []
             if not calls:
                 text = (resp.text or "").strip()

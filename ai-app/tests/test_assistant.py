@@ -123,6 +123,7 @@ class CustomerAssistantTests(unittest.TestCase):
         self.assertEqual(count("SELECT COUNT(*) FROM orders"), before, "taslak kayıt yapmamalı")
 
         bad = self.c.post("/api/assistant/customer/confirm", json={"pending_id": p["id"], "kvkk": False})
+        self.assertIn("kvkk", bad.get_json()["errors"])
         self.assertEqual(bad.status_code, 400)
         ok = self.c.post("/api/assistant/customer/confirm", json={"pending_id": p["id"], "kvkk": True})
         self.assertEqual(ok.status_code, 201)
@@ -130,7 +131,7 @@ class CustomerAssistantTests(unittest.TestCase):
         self.assertEqual(count("SELECT COUNT(*) FROM orders WHERE order_id = ? AND sales_channel = 'asistan' "
                                "AND order_status = 'beklemede' AND is_synthetic = 0", order_id), 1)
         again = self.c.post("/api/assistant/customer/confirm", json={"pending_id": p["id"], "kvkk": True})
-        self.assertEqual(again.status_code, 400, "taslak yalnızca bir kez kaydedilir")
+        self.assertEqual(again.status_code, 404, "taslak yalnızca bir kez kaydedilir")
 
     def test_model_cannot_save_order(self):
         before = count("SELECT COUNT(*) FROM orders")
@@ -165,6 +166,65 @@ class CustomerAssistantTests(unittest.TestCase):
             r = self.ask()
         self.assertEqual(r.status_code, 503)
         self.assertEqual(r.get_json()["error"], llm.FALLBACK)
+
+    def test_retries_once_on_server_error(self):
+        from google.genai import errors
+        fake = use_fake(errors.ServerError(503, {}), resp("İkinci denemede yanıt."))
+        r = self.ask()
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(fake.calls), 2)
+        self.assertEqual(len(assistant_api._hits["127.0.0.1"]), 1, "tekrar hız sayacına ikinci kez yazılmamalı")
+
+    def test_retries_once_on_timeout_then_generic_error(self):
+        class ReadTimeout(Exception):
+            pass
+        fake = use_fake(ReadTimeout(), ReadTimeout(), resp("kullanılmamalı"))
+        r = self.ask()
+        self.assertEqual(r.status_code, 503)
+        self.assertEqual(r.get_json()["error"], llm.FALLBACK)
+        self.assertEqual(len(fake.calls), 2, "yalnızca bir kez tekrar denenmeli")
+
+    def test_no_retry_on_client_error(self):
+        from google.genai import errors
+        fake = use_fake(errors.ClientError(400, {}), resp("kullanılmamalı"))
+        self.assertEqual(self.ask().status_code, 503)
+        self.assertEqual(len(fake.calls), 1)
+
+    def test_pending_card_can_be_restored(self):
+        use_fake(resp(calls=[("siparis_taslagi_hazirla", ORDER_ARGS)]), resp("Özet hazır."))
+        pid = self.ask("Siparişi hazırla").get_json()["pending_order"]["id"]
+        r = self.c.post("/api/assistant/customer/pending", json={"pending_id": pid})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.get_json()["pending_order"]["total"], "700 TL")
+        # okumak taslağı tüketmez; onaydan sonra artık geri gelmez
+        self.assertEqual(self.c.post("/api/assistant/customer/confirm",
+                                     json={"pending_id": pid, "kvkk": True}).status_code, 201)
+        gone = self.c.post("/api/assistant/customer/pending", json={"pending_id": pid})
+        self.assertEqual(gone.status_code, 404)
+        self.assertIn("süresi doldu", gone.get_json()["errors"]["pending_id"])
+
+    def test_draft_belongs_to_its_browser_session(self):
+        use_fake(resp(calls=[("siparis_taslagi_hazirla", ORDER_ARGS)]), resp("Özet hazır."))
+        pid = self.ask("Siparişi hazırla").get_json()["pending_order"]["id"]
+        self.assertGreaterEqual(len(pid), 20, "kimlik uzun ve rastgele olmalı")
+        other = app.test_client()                       # başka tarayıcı: ayrı çerez
+        missing = other.post("/api/assistant/customer/pending", json={"pending_id": "yok-boyle-bir-kimlik"})
+        peek = other.post("/api/assistant/customer/pending", json={"pending_id": pid})
+        conf = other.post("/api/assistant/customer/confirm", json={"pending_id": pid, "kvkk": True})
+        for r in (peek, conf):
+            self.assertEqual(r.status_code, 404)
+            self.assertEqual(r.get_json(), missing.get_json(), "taslak varmış gibi bilgi vermemeli")
+            self.assertNotIn("Test Kullanıcı", r.get_data(as_text=True))
+        # başka oturumun denemesi taslağı tüketmez; sahibi hâlâ onaylayabilir
+        self.assertEqual(self.c.post("/api/assistant/customer/confirm",
+                                     json={"pending_id": pid, "kvkk": True}).status_code, 201)
+
+    def test_product_list_sorted_by_price_with_category(self):
+        lines = customer.product_list().splitlines()
+        self.assertTrue(lines[0].startswith("1. [8] Sticker seti (20 adet): 90 TL"), lines[0])
+        self.assertIn("kategori: Kâğıt baskı", lines[0])
+        prices = [int(l.split(": ")[1].split(" TL")[0].replace(".", "")) for l in lines]
+        self.assertEqual(prices, sorted(prices))
 
     def test_requires_json_and_message(self):
         self.assertEqual(self.c.post("/api/assistant/customer", data="x").status_code, 415)

@@ -888,4 +888,37 @@ B1 şu düzeltmelerle onaylandı:
    - Sipariş özeti geldiğinde KVKK kutucuğu ve "Onayla" butonu pencerede görünsün; kutucuk işaretlenmeden buton pasif kalsın.
    - B2 bittiğinde gerçek Gemini ile 1 deneme yapılsın: KVKK sırası. Asistan ad, telefon ve e-postayı istemeden önce yalnızca onay sormalı; onay gelmeden kişisel bilgi istememeli. Sonuç raporlansın.
 
-**Sonuç notu:** (B2 sonunda)
+**Sonuç notu:** İade kuralı istenen metinle değiştirildi; model değişikliği İstem 14'ün sonuç notuna yazıldı; İstem 14-R1'de çalışma notu ya da kişisel bilgi olmadığı kontrol edildi; B1 commit edildi (push yok). B2: Sağ alttaki "REFRESH Asistan" butonu ve sohbet penceresi 7 sayfanın hepsine eklendi. Pencerede "yazıyor…" göstergesi ve 30 saniye sınırı var; sipariş özetinde KVKK kutucuğu işaretlenmeden "Onayla" pasif kalıyor. KVKK sırası denemesi gerçek Gemini ile yapıldı: ilk çalıştırma Gemini 5xx verdiği için tekrarlandı. Asistan ilk yanıtta yalnızca onay sordu, kişisel bilgileri onaydan sonraki mesajda istedi.
+
+---
+
+## İSTEM 14-R3 · Sohbet penceresi: KVKK metni, sohbeti temizleme, özet kartının korunması ve otomatik tekrar
+**Parça:** Yapay zekâ uygulaması (site) · **Araç:** Claude Code · **Tarih:** 18.12.2026
+
+**C — Context (Bağlam):** B2'de sitedeki REFRESH Asistan penceresi kuruldu. Sohbet tarayıcı sekmesinde (sessionStorage) tutuluyor. KVKK aydınlatma metninde asistandan ve Gemini'den söz edilmiyor. Sayfa değişince sipariş özeti kartı kayboluyor. Gemini zaman zaman 5xx ya da zaman aşımı veriyor.
+
+**O — Objective (Amaç):** KVKK metnini asistanın gerçek veri akışıyla uyumlu hâle getirmek, kullanıcıya sohbeti silme imkânı vermek, sipariş özetini sayfa geçişlerinde korumak ve geçici Gemini hatalarını tek bir otomatik tekrarla karşılamak.
+
+**S — Style (Biçim):**
+1. 390 ve 320 px kontrolünü kullanıcı F12 ile yapacak; Chrome eklentisi kullanılmayacak.
+2. kvkk.html'ye REFRESH Asistan için kısa bir paragraf: asistana yazılan mesajlar yanıt üretmek için Google Gemini'ye (yurt dışındaki bir yapay zekâ hizmeti) iletilir; ad, telefon ve e-posta yalnızca onay verildikten sonra ve yalnızca sipariş için istenir; sohbetler sunucuda saklanmaz, yalnızca onaylanan sipariş kaydedilir; sohbet sekme kapanınca silinen tarayıcı oturum hafızasında tutulur. Sade ve kısa.
+3. sessionStorage kalsın. Pencereye "Sohbeti temizle" butonu eklensin; basınca sohbet ve bekleyen taslak kimliği sekmeden silinsin.
+4. Özet kartı sayfa değişince kaybolmasın: bekleyen taslağın kimliği sessionStorage'da tutulsun; sayfa açılınca taslak sunucuda hâlâ geçerliyse kart geri gelsin, süresi dolmuşsa "Özetin süresi doldu, asistandan yeniden isteyebilirsin" yazsın.
+5. Gemini 5xx ya da zaman aşımı verirse back-end bir kez otomatik tekrar denesin; yine olmazsa genel hata mesajını versin. Bu tekrar hız sınırı sayacına iki kez yazılmasın.
+6. Değişiklikler kitapçığa ayrı bir istem olarak C·O·S·T·A·R formatında eklensin.
+
+**T — Tone (Üslup):** Deneyimli bir yapay zekâ uygulama geliştiricisi gibi; gizlilik metni sade, kod kısa ve güvenli.
+
+**A — Audience (Kitle):** Sitedeki müşteriler, stüdyo yöneticisi ve projeyi değerlendirecek hoca.
+
+**R — Response (Çıktı):** Değişiklikleri yap, test et ve raporla. Commit, kullanıcı 390/320 kontrolünü yaptıktan sonra atılacak. B3'e başlanmayacak.
+
+Ek (commit öncesi):
+7. Güvenlik: /api/assistant/customer/pending ve /confirm taslağı kimliğiyle okuyor. Taslak kimliği rastgele ve tahmin edilemez değilse (ör. artan sayı) secrets.token_urlsafe ile üretilsin. Bir taslağı yalnızca onu oluşturan tarayıcı oturumu okuyabilsin ve onaylayabilsin; başka oturumdan gelen istek, taslak varmış gibi bilgi vermeden "bulunamadı" dönsün. Test edilsin.
+8. Fiyat hatası: "Hediye için fiyatı en ucuz olan ürün" sorusuna asistan "En ucuz ürünümüz 180 TL kupa" dedi; oysa sticker seti 90 TL ve A3 poster 120 TL daha ucuz. Müşteri sistem istemi düzeltilsin: "en ucuz", "en pahalı" gibi karşılaştırmalarda bütün ürünlere baksın; bir kategoriyle sınırlıyorsa bunu açıkça söylesin (ör. "hediyelik ürünlerde en ucuzu..."); hediye sorularında sticker, poster gibi uygun ürünleri de değerlendirsin. Gerektiğinde fiyat karşılaştırmasını model değil back-end yapsın (ör. fiyata göre sıralı ürün listesi). Gerçek Gemini ile aynı soru bir kez daha denensin.
+9. 390/320 kontrolü kullanıcı tarafından yapıldı, taşma yok. Penceredeki Gemini dipnotu kalsın.
+10. Testler geçerse önerilen mesajla commit edilsin, push edilmesin, B3'e başlanmasın.
+
+**Kabul kriterleri:** kvkk.html asistanın veri akışını doğru anlatıyor ve "üçüncü kişilere verilmez" cümlesiyle çelişmiyor; "Sohbeti temizle" sohbeti ve taslak kimliğini siliyor; sayfa değişince geçerli özet kartı geri geliyor, süresi dolmuşsa uyarı çıkıyor; 5xx ya da zaman aşımında tam bir kez tekrar deneniyor, ikincisinde genel mesaj dönüyor; hız sayacı istek başına bir kez artıyor; başka oturum taslağı okuyamıyor ve onaylayamıyor, yanıtı "yok" durumundan ayırt edilemiyor; "en ucuz" sorusu bütün ürünlere göre doğru yanıtlanıyor.
+
+**Sonuç notu:** kvkk.html'ye "REFRESH Asistan" bölümü eklendi. Mevcut "üçüncü kişilere verilmez" cümlesi Gemini'ye iletimle çeliştiği için ona bir istisna cümlesi eklendi. Pencereye "Sohbeti temizle" eklendi; bekleyen özet `POST /api/assistant/customer/pending` ile geri getiriliyor (taslak tüketilmiyor). Otomatik tekrar istek başına bir kez yapılıyor. Bir isteğin bütün Gemini çağrıları 27 saniyeyle sınırlı, böylece pencerenin 30 saniyelik sınırından önce yanıt dönüyor. 14 otomatik test geçti; gerçek Gemini ile tek bir kısa çağrı 10 saniyede doğru yanıt verdi. Ek sonuç: Taslak kimliği zaten `secrets.token_urlsafe(16)` ile üretiliyordu; eksik olan oturum bağıydı. Taslak artık onu oluşturan tarayıcı oturumuna bağlı (imzalı oturum çerezinde rastgele bir kimlik). Başka oturumdan gelen `/pending` ve `/confirm` istekleri, taslak hiç yokmuş gibi aynı 404 yanıtını alıyor ve taslağı tüketemiyor. Fiyat hatasının nedeni: ürün listesi modele kimlik sırasıyla veriliyordu ve model karşılaştırmayı kendi yapıyordu. Liste artık veritabanında fiyata göre sıralanıyor ve kategorisiyle veriliyor; istem sıralamayı kullanmasını, kategoriyle sınırlıyorsa bunu söylemesini istiyor. Gerçek Gemini ile aynı soru: "Hediyelik kategorisindeki en ucuz ürünümüz kupa (180 TL). Ancak genel ürün listemize baktığımızda en ucuz ürünümüz 90 TL fiyatıyla sticker setidir." 390/320 kontrolünü kullanıcı yaptı, taşma yok. 16 otomatik test geçti. Not: Kullanıcı bu istemi "14-R2" olarak istedi; 14-R2 numarası önceki isteme verildiği için bu istem 14-R3 olarak numaralandı.

@@ -1,9 +1,10 @@
 """REFRESH Asistan uç noktaları (/api/assistant). Çekirdek ai-app/src/refresh_ai içinde."""
+import secrets
 import sys
 import time
 from pathlib import Path
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ai-app" / "src"))
 from refresh_ai import customer, llm  # noqa: E402
@@ -22,6 +23,17 @@ def _rate_limited():
     return len(hits) > RATE_LIMIT
 
 
+def _owner(create=False):
+    """Tarayıcı oturumunun asistan kimliği (imzalı Flask oturum çerezinde). Taslaklar buna bağlanır."""
+    if create and "ast_sid" not in session:
+        session["ast_sid"] = secrets.token_urlsafe(16)
+    return session.get("ast_sid")
+
+
+def _not_found():
+    return jsonify(ok=False, error="Sipariş özeti bulunamadı.", errors={"pending_id": customer.NOT_FOUND}), 404
+
+
 @bp.before_request
 def json_only():
     if not request.is_json:
@@ -35,7 +47,7 @@ def customer_chat():
         return jsonify(ok=False, error="Çok fazla mesaj gönderdin, birkaç dakika sonra tekrar dene."), 429
     data = request.get_json(silent=True) or {}
     try:
-        result = customer.reply(data.get("messages"))
+        result = customer.reply(data.get("messages"), _owner(create=True))
     except ValueError:
         return jsonify(ok=False, error="Bir mesaj yaz."), 400
     except llm.AssistantUnavailable:
@@ -46,10 +58,22 @@ def customer_chat():
 @bp.post("/customer/confirm")
 def customer_confirm():
     data = request.get_json(silent=True) or {}
-    ok, result = customer.confirm_order(data.get("pending_id"), data.get("kvkk") is True)
+    ok, result = customer.confirm_order(data.get("pending_id"), data.get("kvkk") is True, _owner())
+    if not ok and "pending_id" in result:
+        return _not_found()
     if not ok:
         return jsonify(ok=False, error="Sipariş kaydedilemedi.", errors=result), 400
     return jsonify(
         ok=True, **result,
         message=f"Talebin alındı. Sipariş no: {result['order_no']}. Onay için seni telefonla arayacağız.",
     ), 201
+
+
+@bp.post("/customer/pending")
+def customer_pending():
+    """Sayfa değişince sipariş özeti kartını geri getirmek için."""
+    data = request.get_json(silent=True) or {}
+    order = customer.peek_pending(data.get("pending_id"), _owner())
+    if not order:
+        return _not_found()
+    return jsonify(ok=True, pending_order=order)

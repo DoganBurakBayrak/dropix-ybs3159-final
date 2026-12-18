@@ -22,7 +22,9 @@ DAYS = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "P
 
 PENDING_TTL = 30 * 60      # bekleyen taslak 30 dakika geçerli
 PENDING_MAX = 200
-_pending = {}              # taslak kimliği → (bitiş zamanı, temiz sipariş verisi); yalnızca bellekte
+_pending = {}              # taslak kimliği → (bitiş zamanı, sahip oturum, temiz sipariş); yalnızca bellekte
+NOT_FOUND = "Sipariş özeti bulunamadı ya da süresi doldu. Asistandan özeti yeniden isteyebilirsin."
+CATEGORIES = {"tekstil": "Tekstil", "hediyelik": "Hediyelik", "kagit_baski": "Kâğıt baskı", "hizmet": "Hizmet"}
 _lock = threading.Lock()
 
 TOOL = types.FunctionDeclaration(
@@ -52,19 +54,23 @@ def _tl(kurus):
 
 
 def product_list():
-    """Aktif ürünler ve güncel fiyatlar, her istekte veritabanından."""
+    """Aktif ürünler ve güncel fiyatlar, her istekte veritabanından.
+
+    Sıralamayı veritabanı yapar (ucuzdan pahalıya); model fiyat karşılaştırması yapmak zorunda kalmaz.
+    """
     conn = get_connection()
     try:
         rows = conn.execute(
-            "SELECT product_id, product_name, current_price_kurus, min_quantity FROM products "
-            "WHERE active = 1 ORDER BY product_id"
+            "SELECT product_id, product_name, category, current_price_kurus, min_quantity FROM products "
+            "WHERE active = 1 ORDER BY current_price_kurus, product_id"
         ).fetchall()
     finally:
         conn.close()
     return "\n".join(
-        f"- [{r['product_id']}] {r['product_name']}: {_tl(r['current_price_kurus'])} (adet başı"
-        + (f", en az {r['min_quantity']} adet" if r["min_quantity"] > 1 else "") + ")"
-        for r in rows
+        f"{i}. [{r['product_id']}] {r['product_name']}: {_tl(r['current_price_kurus'])} adet başı"
+        f" · kategori: {CATEGORIES.get(r['category'], r['category'])}"
+        + (f" · en az {r['min_quantity']} adet" if r["min_quantity"] > 1 else "")
+        for i, r in enumerate(rows, 1)
     )
 
 
@@ -73,29 +79,42 @@ def system_prompt(now=None):
     return (
         PROMPT.read_text(encoding="utf-8")
         + f"\n\n# BUGÜN\n{now:%Y-%m-%d} {DAYS[now.weekday()]}, saat {now:%H:%M}\n"
-        + "\n# ÜRÜN LİSTESİ (veritabanı)\n" + product_list() + "\n"
+        + "\n# ÜRÜN LİSTESİ (veritabanı, fiyata göre ucuzdan pahalıya sıralı)\n" + product_list() + "\n"
         + "\n# BİLGİ DOSYASI\n" + KNOWLEDGE.read_text(encoding="utf-8")
     )
 
 
-def _store(order):
+def _store(order, owner):
+    """Taslağı, onu oluşturan tarayıcı oturumuna bağlı olarak saklar. Kimlik tahmin edilemez (128 bit)."""
     now = time.time()
     with _lock:
-        for k in [k for k, (exp, _) in _pending.items() if exp < now]:
+        for k in [k for k, item in _pending.items() if item[0] < now]:
             del _pending[k]
         while len(_pending) >= PENDING_MAX:
             _pending.pop(next(iter(_pending)))
         pid = secrets.token_urlsafe(16)
-        _pending[pid] = (now + PENDING_TTL, order)
+        _pending[pid] = (now + PENDING_TTL, owner, order)
     return pid
 
 
-def _take(pid):
-    with _lock:
-        item = _pending.pop(pid, None) if isinstance(pid, str) else None
-    if not item or item[0] < time.time():
+def _get(pid, owner, take=False):
+    """Taslak yalnızca sahibi olan oturuma döner. Yoksa, süresi dolduysa ya da başka oturumsa None
+    (üç durum dışarıdan ayırt edilemez). take=True ise yalnızca sahibi için tüketilir."""
+    if not isinstance(pid, str) or not isinstance(owner, str) or not owner:
         return None
-    return item[1]
+    with _lock:
+        item = _pending.get(pid)
+        if not item or not secrets.compare_digest(item[1], owner):
+            return None
+        if take:
+            del _pending[pid]
+    return item[2] if item[0] >= time.time() else None
+
+
+def peek_pending(pid, owner):
+    """Bekleyen taslak bu oturumun ve hâlâ geçerliyse özetini döndürür (tüketilmez); yoksa None."""
+    order = _get(pid, owner)
+    return {"id": pid, **summary(order)} if order else None
 
 
 def _form_fields(args):
@@ -118,7 +137,7 @@ def summary(order):
     }
 
 
-def reply(messages):
+def reply(messages, owner):
     """Kullanıcı mesajlarına yanıt. {'reply': metin, 'pending_order': taslak ya da None} döndürür."""
     history = llm.trim_history(messages)
     if not history or history[-1]["role"] != "user":
@@ -143,17 +162,17 @@ def reply(messages):
     pending = None
     if drafts:
         order = drafts[-1]
-        pending = {"id": _store(order), **summary(order)}
+        pending = {"id": _store(order, owner), **summary(order)}
     return {"reply": text, "pending_order": pending}
 
 
-def confirm_order(pending_id, kvkk):
+def confirm_order(pending_id, kvkk, owner):
     """Kullanıcının Onayla isteği. (ok, sonuç) döndürür; sonuç hata ya da sipariş numarasıdır."""
     if not kvkk:
         return False, {"kvkk": "Devam etmek için KVKK aydınlatma metnini onaylamalısın."}
-    order = _take(pending_id)
+    order = _get(pending_id, owner, take=True)
     if not order:
-        return False, {"pending_id": "Bu sipariş özetinin süresi doldu. Asistandan özeti yeniden iste."}
+        return False, {"pending_id": NOT_FOUND}
     data = {
         "product_id": order["product_id"], "quantity": order["quantity"], "date": order["date"],
         "time": order["time"], "customer_type": order["customer_type"], "note": order["note"],
