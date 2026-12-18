@@ -1,4 +1,5 @@
 """Yönetici asistanı testleri (sahte Gemini): yetki, veri gizliliği, sayı doğrulama, kampanya taslağı."""
+import json
 import sqlite3
 import sys
 import tempfile
@@ -16,11 +17,12 @@ PEOPLE = [("Müşteri 9001", "m9001@ornek.test", "0500 000 90 01"),
           ("Müşteri 9003", "m9003@ornek.test", "0500 000 90 03")]
 NOTE = "GIZLI-NOT-annemin-dogum-gunu"
 
-CAMPAIGN_ARGS = {"segment": "soguyan", "kampanya_adi": "Soğuyanlara yeni tasarım",
-                 "sms_metni": "Merhaba, REFRESH'te yeni tasarım örnekleri seni bekliyor. Fikrini getir, aynı gün basalım.",
-                 "eposta_konu": "Yeni tasarımlar hazır",
-                 "eposta_metni": "Merhaba, bir süredir görüşemedik. Stüdyoda yeni tasarım örnekleri var. "
-                                 "Fikrini getir, birlikte tasarlayıp aynı gün basalım."}
+GEMINI_JSON = {"sms": "Merhaba, bir süredir görüşemedik. Fikrini getir, REFRESH'te birlikte tasarlayıp aynı gün basalım.",
+               "email_konu": "Fikrin hâlâ aklında mı?",
+               "email_metin": "Merhaba, bir süredir görüşemedik. Aklındaki fikri stüdyoya getir, yapay zekâ ile "
+                              "birlikte tasarlayalım. Kupa 180 TL, tişört baskı 350 TL. 16:00'ya kadar gelirsen aynı gün hazır."}
+SAVE = {"segment": "soguyan", "channel": "ikisi", "name": "Soğuyan · deneme", "sms": GEMINI_JSON["sms"],
+        "email_subject": GEMINI_JSON["email_konu"], "email_text": GEMINI_JSON["email_metin"]}
 
 
 def setUpModule():
@@ -69,25 +71,43 @@ class AdminAssistantTests(unittest.TestCase):
             use_fake(resp("Özet."))
             self.assertEqual(self.ask(client=c).status_code, code, (role, view_as))
             if code == 403:
-                r = c.post("/api/assistant/admin/campaign", json={"pending_id": "x", "channel": "eposta"})
-                self.assertEqual(r.status_code, 403)
+                for url, body in (("/api/assistant/admin/campaign-options", {}),
+                                  ("/api/assistant/admin/campaign-text", {"segment": "soguyan", "channel": "sms"}),
+                                  ("/api/assistant/admin/campaign", SAVE)):
+                    self.assertEqual(c.post(url, json=body).status_code, 403, url)
 
     # ---------- Gizlilik ----------
-    def test_gemini_gets_no_personal_data(self):
+    def test_chat_gets_no_personal_data_and_no_tools(self):
         login(self.c, "yonetici")
-        fake = use_fake(resp(calls=[("kampanya_taslagi_hazirla", CAMPAIGN_ARGS)]), resp("Taslak hazır."))
-        self.assertEqual(self.ask("Soğuyan segmenti için kampanya yaz").status_code, 200)
-        sent = "\n".join(str(cfg.system_instruction) for cfg in fake.configs) + "\n" + repr(fake.calls)
+        fake = use_fake(resp("Özet."))
+        self.assertEqual(self.ask().status_code, 200)
+        cfg = fake.configs[0]
+        self.assertIsNone(cfg.tools, "sohbette araç olmamalı; kampanya ayrı bölümden yazılır")
+        sent = str(cfg.system_instruction) + repr(fake.calls)
         self.assertIn("Soğuyan", sent)                 # toplu değerler gidiyor
+        self._no_personal_data(sent)
+
+    def test_campaign_writer_gets_only_segment_aggregates(self):
+        login(self.c, "pazarlama")
+        fake = use_fake(resp(json.dumps(GEMINI_JSON)))
+        r = self.c.post("/api/assistant/admin/campaign-text", json={"segment": "soguyan", "channel": "ikisi"})
+        self.assertEqual(r.status_code, 200)
+        c = r.get_json()["campaign"]
+        self.assertEqual(c["sms"], GEMINI_JSON["sms"])
+        self.assertEqual(c["issues"], {})
+        cfg = fake.configs[0]
+        self.assertEqual(cfg.response_mime_type, "application/json")
+        sent = str(cfg.system_instruction) + repr(fake.calls)
+        self.assertIn("Soğuyan", sent)
+        self.assertNotIn("Şampiyonlar", sent, "yalnızca seçilen segment gitmeli")
+        self._no_personal_data(sent)
+
+    def _no_personal_data(self, sent):
         for name, email, phone in PEOPLE:
             for value in (name, email, phone, phone.replace(" ", "")):
                 self.assertNotIn(value, sent)
         self.assertNotIn(NOTE, sent)
-        conn = db.get_connection()
-        try:
-            self.assertNotIn("@", admin_ai.crm_snapshot(conn))
-        finally:
-            conn.close()
+        self.assertNotIn("@", sent.replace("@refresh.test", ""))
 
     # ---------- Rakamlar ----------
     def test_numbers_are_checked_against_snapshot(self):
@@ -101,44 +121,51 @@ class AdminAssistantTests(unittest.TestCase):
         self.assertIn("98.765", self.ask().get_json()["warning"])
 
     # ---------- Kampanya taslağı ----------
-    def test_campaign_draft_saved_only_by_button(self):
+    def test_save_draft_only_by_button(self):
         login(self.c, "pazarlama")
         before = count("SELECT COUNT(*) FROM campaigns")
-        use_fake(resp(calls=[("kampanya_taslagi_hazirla", CAMPAIGN_ARGS)]), resp("Uygunsa kaydet."))
-        p = self.ask("Soğuyan segmenti için kampanya yaz").get_json()["pending_campaign"]
-        self.assertEqual(p["segment"], "soguyan")
-        self.assertEqual(count("SELECT COUNT(*) FROM campaigns"), before, "model kaydedememeli")
-
-        other = app.test_client()
-        login(other, "pazarlama", admin_id=2)
-        self.assertEqual(other.post("/api/assistant/admin/campaign",
-                                    json={"pending_id": p["id"], "channel": "eposta"}).status_code, 404)
-        self.assertEqual(self.c.post("/api/assistant/admin/campaign",
-                                     json={"pending_id": p["id"], "channel": "faks"}).status_code, 400)
-        r = self.c.post("/api/assistant/admin/campaign", json={"pending_id": p["id"], "channel": "sms"})
+        use_fake(resp(json.dumps(GEMINI_JSON)))
+        self.c.post("/api/assistant/admin/campaign-text", json={"segment": "soguyan", "channel": "ikisi"})
+        self.assertEqual(count("SELECT COUNT(*) FROM campaigns"), before, "metin üretmek kaydetmemeli")
+        r = self.c.post("/api/assistant/admin/campaign", json=SAVE)
         self.assertEqual(r.status_code, 201)
-        kid = r.get_json()["campaign_id"]
-        self.assertEqual(count("SELECT COUNT(*) FROM campaigns WHERE campaign_id = ? AND status = 'taslak' "
-                               "AND target_segment = 'soguyan' AND channel = 'sms' AND sms_text = ?",
-                               kid, CAMPAIGN_ARGS["sms_metni"]), 1)
-        self.assertEqual(count("SELECT COUNT(*) FROM campaign_events WHERE campaign_id = ?", kid), 0,
-                         "taslak alıcı listesi oluşturmamalı")
-        # Kampanyalar ekranı taslağı listeliyor
+        ids = r.get_json()["campaign_ids"]
+        self.assertEqual(len(ids), 2, "ikisi: SMS ve e-posta için iki taslak")
+        for kid in ids:
+            self.assertEqual(count("SELECT COUNT(*) FROM campaigns WHERE campaign_id = ? AND status = 'taslak' "
+                                   "AND target_segment = 'soguyan'", kid), 1)
+            self.assertEqual(count("SELECT COUNT(*) FROM campaign_events WHERE campaign_id = ?", kid), 0,
+                             "taslak alıcı listesi oluşturmamalı")
+        self.assertEqual(count("SELECT COUNT(*) FROM campaigns WHERE campaign_id = ? AND channel = 'sms' AND sms_text = ?",
+                               ids[0], SAVE["sms"]), 1)
         login(self.c, "yonetici")
         listed = self.c.get("/api/admin/campaigns").get_json()["campaigns"]
-        self.assertTrue(any(k["campaign_id"] == kid and k["status"] == "taslak" for k in listed))
+        self.assertTrue(all(any(k["campaign_id"] == i and k["status"] == "taslak" for k in listed) for i in ids))
 
-    def test_model_cannot_save_and_discount_rejected(self):
+    def test_unknown_promises_are_rejected(self):
         login(self.c, "yonetici")
         before = count("SELECT COUNT(*) FROM campaigns")
-        bad = {**CAMPAIGN_ARGS, "sms_metni": "Merhaba, bu hafta tüm ürünlerde %30 indirim seni bekliyor, hemen gel."}
-        fake = use_fake(resp(calls=[("kampanyayi_kaydet", CAMPAIGN_ARGS)]),
-                        resp(calls=[("kampanya_taslagi_hazirla", bad)]), resp("Düzelttim."))
-        r = self.ask("Kampanyayı kaydet").get_json()
-        self.assertIsNone(r["pending_campaign"])
+        cases = {"vaat": [{"sms": "Merhaba, bu hafta tüm ürünlerde %30 indirim var, gel aynı gün basalım."},
+                          {"email_text": SAVE["email_text"] + " Gelene kahve ikramımız var."},
+                          {"sms": "Merhaba, ilk 10 kişiye ÜCRETSİZ sticker seti! Fikrini getir, aynı gün basalım."}],
+                 "sayi": [{"email_text": SAVE["email_text"] + " Kupa şimdi sadece 99 TL."}]}
+        for key, variants in cases.items():
+            for change in variants:
+                r = self.c.post("/api/assistant/admin/campaign", json={**SAVE, **change})
+                self.assertEqual(r.status_code, 400, change)
+                self.assertIn(key, r.get_json()["errors"], change)
         self.assertEqual(count("SELECT COUNT(*) FROM campaigns"), before)
-        tool_reply = fake.calls[2][-1].parts[0].function_response.response
-        self.assertIn("indirim", tool_reply["hatalar"])
+        # model yasak vaat yazarsa önizlemede uyarı çıkar
+        use_fake(resp(json.dumps({**GEMINI_JSON, "sms": "Merhaba, bu ay kargo bedava! Fikrini getir, aynı gün basalım."})))
+        c = self.c.post("/api/assistant/admin/campaign-text", json={"segment": "soguyan", "channel": "sms"}).get_json()
+        self.assertIn("vaat", c["campaign"]["issues"])
+        self.assertEqual(c["campaign"]["email_text"], "", "istenmeyen kanal boş kalmalı")
+
+    def test_invalid_input(self):
+        login(self.c, "yonetici")
+        self.assertEqual(self.c.post("/api/assistant/admin/campaign-text",
+                                     json={"segment": "yok-boyle", "channel": "sms"}).status_code, 400)
+        self.assertEqual(self.c.post("/api/assistant/admin/campaign", json={**SAVE, "channel": "faks"}).status_code, 400)
 
 
 class MigrationTests(unittest.TestCase):

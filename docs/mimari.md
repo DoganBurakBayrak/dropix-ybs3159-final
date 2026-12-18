@@ -11,8 +11,8 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/refresh.db`) kullan�
 |---|---|
 | `ai-app/src/refresh_ai/llm.py` | Gemini çağrısı, araç döngüsü, geçmişi son 10 mesaja kırpma, hata yönetimi |
 | `ai-app/src/refresh_ai/customer.py` | Müşteri asistanı: sistem istemini kurar, sipariş taslağı aracı, onaylı kayıt |
-| `ai-app/src/refresh_ai/admin.py` | Yönetici asistanı: toplu CRM özeti, sayı doğrulama, kampanya taslağı aracı ve kaydı |
-| `ai-app/src/refresh_ai/drafts.py` | Onay bekleyen taslaklar (bellekte, 30 dk, oturuma bağlı) |
+| `ai-app/src/refresh_ai/admin.py` | Yönetici asistanı: toplu CRM özeti (sohbet), sayı doğrulama, kampanya metni üretimi (JSON), metin kontrolü ve taslak kaydı |
+| `ai-app/src/refresh_ai/drafts.py` | Onay bekleyen sipariş taslakları (bellekte, 30 dk, oturuma bağlı) |
 | `ai-app/knowledge/refresh-bilgi.md` | Saatler, 16:00 kuralı, teslim, dosya formatları, iade, SSS (fiyat yok) |
 | `ai-app/prompts/` | Sistem istemleri ve asistan için kullanılan CO-STAR istemlerinin kopyası |
 | `backend/api/assistant.py` | `/api/assistant` uç noktaları (Flask blueprint) |
@@ -28,8 +28,10 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/refresh.db`) kullan�
 | `POST /api/assistant/customer/confirm` | Yalnızca taslağı oluşturan tarayıcı oturumu | `{"pending_id": "...", "kvkk": true}` ile bekleyen taslağı siparişe çevirir |
 | `POST /api/assistant/customer/pending` | Yalnızca taslağı oluşturan tarayıcı oturumu | Taslak hâlâ geçerliyse özetini döndürür (tüketmez), değilse 404 |
 
-| `POST /api/assistant/admin` | Giriş yapmış yönetici ve pazarlama rolü (giriş yoksa 401, diğer roller 403) | Yönetici sohbeti; `reply`, varsa `warning` ve `pending_campaign` döndürür |
-| `POST /api/assistant/admin/campaign` | Aynı roller, taslağı oluşturan oturum ve hesap | `{"pending_id": "...", "channel": "eposta"/"sms"}` ile taslağı Kampanyalar'a `status = 'taslak'` olarak yazar |
+| `POST /api/assistant/admin` | Giriş yapmış yönetici ve pazarlama rolü (giriş yoksa 401, diğer roller 403) | Yönetici sohbeti (araçsız); `reply` ve varsa `warning` döndürür |
+| `POST /api/assistant/admin/campaign-options` | Aynı roller | Segment ve kanal listesi |
+| `POST /api/assistant/admin/campaign-text` | Aynı roller | `{"segment", "channel": "sms"/"eposta"/"ikisi"}` → Gemini'den JSON metin; kaydetmez, kontrol sonucunu (`issues`) döndürür |
+| `POST /api/assistant/admin/campaign` | Aynı roller | Kullanıcının (düzenlediği) metni kontrol eder, Kampanyalar'a `status = 'taslak'` yazar; "ikisi" için SMS ve e-posta ayrı iki taslak |
 
 İstekler yalnızca JSON kabul edilir (diğerleri 415). "Rol olarak görüntüle" açıksa görüntülenen rol esas alınır.
 
@@ -53,9 +55,11 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/refresh.db`) kullan�
    Sayılar modele biçimlendirilmiş metin olarak gider; model hesap yapmaz.
 2. **Gizlilik:** Özette müşteri adı, telefonu, e-postası, sipariş notu ya da tek bir müşteri kaydı yoktur. Belirli bir müşteri sorulursa asistan Müşteriler ekranını (`#musteriler`) gösterir.
 3. **Sayı doğrulama:** Yanıttaki (ve taslak metinlerindeki) her sayı, özet, ürün listesi ve kullanıcının mesajıyla karşılaştırılır. Kaynakta olmayan bir sayı varsa yanıta uyarı eklenir. 0–10 arası küçük sayılar (madde numarası vb.) serbesttir.
-4. Modelin tek aracı `kampanya_taslagi_hazirla`dır. Araç segmenti ve uzunlukları kontrol eder, `%` (indirim oranı) içeren metni reddeder, taslağı bellekte saklar. Kayıt aracı modele verilmez.
-5. Kullanıcı kanalı seçip "Taslak olarak kaydet"e basınca `campaigns` tablosuna `status = 'taslak'`, hedef segment, SMS ve e-posta metniyle yazılır. Taslak için alıcı listesi (`campaign_events`) oluşturulmaz, yani hiçbir şey "gönderildi" sayılmaz. Kampanyalar ekranı taslağı "Taslak" durumuyla ve metinleriyle gösterir.
-6. Şema: `campaigns` tablosuna `status`, `sms_text`, `email_subject`, `email_text` sütunları eklendi. Eski veritabanı dosyalarına `init_db` (`python app.py` açılışı) bu sütunları bir kez ekler (`backend/db.py`, `_migrate`). Mevcut kampanyalar `aktif` olur, veri silinmez.
+4. Sohbette araç yoktur. "Kampanya yaz" denirse asistan metni sohbete yazmaz, "Kampanya metni yaz" bölümünü gösterir.
+5. **Kampanya metni yaz** (pencerede ayrı sekme): Kullanıcı segment ve kanal (SMS, e-posta ya da ikisi) seçer. Back-end Gemini'den yapılandırılmış çıktı ister (`response_mime_type = application/json`, şema: `sms`, `email_konu`, `email_metin`). Girdi olarak yalnızca seçilen segmentin toplu değerleri, ürün listesi ve bilgi dosyası gider. Metin önizlenir ve düzenlenebilir.
+6. **Metin kontrolü** (`check_campaign_text`, hem üretimde hem kayıtta): uzunluklar; `%`; bilgi dosyasında olmayan vaatler (indirim, ücretsiz, bedava, ikram, kahve, çekiliş, kupon, kargo, son gün, sınırlı süre, fırsat …); ürün listesinde ve bilgi dosyasında olmayan sayı ve fiyatlar. Sorun varsa önizlemede uyarı çıkar, kayıt reddedilir (400).
+7. "Taslak olarak kaydet" butonu metni `campaigns` tablosuna `status = 'taslak'`, hedef segment ve metinle yazar. Taslak için alıcı listesi (`campaign_events`) oluşturulmaz, yani hiçbir şey "gönderildi" sayılmaz. Model bu adrese erişemez. Kampanyalar ekranı taslağı "Taslak" durumuyla ve metinleriyle gösterir.
+8. Şema: `campaigns` tablosuna `status`, `sms_text`, `email_subject`, `email_text` sütunları eklendi. Eski veritabanı dosyalarına `init_db` (`python app.py` açılışı) bu sütunları bir kez ekler (`backend/db.py`, `_migrate`). Mevcut kampanyalar `aktif` olur, veri silinmez. Not: `FLASK_DEBUG=1` ile açık sunucu bir `.py` dosyası değişince kendini yeniden başlatır ve `__main__` altındaki `init_db()` yeniden çalışır; şema değişiklikleri bu yüzden açık geliştirme sunucusunda hemen uygulanır.
 
 ### Sohbet penceresi (site ve CRM)
 

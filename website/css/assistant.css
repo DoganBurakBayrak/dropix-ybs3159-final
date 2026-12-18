@@ -116,6 +116,37 @@
   font: inherit;
 }
 .ast-check label { align-self: center; }
+/* Yönetici: sekmeler ve kampanya bölümü */
+.ast-tabs { display: flex; border-bottom: 1px solid var(--color-border); }
+.ast-tabs button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: var(--color-bg);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ast-tabs button[aria-pressed="true"] { border-bottom-color: var(--color-accent); }
+.ast-log[hidden], .ast-form[hidden], .ast-clear[hidden] { display: none; }
+.ast-camp { gap: var(--space-2); }
+.ast-camp .btn { align-self: stretch; }
+.ast-field { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); }
+.ast-field label { font-weight: 600; }
+.ast-field .ast-select { flex: none; }
+.ast-input {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2);
+  border: 1px solid rgb(14 14 16 / 0.4);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  resize: vertical;
+}
+.ast-count { align-self: flex-end; font-size: 0.75rem; color: rgb(14 14 16 / 0.75); }
+.ast-note--inline { padding: 0; }
 .ast-typing { font-style: italic; color: rgb(14 14 16 / 0.7); }
 
 /* Sipariş özeti + KVKK onayı */

@@ -111,3 +111,33 @@ def chat(system, history, functions=(), handler=None):
         # Yalnızca hata türü yazılır; mesaj, anahtar ya da istem metni loga girmez
         log.warning("Asistan: Gemini yanıt üretemedi (%s).", type(e).__name__)
         raise AssistantUnavailable() from None
+
+
+def generate_json(system, prompt, schema):
+    """Tek istekle yapılandırılmış çıktı (JSON) ister; sözlük döndürür. Araç yok, sohbet geçmişi yok.
+
+    Hata durumları chat() ile aynı: her şey AssistantUnavailable olarak yükselir, ayrıntı loga yazılmaz.
+    """
+    import json
+    try:
+        from google.genai import types
+        client = _get_client()
+        config = types.GenerateContentConfig(
+            system_instruction=system,
+            temperature=0.4,
+            response_mime_type="application/json",
+            response_json_schema=schema,
+        )
+        model = os.getenv("GEMINI_MODEL") or DEFAULT_MODEL
+        deadline, budget = time.monotonic() + TOTAL_SECONDS, {"retries": 1}
+        resp = _generate(client, model, prompt, config, deadline, budget)
+        data = json.loads(resp.text or "")
+        if not isinstance(data, dict):
+            raise ValueError
+        return data
+    except AssistantUnavailable:
+        log.warning("Asistan: Gemini anahtarı tanımlı değil.")
+        raise
+    except Exception as e:
+        log.warning("Asistan: Gemini yanıt üretemedi (%s).", type(e).__name__)
+        raise AssistantUnavailable() from None

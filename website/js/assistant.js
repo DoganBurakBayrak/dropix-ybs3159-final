@@ -69,7 +69,26 @@
   form.appendChild(send);
   var note = el("p", { class: "ast-note" }, NOTE);
   if (!ADMIN) note.appendChild(el("a", { href: "iletisim.html" }, "Bize ulaş"));
-  [head, log, form, note].forEach(function (n) { panel.appendChild(n); });
+  var tabs = null, campView = null;
+  if (ADMIN) {
+    // Yönetici: sohbetten ayrı "Kampanya metni yaz" bölümü
+    tabs = el("div", { class: "ast-tabs", role: "group", "aria-label": "Bölüm" });
+    var chatTab = el("button", { type: "button", "aria-pressed": "true" }, "Sohbet");
+    var campTab = el("button", { type: "button", "aria-pressed": "false" }, "Kampanya metni yaz");
+    tabs.appendChild(chatTab);
+    tabs.appendChild(campTab);
+    campView = el("div", { class: "ast-log ast-camp", hidden: "" });
+    chatTab.addEventListener("click", function () { showTab(false); });
+    campTab.addEventListener("click", function () { showTab(true); });
+  }
+  function showTab(camp) {
+    tabs.children[0].setAttribute("aria-pressed", String(!camp));
+    tabs.children[1].setAttribute("aria-pressed", String(camp));
+    log.hidden = form.hidden = clearBtn.hidden = camp;
+    campView.hidden = !camp;
+    if (camp) campaignForm(); else input.focus();
+  }
+  [head, tabs, log, campView, form, note].forEach(function (n) { if (n) panel.appendChild(n); });
   if (!ADMIN) document.body.appendChild(fab);
   document.body.appendChild(panel);
 
@@ -161,7 +180,6 @@
       bubble("bot", j.reply);
       if (j.warning) bubble("warn", j.warning);
       if (j.pending_order) orderCard(j.pending_order);
-      if (j.pending_campaign) campaignCard(j.pending_campaign);
     }).catch(function () {
       typing.remove();
       bubble("error", TIMEOUT_TEXT);   // zaman aşımı ya da ağ hatası
@@ -235,41 +253,106 @@
     });
   }
 
-  // Yönetici: kampanya taslağı; kanal seçilip "Taslak olarak kaydet" ile Kampanyalar'a yazılır
-  function campaignCard(c) {
-    var a = c.audience || {};
-    var card = newCard("Kampanya taslağı", [
-      ["Segment", c.segment_label], ["Kampanya adı", c.name],
-      ["Hedef kitle", a.members + " aktif müşteri · e-posta izinli " + a.eposta + " · SMS izinli " + a.sms],
-      ["SMS (" + c.sms.length + " karakter)", c.sms], ["E-posta konusu", c.subject], ["E-posta metni", c.body]
-    ]);
-    var id = "ast-channel-" + (++cardCount);
-    var row = el("div", { class: "ast-check" });
-    row.appendChild(el("label", { for: id }, "Kanal"));
-    var select = el("select", { id: id, class: "ast-select" });
-    select.appendChild(el("option", { value: "eposta" }, "E-posta"));
-    select.appendChild(el("option", { value: "sms" }, "SMS"));
-    row.appendChild(select);
-    var ok = el("button", { type: "button", class: "btn btn--primary" }, "Taslak olarak kaydet");
-    var msg = el("p", { class: "ast-order-msg", role: "status" });
-    [row, ok, msg].forEach(function (n) { card.appendChild(n); });
-    log.appendChild(card);
-    log.scrollTop = log.scrollHeight;
+  // ---------- Yönetici: Kampanya metni yaz (model yalnızca metin önerir; kaydı kullanıcı butonla yapar) ----------
+  function field(label, control) {
+    var id = "ast-f-" + (++cardCount);
+    control.id = id;
+    var wrap = el("div", { class: "ast-field" });
+    wrap.appendChild(el("label", { for: id }, label));
+    wrap.appendChild(control);
+    return wrap;
+  }
+  function campaignForm() {
+    if (campView.dataset.ready) { return; }
+    campView.dataset.ready = "1";
+    var segment = el("select", { class: "ast-select" });
+    var channel = el("select", { class: "ast-select" });
+    var go = el("button", { type: "button", class: "btn btn--primary" }, "Metni yaz");
+    var status = el("p", { class: "ast-order-msg", role: "status" });
+    var result = el("div");
+    campView.appendChild(field("Segment", segment));
+    campView.appendChild(field("Kanal", channel));
+    campView.appendChild(go);
+    campView.appendChild(status);
+    campView.appendChild(result);
+    segment.focus();
 
-    ok.addEventListener("click", function () {
-      ok.disabled = true;
+    post(API + "/campaign-options", {}).then(function (j) {
+      if (!j.ok) { showResult(status, false, j.error || TIMEOUT_TEXT); return; }
+      j.targets.forEach(function (t) { segment.appendChild(el("option", { value: t.key }, t.label)); });
+      Object.keys(j.channels).forEach(function (k) { channel.appendChild(el("option", { value: k }, j.channels[k])); });
+      channel.value = "ikisi";
+    }).catch(function () { showResult(status, false, TIMEOUT_TEXT); });
+
+    go.addEventListener("click", function () {
+      if (!segment.value) return;
+      go.disabled = true;
+      result.textContent = "";
+      showResult(status, true, "yazıyor…");
+      post(API + "/campaign-text", { segment: segment.value, channel: channel.value }).then(function (j) {
+        if (!j.ok) { showResult(status, false, j.error || TIMEOUT_TEXT); return; }
+        status.textContent = "";
+        preview(result, j.campaign);
+      }).catch(function () { showResult(status, false, TIMEOUT_TEXT); })
+        .finally(function () { go.disabled = false; });
+    });
+  }
+  function preview(box, c) {
+    var a = c.audience || {};
+    box.appendChild(el("p", { class: "ast-note ast-note--inline" },
+      c.segment_label + ": " + a.members + " aktif müşteri · e-posta izinli " + a.eposta + " · SMS izinli " + a.sms +
+      ". Metni düzenleyebilirsin; kaydedince Kampanyalar'a taslak olarak düşer, gönderim yapılmaz."));
+    var name = el("input", { type: "text", class: "ast-input", maxlength: "80" }); name.value = c.name;
+    box.appendChild(field("Kampanya adı", name));
+    var sms = null, subject = null, body = null;
+    if (c.channel !== "eposta") {
+      sms = el("textarea", { class: "ast-input", rows: "3", maxlength: "160" }); sms.value = c.sms;
+      var smsField = field("SMS", sms);
+      var counter = el("span", { class: "ast-count" });
+      var upd = function () { counter.textContent = sms.value.length + "/160"; };
+      sms.addEventListener("input", upd); upd();
+      smsField.appendChild(counter);
+      box.appendChild(smsField);
+    }
+    if (c.channel !== "sms") {
+      subject = el("input", { type: "text", class: "ast-input", maxlength: "80" }); subject.value = c.email_subject;
+      body = el("textarea", { class: "ast-input", rows: "6", maxlength: "1200" }); body.value = c.email_text;
+      box.appendChild(field("E-posta konusu", subject));
+      box.appendChild(field("E-posta metni", body));
+    }
+    var issues = el("p", { class: "ast-msg ast-msg--warn", hidden: "" });
+    function showIssues(errs) {
+      var list = Object.keys(errs || {}).map(function (k) { return errs[k]; });
+      issues.hidden = !list.length;
+      issues.textContent = list.length ? "Kontrol: " + list.join(" ") : "";
+    }
+    showIssues(c.issues);
+    box.appendChild(issues);
+    var save = el("button", { type: "button", class: "btn btn--primary" }, "Taslak olarak kaydet");
+    var msg = el("p", { class: "ast-order-msg", role: "status" });
+    box.appendChild(save);
+    box.appendChild(msg);
+    save.addEventListener("click", function () {
+      save.disabled = true;
       showResult(msg, true, "Kaydediliyor…");
-      post(API + "/campaign", { pending_id: c.id, channel: select.value }).then(function (j) {
+      post(API + "/campaign", {
+        segment: c.segment, channel: c.channel, name: name.value.trim(),
+        sms: sms ? sms.value.trim() : "", email_subject: subject ? subject.value.trim() : "",
+        email_text: body ? body.value.trim() : ""
+      }).then(function (j) {
         if (j.ok) {
-          card.setAttribute("data-state", "done");
+          showIssues(null);
           showResult(msg, true, j.message + " ");
-          msg.appendChild(el("a", { href: "#kampanyalar/" + j.campaign_id }, "Kampanyalar ekranında aç"));
+          j.campaign_ids.forEach(function (id, i) {
+            if (i) msg.appendChild(document.createTextNode(" · "));
+            msg.appendChild(el("a", { href: "#kampanyalar/" + id }, j.campaign_ids.length > 1 ? "Taslak " + (i + 1) : "Kampanyalar ekranında aç"));
+          });
         } else {
-          showResult(msg, false, errorText(j));
-          ok.disabled = false;
-          if (j.errors && j.errors.pending_id) card.setAttribute("data-state", "old");
+          save.disabled = false;
+          showIssues(j.errors);
+          showResult(msg, false, j.error || TIMEOUT_TEXT);
         }
-      }).catch(function () { showResult(msg, false, TIMEOUT_TEXT); ok.disabled = false; });
+      }).catch(function () { save.disabled = false; showResult(msg, false, TIMEOUT_TEXT); });
     });
   }
 

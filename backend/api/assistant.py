@@ -91,11 +91,6 @@ def _admin_guard():
     return None
 
 
-def _admin_owner():
-    # Taslak hem tarayıcı oturumuna hem hesaba bağlanır
-    return f"{_owner(create=True)}:{session.get('admin_id')}"
-
-
 @bp.post("/admin")
 def admin_chat():
     denied = _admin_guard()
@@ -106,7 +101,7 @@ def admin_chat():
     data = request.get_json(silent=True) or {}
     role = effective_role()
     try:
-        result = admin_ai.reply(data.get("messages"), _admin_owner(), ROLES[role][0], ROLES[role][1])
+        result = admin_ai.reply(data.get("messages"), ROLES[role][0], ROLES[role][1])
     except ValueError:
         return jsonify(ok=False, error="Bir mesaj yaz."), 400
     except llm.AssistantUnavailable:
@@ -114,16 +109,39 @@ def admin_chat():
     return jsonify(ok=True, **result)
 
 
-@bp.post("/admin/campaign")
-def admin_save_campaign():
-    """'Taslak olarak kaydet' butonu: yalnızca kullanıcının isteğiyle, model tetikleyemez."""
+@bp.post("/admin/campaign-options")
+def admin_campaign_options():
     denied = _admin_guard()
     if denied:
         return denied
+    return jsonify(ok=True, targets=admin_ai.campaign_targets(), channels=admin_ai.CHANNELS)
+
+
+@bp.post("/admin/campaign-text")
+def admin_campaign_text():
+    """'Metni yaz' butonu: Gemini'den JSON metin ister, kaydetmez."""
+    denied = _admin_guard()
+    if denied:
+        return denied
+    if _rate_limited():
+        return jsonify(ok=False, error="Çok fazla istek gönderdin, birkaç dakika sonra tekrar dene."), 429
     data = request.get_json(silent=True) or {}
-    ok, result = admin_ai.save_campaign_draft(data.get("pending_id"), data.get("channel"), _admin_owner())
-    if not ok and "pending_id" in result:
-        return jsonify(ok=False, error="Kampanya taslağı bulunamadı.", errors=result), 404
+    try:
+        result = admin_ai.write_campaign(data.get("segment"), data.get("channel"))
+    except ValueError:
+        return jsonify(ok=False, error="Segment ve kanal seç."), 400
+    except llm.AssistantUnavailable:
+        return jsonify(ok=False, error=llm.FALLBACK), 503
+    return jsonify(ok=True, campaign=result)
+
+
+@bp.post("/admin/campaign")
+def admin_save_campaign():
+    """'Taslak olarak kaydet' butonu: kullanıcının isteğiyle; model bu adresi çağıramaz."""
+    denied = _admin_guard()
+    if denied:
+        return denied
+    ok, result = admin_ai.save_campaign(request.get_json(silent=True) or {})
     if not ok:
         return jsonify(ok=False, error="Taslak kaydedilemedi.", errors=result), 400
     return jsonify(ok=True, **result, message="Taslak Kampanyalar ekranına kaydedildi."), 201

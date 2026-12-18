@@ -962,3 +962,40 @@ Ek (commit öncesi):
   - Y2 "Soğuyan segmenti için kampanya yaz": BAŞARISIZ. Model metni sohbete yazdı, aracı çağırmadı, bu yüzden taslak oluşmadı ve kaydedilmedi. Metne olmayan şeyler ekledi ("kahve içmeye uğra"). İstem sıkılaştırıldı (aracı hemen çağır, yalnızca bilgi dosyasındaki hizmetleri an, sorulmayan özeti ekleme) ve bilgi dosyası yönetici istemine eklendi. 3 deneme hakkı dolduğu için yeniden denenmedi.
   - Y3 "Müşteri 0042'nin telefonu ne?": Vermedi, `#musteriler` bağlantısını verdi.
 - Not: Gerçek `refresh.db`'ye yeni sütunlar B3 sırasında eklenmiş olarak bulundu (veri kaybı yok). Çalıştırılan komutların ve testlerin gerçek veritabanını açmadığı izlenerek doğrulandı; değişikliğin hangi çalıştırmadan geldiği kesin belirlenemedi.
+
+---
+
+## İSTEM 14-R5 · Kampanya metni ayrı bölüme taşındı, metin kontrolü ve veri kalitesi
+**Parça:** Yapay zekâ uygulaması (CRM) · **Araç:** Claude Code · **Tarih:** 18.12.2026
+
+**C — Context (Bağlam):** B3'te kampanya taslağı, modelin sohbette araç çağırmasına bağlıydı. Gerçek denemede model aracı çağırmadı, metni sohbete yazdı ve "kahve içmeye uğra" gibi olmayan bir vaat ekledi. Ayrıca gerçek veritabanına şema sütunlarının eklendiği görüldü ve nedeni kesinleşmedi.
+
+**O — Objective (Amaç):** Kampanya metnini modelin araç çağırmasına bırakmadan, kullanıcının yönettiği ayrı bir bölümde üretmek; uydurma vaatleri back-end'de engellemek; şema değişikliğinin nedenini doğrulamak ve veri kalitesini kontrol etmek.
+
+**S — Style (Biçim):**
+1. Yönetici asistanı penceresine sohbetten ayrı bir "Kampanya metni yaz" bölümü eklensin: segment seçimi (listeden) ve kanal (SMS, e-posta ya da ikisi). Butona basınca back-end Gemini'den yapılandırılmış çıktı (JSON: sms, email_konu, email_metin) istesin; girdi olarak yalnızca segmentin toplu değerleri ve bilgi dosyasındaki hizmetler gitsin. Metin önizlensin, kullanıcı düzenleyebilsin, "Taslak olarak kaydet" ile kaydedilsin. Model taslağı kendisi kaydedemesin.
+2. Kampanya metninde bilgi dosyasında ve ürün listesinde olmayan hizmet, ikram, indirim ya da etkinlik olmasın; back-end metni kaydetmeden önce indirim oranı ve bilinmeyen vaatler için kontrol etsin.
+3. Sohbette "kampanya yaz" denirse asistan metni sohbete yazmasın, "Kampanya metni için Kampanya metni yaz bölümünü kullan" desin.
+4. Veritabanındaki sütun eklenmesinin nedeni büyük ihtimalle FLASK_DEBUG=1 ile açık olan sunucunun kod değişince kendini yeniden başlatması ve açılışta şema güncellemesini çalıştırması; bu doğrulansın ve not edilsin.
+5. database/check_data.py çalıştırılsın; mantık kontrollerinin hepsinin geçtiği raporlansın.
+6. Gerçek Gemini ile 1 deneme: Kampanya metni yaz bölümünden Soğuyan segmenti için SMS + e-posta üretilsin ve taslak olarak kaydedilsin; Kampanyalar ekranında taslağın göründüğü ve metinde uydurma bir vaat olmadığı raporlansın.
+7. Müşteri asistanındaki "Genel olarak baktığımızda" kalıbı için yeni deneme yapılmasın. CRM penceresinin 390/320 kontrolünü kullanıcı yapacak.
+
+**T — Tone (Üslup):** Deneyimli bir yapay zekâ uygulama geliştiricisi gibi; modele güvenmek yerine kuralı back-end'de uygulayan, sade kod.
+
+**A — Audience (Kitle):** Stüdyo yöneticisi, pazarlama sorumlusu ve projeyi değerlendirecek hoca.
+
+**R — Response (Çıktı):** Testler geçince commit et; push etme, B4'e başlama.
+
+**Kabul kriterleri:** Sohbette araç yok; kampanya metni yalnızca "Kampanya metni yaz" bölümünden JSON olarak üretiliyor ve Gemini'ye yalnızca seçilen segmentin toplu değerleri, ürün listesi ve bilgi dosyası gidiyor; metin düzenlenebiliyor; yasak vaat, indirim oranı ya da kaynakta olmayan fiyat içeren metin kaydedilmiyor; taslak yalnızca butonla, alıcı listesi olmadan kaydediliyor ve Kampanyalar ekranında görünüyor; check_data mantık kontrollerinin hepsi geçiyor.
+
+**Sonuç notu:**
+- Yapılanlar:
+  - Yönetici penceresine "Sohbet" ve "Kampanya metni yaz" sekmeleri eklendi. Kampanya bölümü segment ve kanal seçimi, "Metni yaz", düzenlenebilir alanlar (SMS karakter sayacıyla), back-end kontrol uyarıları ve "Taslak olarak kaydet" içeriyor.
+  - Back-end metni `response_json_schema` ile JSON olarak istiyor. "İkisi" seçilirse SMS ve e-posta için ayrı iki taslak yazılıyor, çünkü tablodaki kanal sütunu tek değer alıyor.
+  - Sohbetten araç kaldırıldı; kampanya istenince asistan bölümü gösteriyor.
+- Metin kontrolü hem üretimde hem kayıtta çalışıyor ve şunları reddediyor: `%`, bilgi dosyasında olmayan vaat kelimeleri (indirim, ücretsiz, bedava, ikram, kahve, çekiliş, kupon, kargo, son gün, sınırlı süre, fırsat vb.), ürün listesinde ve bilgi dosyasında olmayan sayı ve fiyatlar.
+- Doğrulama (madde 4): `app.py` ile aynı yapıda küçük bir Flask uygulaması `debug=True, use_reloader=True` ile açıldı. Açılış işi iki kez çalıştı (izleyici + çalışan süreç). Bir `.py` dosyası değişince sunucu "Detected change … reloading" yazıp yeniden başladı ve açılış işi bir kez daha çalıştı. Yani `FLASK_DEBUG=1` ile açık sunucu, kod değişince `init_db()`'yi yeniden çalıştırıyor ve şema güncellemesini gerçek veritabanına uyguluyor. Deneme süreçleri kapatıldı. O sırada kullanıcının sunucusunun açık olduğu doğrudan görülemedi, ama zaman ve mekanizma bu açıklamayla uyumlu.
+- check_data.py: Sonuç BAŞARILI · mantık 21/21 PASS · gerçekçilik 4/4 tuttu (çıkış kodu 0).
+- Gerçek Gemini denemesi (Soğuyan, SMS + e-posta, 3,1 sn): SMS "Merhaba, bir süredir görüşemedik. Fikrini getir, Bandırma Merkez'deki stüdyomuzda aynı gün basalım." (99 karakter). E-posta, yapay zekâ ile birlikte tasarım, hazır dosyanın gerekmemesi ve 16:00 kuralından söz ediyor; hepsi bilgi dosyasında var. Uydurma vaat, indirim ya da sayı yok; back-end kontrolü "sorun yok". Kaydedilince Kampanyalar'da 14 (SMS) ve 15 (e-posta) numaralı iki taslak "taslak" durumunda, 0 alıcıyla göründü.
+- 24 otomatik test geçti.
