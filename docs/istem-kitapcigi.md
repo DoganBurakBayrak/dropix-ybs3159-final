@@ -999,3 +999,4 @@ Ek (commit öncesi):
 - check_data.py: Sonuç BAŞARILI · mantık 21/21 PASS · gerçekçilik 4/4 tuttu (çıkış kodu 0).
 - Gerçek Gemini denemesi (Soğuyan, SMS + e-posta, 3,1 sn): SMS "Merhaba, bir süredir görüşemedik. Fikrini getir, Bandırma Merkez'deki stüdyomuzda aynı gün basalım." (99 karakter). E-posta, yapay zekâ ile birlikte tasarım, hazır dosyanın gerekmemesi ve 16:00 kuralından söz ediyor; hepsi bilgi dosyasında var. Uydurma vaat, indirim ya da sayı yok; back-end kontrolü "sorun yok". Kaydedilince Kampanyalar'da 14 (SMS) ve 15 (e-posta) numaralı iki taslak "taslak" durumunda, 0 alıcıyla göründü.
 - 24 otomatik test geçti.
+- Kullanıcı kontrolü: CRM'deki asistan penceresi ve Kampanya metni yaz sekmesi 390/320 px'te kontrol edildi, taşma yok; taslak oluşturma ve Kampanyalar'a ekleme çalışıyor.
