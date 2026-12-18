@@ -47,8 +47,19 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 | Pazarlama sorumlusu | `pazarlama@refresh.test` | Analiz, Segmentler, Kampanyalar |
 | Müşteri hizmetleri | `destek@refresh.test` | Müşteriler, Mesajlar |
 
+## REFRESH Asistan
+
+Çekirdek `ai-app/src/refresh_ai/` içinde; Gemini yalnızca sunucudan çağrılır. Ayrıntılar: `docs/mimari.md`.
+
+- `.env`'de `GEMINI_API_KEY` yoksa asistan "Asistan şu an yanıt veremiyor, lütfen bize ulaşın." der; site ve CRM yine çalışır.
+- Model `GEMINI_MODEL` ile değiştirilebilir; boşsa `gemini-3.5-flash-lite`.
+- Müşteri asistanı siparişi kendisi kaydetmez: özeti ve toplamı gösterir; kayıt yalnızca ayrı onay isteğiyle (`POST /api/assistant/customer/confirm`, KVKK onayı zorunlu) yapılır.
+- Otomatik testler (Gemini taklit edilir, kota harcamaz, geçici veritabanında çalışır):
+  `python -m unittest discover -s ai-app/tests -v`
+
 ## Üçüncü taraf kütüphaneler
 
 | Kütüphane | Sürüm | Lisans | Yer |
 |---|---|---|---|
+| google-genai (Google GenAI Python SDK) | 3.11.1 | Apache-2.0 | `requirements.txt`; yalnızca sunucuda Gemini çağrısı için |
 | Chart.js | 4.6.3 | MIT (`crm/vendor/LICENSE`) | `crm/vendor/chart.umd.min.js`; yalnızca sondaki kaynak haritası (source map) satırı silindi |
