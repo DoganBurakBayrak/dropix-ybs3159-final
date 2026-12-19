@@ -55,8 +55,30 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 - Model `GEMINI_MODEL` ile değiştirilebilir; boşsa `gemini-3.5-flash-lite`.
 - Yönetici asistanı (CRM'de sağ alttaki "Asistan"): yalnızca yönetici ve pazarlama rolü. Gemini'ye yalnızca toplu CRM değerleri gider. Kampanya metni penceredeki "Kampanya metni yaz" bölümünden üretilir, düzenlenebilir ve yalnızca "Taslak olarak kaydet" butonuyla Kampanyalar ekranına taslak olarak yazılır (gönderim yapılmaz).
 - Müşteri asistanı siparişi kendisi kaydetmez: özeti ve toplamı gösterir; kayıt yalnızca ayrı onay isteğiyle (`POST /api/assistant/customer/confirm`, KVKK onayı zorunlu) yapılır.
-- Otomatik testler (Gemini taklit edilir, kota harcamaz, geçici veritabanında çalışır):
+- Otomatik testler (Gemini taklit edilir, kota harcamaz, geçici veritabanında çalışır; masaüstü istemcisi ve kısayol betiği dahil):
   `python -m unittest discover -s ai-app/tests -v`
+
+### Masaüstü uygulaması
+
+REFRESH Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinter uygulaması olarak da çalışır. Uygulama Flask sunucusuna bağlanır. Ek paket gerekmez, yalnızca Python'un standart kütüphanesini kullanır. `.exe` paketi yoktur: sunucu zaten Python gerektirdiği için `.pyw` başlatıcısı ve masaüstü kısayolu kullanılır.
+
+1. Yukarıdaki kurulumu yapın ve sunucuyu başlatın: `python app.py`. Uygulama sunucu açıkken çalışır. Sunucu kapalıysa pencerede "Önce sunucuyu başlatın: python app.py" mesajı ve "Tekrar dene" butonu görünür.
+2. Masaüstü kısayolunu bir kez oluşturun (proje klasöründe):
+   ```
+   python ai-app/kisayol_olustur.py
+   ```
+   Betik masaüstüne refresh simgeli "REFRESH Asistan" kısayolunu koyar. Önce projenin `.venv` klasöründeki `pythonw`'yi arar; yoksa bilgisayardaki Python'u kullanır. Kısayolu Windows'un kendi aracı (PowerShell) oluşturur.
+3. Kısayola çift tıklayın. `.pyw` uzantısı sayesinde terminal penceresi açılmaz. Kısayolsuz açmak için: `pythonw ai-app/src/refresh_asistan.pyw`
+
+- **Müşteri** sekmesi sitedeki asistanla aynıdır. Sipariş özeti gelince KVKK kutucuğu ve "Onayla" butonu çıkar; kutucuk işaretlenmeden buton pasiftir.
+- **Yönetici** sekmesinde CRM demo hesabıyla (yönetici ya da pazarlama) giriş yapılır. "Sohbet" ve "Kampanya metni yaz" bölümleri vardır; taslak yalnızca "Taslak olarak kaydet" butonuyla kaydedilir.
+- Oturum çerezi yalnızca bellekte tutulur ve uygulama kapanınca silinir. Şifre ve çerez diske yazılmaz.
+- Pencere ve görev çubuğu simgesi `ai-app/assets/refresh.ico` (16, 32, 48, 256 px). Bu dosya `python ai-app/assets/make_icon.py` ile yeniden üretilebilir.
+
+<!-- Ekran görüntüleri: docs/screenshots/masaustu-simge.png ve docs/screenshots/masaustu-uygulama.png -->
+![Masaüstündeki REFRESH Asistan simgesi](docs/screenshots/masaustu-simge.png)
+
+![REFRESH Asistan masaüstü uygulaması](docs/screenshots/masaustu-uygulama.png)
 
 ## Üçüncü taraf kütüphaneler
 

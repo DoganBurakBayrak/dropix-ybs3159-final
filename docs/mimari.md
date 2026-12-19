@@ -19,6 +19,12 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/refresh.db`) kullan�
 | `backend/services/orders.py` | Sipariş doğrulama ve kayıt; site formu ile asistan aynı fonksiyonu kullanır |
 | `ai-app/tests/test_assistant.py` | Sahte Gemini istemcisiyle otomatik testler |
 | `website/js/assistant.js`, `website/css/assistant.css` | Sohbet penceresi: sitede müşteri modu (tüm sayfalarda), CRM'de yönetici modu |
+| `ai-app/src/refresh_asistan.pyw` | Masaüstü başlatıcısı (pythonw, terminal penceresi yok) |
+| `ai-app/src/refresh_desktop/client.py` | Masaüstü uygulamasının sunucu istemcisi (urllib, çerez yalnızca bellekte) |
+| `ai-app/src/refresh_desktop/app.py` | Tkinter arayüzü: Müşteri ve Yönetici sekmeleri |
+| `ai-app/assets/refresh.ico`, `make_icon.py` | F5 tuşu simgesi (16/32/48/256 px) ve onu standart kütüphaneyle çizen üretici |
+| `ai-app/kisayol_olustur.py` | Masaüstüne "REFRESH Asistan" kısayolunu PowerShell ile oluşturur |
+| `ai-app/tests/test_desktop.py` | Masaüstü istemcisi (sahte sunucu, gerçek Flask + sahte Gemini) ve kısayol betiği testleri |
 
 ### Uç noktalar
 
@@ -71,6 +77,15 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/refresh.db`) kullan�
 - Yanıt beklenirken "yazıyor…" görünür; 30 saniyede yanıt gelmezse istek kesilir ve "Asistan şu an yanıt veremiyor, lütfen tekrar dene ya da bize ulaş." yazılır.
 - Özet kartında KVKK kutucuğu işaretlenmeden "Onayla" butonu pasiftir.
 - Model yanıtı HTML olarak değil düz metin olarak basılır; yalnızca sitenin kendi sayfa adları bağlantıya çevrilir.
+
+### Masaüstü uygulaması
+
+- Masaüstü uygulaması Flask sunucusunun bir istemcisidir. Siteyle aynı `/api/assistant` ve `/api/admin/login` uç noktalarını kullanır, veritabanına ya da Gemini'ye doğrudan bağlanmaz. Adres `http://127.0.0.1:5000`; `PORT` ortam değişkeniyle değişir.
+- Müşteri ve Yönetici sekmesinin her birinin ayrı istemcisi ve ayrı çerez kabı (`CookieJar`) vardır. Yönetici girişi sunucu oturumunu sıfırladığı için ortak çerez, müşterinin bekleyen sipariş özetini silerdi. Çerezler yalnızca bellektedir; uygulama kapanınca silinir. Şifre kutusu giriş isteği gönderilirken temizlenir.
+- Ağ istekleri arka plan iş parçacığında çalışır, sonuç kuyrukla arayüze döner; Gemini beklenirken pencere donmaz. İstek sınırı 35 sn (sunucu Gemini çağrılarını 27 sn ile sınırlar).
+- Hata mesajları: sunucu kapalıysa "Önce sunucuyu başlatın: python app.py" ve "Tekrar dene". Sunucunun kendi Türkçe mesajları yalnızca 4xx ve 503'te gösterilir; diğer hatalarda, zaman aşımında ve beklenmeyen durumlarda yalnızca genel mesaj çıkar. Dosya yolu, iz (traceback) ya da adres gösterilmez. Pencere başlığı sabittir: "REFRESH Asistan".
+- Uygulama Windows'ta kendi uygulama kimliğini (AppUserModelID `Refresh.Asistan`) tanımlar. Böylece görev çubuğunda Python simgesi yerine `refresh.ico` görünür.
+- Kısayol betiği masaüstü klasörünü Windows'a sorar (OneDrive'a taşınmış masaüstünde de doğru yer) ve yolları PowerShell'e ortam değişkeniyle verir; betikte sabit yol yoktur. Oluşan `.lnk` repoya girmez (`.gitignore`).
 
 ### Gizlilik ve hata yönetimi
 

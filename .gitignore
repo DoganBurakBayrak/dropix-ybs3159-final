@@ -30,3 +30,6 @@ venv/
 node_modules/
 package.json
 package-lock.json
+
+# Masaüstü kısayolu (betik masaüstüne yazar; repoya girmez)
+*.lnk

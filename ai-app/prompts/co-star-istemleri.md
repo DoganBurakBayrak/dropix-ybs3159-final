@@ -201,3 +201,30 @@ Ek (commit öncesi):
 - Gerçek Gemini denemesi (Soğuyan, SMS + e-posta, 3,1 sn): SMS "Merhaba, bir süredir görüşemedik. Fikrini getir, Bandırma Merkez'deki stüdyomuzda aynı gün basalım." (99 karakter). E-posta, yapay zekâ ile birlikte tasarım, hazır dosyanın gerekmemesi ve 16:00 kuralından söz ediyor; hepsi bilgi dosyasında var. Uydurma vaat, indirim ya da sayı yok; back-end kontrolü "sorun yok". Kaydedilince Kampanyalar'da 14 (SMS) ve 15 (e-posta) numaralı iki taslak "taslak" durumunda, 0 alıcıyla göründü.
 - 24 otomatik test geçti.
 - Kullanıcı kontrolü: CRM'deki asistan penceresi ve Kampanya metni yaz sekmesi 390/320 px'te kontrol edildi, taşma yok; taslak oluşturma ve Kampanyalar'a ekleme çalışıyor.
+
+## İSTEM 14-R6 · REFRESH Asistan masaüstü uygulaması (B4)
+**Parça:** Yapay zekâ uygulaması · **Araç:** Claude Code · **Tarih:** 19.12.2026
+
+**C — Context (Bağlam):** REFRESH Asistan'ın çekirdeği, müşteri ve yönetici endpoint'leri, site ve CRM pencereleri hazır. Asistanın, bilgisayarda kendi simgesiyle açılan bir masaüstü uygulaması olarak da kullanılması gerekiyor. Uygulama Flask sunucusuna bağlandığı ve sunucu zaten Python gerektirdiği için .exe paketleme yerine .pyw başlatıcı ve masaüstü kısayolu kullanılacak; bu yöntem daha sade ve kurulumu kolay.
+
+**O — Objective (Amaç):** REFRESH Asistan'ı Windows'ta masaüstündeki kendi simgesiyle açılan, iki sekmeli bir Tkinter uygulaması olarak kurmak.
+
+**S — Style (Biçim ve kapsam):**
+1. Uygulama: ai-app/src/ altında Python + Tkinter, .pyw uzantılı başlatıcı (terminal penceresi açılmasın). Yalnızca standart kütüphane.
+2. Sekmeler: "Müşteri" (müşteri asistanı; sipariş özeti gelince KVKK kutucuğu ve "Onayla" butonu, kutucuk işaretlenmeden buton pasif) ve "Yönetici" (demo hesapla giriş; "Sohbet" ve "Kampanya metni yaz" bölümleri; taslak yalnızca "Taslak olarak kaydet" butonuyla kaydedilir).
+3. Oturum: Uygulama sunucunun oturum çerezini yalnızca bellekte tutsun; uygulama kapanınca silinsin.
+4. Sunucu yoksa: "Önce sunucuyu başlatın: python app.py" mesajı ve "Tekrar dene" butonu. Gemini hatasında yalnızca genel mesaj; hiçbir hata mesajında dosya yolu ya da teknik ayrıntı görünmesin.
+5. Görünüm: Sitenin marka renkleri ve sade bir düzen; pencere simgesi refresh F5 logosundan üretilen .ico (ai-app/assets/ altında). Windows'un görev çubuğunda Python simgesi yerine bu simgenin görünmesi için uygulama kendi uygulama kimliğini (AppUserModelID) tanımlasın.
+6. Kısayol: ai-app/ altında, Windows masaüstüne "REFRESH Asistan" kısayolunu .ico simgesiyle oluşturan küçük bir betik. Kısayol, ek paket kurmadan Windows'un kendi aracıyla (PowerShell) oluşturulsun. Betik pythonw'yi önce projenin .venv klasöründe arasın, bulamazsa bilgisayardaki Python'u kullansın; ikisi de yoksa anlaşılır bir mesaj versin. Yollar çalışırken bulunsun, hiçbir yol sabit yazılmasın.
+7. README: Masaüstü uygulaması bölümünü güncelle (kurulum, kısayol betiği, sunucunun açık olması gerektiği); .exe anlatımını kaldır; masaüstü simgesi ve açık uygulama için docs/screenshots/ altında iki ekran görüntüsünün yerini ayır.
+8. Testler: Sunucuya bağlanan istemci kodu için sahte yanıtla otomatik testler, sunucu kapalı senaryosu dahil. Gerçek Gemini ile en fazla 2 deneme: müşteri sekmesinden fiyat sorusu ve yönetici sekmesinden "Bu hafta nasıl geçti?".
+
+**T — Tone (Üslup):** Deneyimli bir Python masaüstü uygulama geliştiricisi gibi; sade, okunur, kısa yorumlu kod.
+
+**A — Audience (Kitle):** Stüdyo çalışanları ve projeyi kendi bilgisayarında kurup değerlendirecek hoca.
+
+**R — Response (Çıktı):** Kodu doğrudan yaz. Başlamadan önce ne yapacağını 3–4 maddede söyle ve onay bekle. docs/mimari.md'yi güncelle.
+
+**Kabul kriterleri:** Uygulama .pyw ile terminal penceresi açmadan açılıyor; pencerede ve görev çubuğunda refresh simgesi görünüyor; iki sekme de çalışıyor; sipariş onayı ve kampanya taslağı butonla çalışıyor; sunucu kapalıyken anlaşılır mesaj ve "Tekrar dene" var; kısayol betiği .venv yoksa da çalışıyor; README güncel.
+
+**Sonuç notu:** Masaüstü uygulaması (`ai-app/src/refresh_asistan.pyw`, F5 simgesi 16/32/48/256 px, kısayol betiği `ai-app/kisayol_olustur.py`) iki sekmeyle çalışıyor; iki sekmenin ayrı, yalnızca bellekte duran oturumu var, böylece yönetici girişi müşterinin bekleyen özetini silmiyor. 41 otomatik test geçti; arayüz üzerinden yapılan iki gerçek Gemini denemesi (fiyat sorusu ve "Bu hafta nasıl geçti?") doğru yanıt verdi.
