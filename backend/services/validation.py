@@ -30,7 +30,7 @@ def check_email(value, errors, key="email"):
     if not value:
         errors[key] = "E-posta adresini yazmalısın."
     elif len(value) > 120 or not EMAIL_RE.match(value):
-        errors[key] = "Geçerli bir e-posta adresi yaz (ör. ad@ornek.com)."
+        errors[key] = "Geçerli bir e-posta adresi yaz (ör. ad@ornek.test)."
 
 
 def normalize_phone(value):

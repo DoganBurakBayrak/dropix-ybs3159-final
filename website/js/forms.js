@@ -5,7 +5,7 @@
 
   var MESSAGES = {
     required: "Bu alanı doldurmalısın.",
-    email: "Geçerli bir e-posta adresi yaz (ör. ad@ornek.com).",
+    email: "Geçerli bir e-posta adresi yaz (ör. ad@ornek.test).",
     network: "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene."
   };
 
