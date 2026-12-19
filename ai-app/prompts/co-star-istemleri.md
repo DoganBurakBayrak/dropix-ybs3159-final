@@ -243,3 +243,27 @@ B4 onaylandı. Sonra:
 Test et, commit et, push etme. Gerçek Gemini denemesi yapma.
 
 **Sonuç notu:** Seed bugüne kadar yeniden üretildi; check_data mantık 21/21 PASS, gerçekçilik 4/4. Seed yalnızca sentetik kayıtları sildiği için deneme kayıtları (R-005563, taslak 14–15) yerinde kaldı. "Bu hafta" (14–19.12) net satış 72.465 TL (geçen haftanın aynı günleri 79.635 TL, %9,0 düşüş), tekrar eden müşteri oranı %4,0 (geçen hafta %9,8). Oran %0 olmadığı için hesap ve kpi-tanimlari.md değiştirilmedi; önceki %0 ve %50 düşüş, verinin eski bir tarihte bitmesinden kaynaklanıyordu. PyInstaller satırları .gitignore'dan kaldırıldı. Ek (kullanıcı onayıyla): Deneme kayıtları silindi (sipariş R-005563 ve kalemi, kampanya taslakları 14 ve 15). Yönetici özetindeki "tekrar eden müşteri oranı" satırı "geri dönen müşteri oranı" ile değiştirildi: bu dönemde sipariş verenlerden dönem başından önce de teslim edilmiş siparişi olanların payı (bu hafta %94,0, geçen hafta %95,1). Tanım kpi-tanimlari.md'ye eklendi; Analiz ekranındaki tekrar satın alma oranı değişmedi. 43 otomatik test geçti.
+
+---
+
+## İSTEM 14-R8 · Müşteri asistanı: telifli içerik ve doğal tarih
+**Parça:** Yapay zekâ uygulaması · **Araç:** Claude Code · **Tarih:** 19.12.2026
+
+**C — Context (Bağlam):** Masaüstü uygulamasında yapılan denemede iki sorun görüldü: müşteri "çizgi film karakteri olan bir ürün" isteyince asistan telif konusunu hiç belirtmeden "basabiliriz" dedi; tarih sorarken de müşteriden tarihi "YYYY-AA-GG" biçiminde yazmasını istedi.
+
+**O — Objective (Amaç):** Müşteri asistanının telifli içerik taleplerinde doğru yönlendirme yapması ve tarihleri müşterinin doğal ifadesinden anlaması.
+
+**S — Style (Biçim ve kapsam):**
+1. Telif: Müşteri bilinen bir çizgi film karakteri, marka logosu, takım arması, ünlü bir kişinin fotoğrafı ya da telifli bir görsel istediğinde asistan kibarca bunları izinsiz basamayacağımızı söylesin ve alternatif önersin: müşteriye özel, özgün bir karakter ya da tasarım; müşterinin kendi çizimi veya kendi çektiği fotoğraf. Genel bir "çizgi film tarzı" ya da "sevimli karakter" isteği sorun değil; özgün olarak tasarlanabileceğini söylesin. Bu kuralı ai-app/knowledge/ bilgi dosyasına ve müşteri sistem istemine ekle, kısa bir örnek soru-cevapla.
+2. Doğal tarih: Asistan müşteriden belirli bir tarih biçimi istemesin. "Bugün", "yarın", "pazartesi", "22 Aralık", "haftaya cuma" gibi ifadeleri anlasın; dönüştürmeyi model değil back-end yapsın (bugünün tarihine göre). Bugün cumaysa "cuma" gelecek haftanın cuması sayılsın. Yılsız bir tarih son 31 gün içinde geçmişse geçmiş tarih olarak reddedilsin, daha eskiyse gelecek yıl sayılsın. Anlaşılamayan bir ifadede doğal bir dille yeniden sorsun. Pazar günü ya da geçmiş tarih seçilirse mevcut doğrulama kuralına göre nedenini söyleyip başka gün önersin. Sipariş özetinde tarih "22 Aralık 2026, Salı" gibi okunur biçimde görünsün.
+3. Testler: Tarih dönüştürme için otomatik testler (bugün, yarın, gün adı, cuma günü "cuma", gün + ay, Pazar, geçmiş tarih, yılsız eski tarih). Gerçek Gemini ile en fazla 2 deneme: "Sevdiğim bir çizgi film karakterini tişörte bastırmak istiyorum" (özgün tasarım önermeli) ve tarih olarak "yarın" yazılan bir sipariş akışı.
+
+**T — Tone (Üslup):** Deneyimli bir yapay zekâ uygulama geliştiricisi gibi; sade, okunur, kısa yorumlu kod.
+
+**A — Audience (Kitle):** REFRESH'in müşterileri ve projeyi değerlendirecek hoca.
+
+**R — Response (Çıktı):** Kodu doğrudan yaz. Başlamadan önce ne yapacağını 2–3 maddede söyle ve onay bekle. docs/mimari.md'yi gerekiyorsa güncelle.
+
+**Kabul kriterleri:** Telifli karakter isteğinde asistan basamayacağımızı söyleyip özgün tasarım öneriyor; asistan tarih biçimi istemiyor; "yarın" gibi ifadeler doğru tarihe çevriliyor; Pazar ve geçmiş tarih anlaşılır biçimde reddediliyor; özetteki tarih okunur.
+
+**Sonuç notu:** Telif kuralı bilgi dosyasına ve müşteri istemine eklendi; tarihleri artık `ai-app/src/refresh_ai/dates.py` çeviriyor ve özet "21 Aralık 2026, Pazartesi" gibi görünüyor. Gerçek denemelerde asistan çizgi film karakteri isteğinde özgün tasarım önerdi (yanıt istemdeki örneğe çok yakın), Cumartesi günü yazılan "yarın"ı Pazar diye reddedip başka gün istedi ve "pazartesi" ile akış tamamlandı; deneme siparişi ve müşteri kaydı silindi.

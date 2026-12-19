@@ -4,6 +4,7 @@ Site /, CRM /admin, API /api altında sunulur.
 Çalıştırma: python app.py
 """
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -28,6 +29,9 @@ CRM_DIR = ROOT / "crm"
 load_dotenv(ROOT / ".env")
 
 app = Flask(__name__, static_folder=None)
+# Geliştirme modu yalnızca .env'de FLASK_DEBUG=1 ise: kod değişince sunucu kendini yeniden başlatır.
+# Sunumda ve teslimde 0 kalır (hata sayfası ayrıntı göstermez).
+app.config["DEV_MODE"] = os.getenv("FLASK_DEBUG", "0") == "1"
 # .env'de SECRET_KEY yoksa her açılışta geçici bir anahtar üretilir
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or os.urandom(32).hex()
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # form istekleri küçük olmalı
@@ -44,7 +48,28 @@ app.register_blueprint(assistant_bp)
 
 @app.get("/api/health")
 def health():
-    return jsonify(ok=True)
+    # Masaüstü uygulaması geliştirme modu uyarısını bu alana göre gösterir
+    return jsonify(ok=True, debug=app.config["DEV_MODE"])
+
+
+# ---------- Geliştirme modu uyarısı ----------
+DEV_BANNER = ('<div role="alert" style="position:sticky;top:0;z-index:2147483647;background:#B42318;'
+              'color:#fff;font:700 15px/1.4 system-ui,sans-serif;text-align:center;padding:8px 12px;'
+              'letter-spacing:.06em">GELİŞTİRME MODU AÇIK</div>')
+BODY_TAG = re.compile(r"<body[^>]*>", re.IGNORECASE)
+
+
+@app.after_request
+def dev_banner(response):
+    """FLASK_DEBUG açıkken site ve CRM sayfalarının en üstüne kırmızı şerit ekler; kapalıyken hiç dokunmaz."""
+    if not app.config["DEV_MODE"] or response.status_code != 200 or response.mimetype != "text/html":
+        return response
+    response.direct_passthrough = False
+    html = response.get_data(as_text=True)
+    match = BODY_TAG.search(html)
+    if match:
+        response.set_data(html[:match.end()] + DEV_BANNER + html[match.end():])
+    return response
 
 
 # ---------- CRM (/admin) ----------
@@ -100,8 +125,6 @@ def server_error(_err):
 if __name__ == "__main__":
     init_db()
     port = int(os.getenv("PORT", "5000"))
-    # Geliştirme modu yalnızca .env'de FLASK_DEBUG=1 ise: kod değişince sunucu kendini yeniden başlatır.
-    # Sunumda ve teslimde 0 kalır (hata sayfası ayrıntı göstermez).
-    dev = os.getenv("FLASK_DEBUG", "0") == "1"
+    dev = app.config["DEV_MODE"]
     # Yalnızca bu bilgisayardan erişilir
     app.run(host="127.0.0.1", port=port, debug=dev, use_reloader=dev)

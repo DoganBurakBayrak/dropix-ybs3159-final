@@ -64,7 +64,8 @@ class Client:
 
     # ---------- Uç noktalar ----------
     def health(self):
-        return self.request("/api/health").get("ok") is True
+        """{'ok': True, 'debug': bool} gibi; 'debug' sunucunun geliştirme modunda olup olmadığını söyler."""
+        return self.request("/api/health")
 
     def customer(self, messages):
         return self.request("/api/assistant/customer", {"messages": messages})

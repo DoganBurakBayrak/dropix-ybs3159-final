@@ -35,6 +35,14 @@ Asistan yalnızca bu dosyadaki bilgilere ve veritabanından gelen ürün listesi
 - Baskının net çıkması için dosyanın yüksek çözünürlüklü olması iyi olur.
 - Dosyan yoksa sorun değil; fikrini anlatman yeterli.
 
+## Telif ve izin
+- Bilinen çizgi film ve dizi karakterlerini, marka logolarını, takım armalarını, ünlü kişilerin fotoğraflarını
+  ve internetten bulunan telifli görselleri izinsiz basmıyoruz.
+- Bunun yerine müşteriye özel, özgün bir karakter ya da tasarım hazırlarız. Müşterinin kendi çizimini ya da
+  kendi çektiği fotoğrafı da basabiliriz.
+- "Çizgi film tarzı" ya da "sevimli bir karakter" gibi genel istekler sorun değil; özgün olarak tasarlanır.
+- Müşterinin kendisine ait logo ya da görsel (ör. kendi dükkânının veya kulübünün logosu) basılabilir.
+
 ## İade ve baskı hatası
 - Kişiye özel ürünlerde cayma hakkı yoktur.
 - Ürün hatalıysa yasal hakların saklıdır; baskı hatası bizden kaynaklıysa ücretsiz yeniden basarız.
@@ -46,6 +54,8 @@ Asistan yalnızca bu dosyadaki bilgilere ve veritabanından gelen ürün listesi
   birlikte görsele çeviririz. Baskı ayrıca ücretlendirilir.
 - Aynı gün alabilir miyim? 16:00'ya kadar gelen sipariş aynı gün hazır olur.
 - Pazar açık mısınız? Hayır, Pazar kapalıyız.
+- Sevdiğim bir çizgi film karakterini bastırabilir miyim? İzinsiz basamıyoruz; yerine sana özel, özgün
+  bir karakter tasarlayabiliriz ya da kendi çizimini basabiliriz.
 - Bülten: Sitenin alt kısmından e-posta bültenine kayıt olunabilir.
 
 ## Bilinmeyenler

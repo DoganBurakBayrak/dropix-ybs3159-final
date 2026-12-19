@@ -101,7 +101,7 @@ class ClientWithFakeServerTests(unittest.TestCase):
         self.assertNotIn("gizli", json.dumps(j))
 
     def test_health(self):
-        self.assertTrue(Client(self.url).health())
+        self.assertTrue(Client(self.url).health()["ok"])
 
     def test_timeout_gives_generic_message(self):
         c = Client(self.url)

@@ -460,12 +460,16 @@ class App:
         root.configure(bg=WHITE)
         self._styles()
 
+        # Sunucu geliştirme modundaysa (FLASK_DEBUG=1) en üstte kırmızı uyarı
+        self.dev_banner = tk.Label(root, text="GELİŞTİRME MODU AÇIK", bg=ERROR, fg=WHITE,
+                                   font=(BODY, 11, "bold"), pady=6)
         header = tk.Frame(root, bg=NAVY, padx=16, pady=10)
         tk.Label(header, text="refresh", bg=NAVY, fg=WHITE, font=(HEAD, 20, "bold")).pack(side="left")
         tk.Label(header, text=" F5 ", bg=ACCENT, fg=BLACK, font=(HEAD, 11, "bold"),
                  highlightthickness=2, highlightbackground=BLACK).pack(side="left", padx=(6, 12), pady=(4, 0))
         tk.Label(header, text="Asistan", bg=NAVY, fg=WHITE, font=(BODY, 13)).pack(side="left", pady=(4, 0))
         header.pack(fill="x")
+        self.header = header
 
         self.tabs = ttk.Notebook(root)
         self.customer = CustomerTab(self.tabs, self)
@@ -546,14 +550,22 @@ class App:
         self.down_msg.configure(text="Bağlanılıyor…")
         self.run(self.customer.client.health, self._health)
 
-    def _health(self, ok):
+    def _health(self, j):
         self.retry_btn.configure(state="normal")
-        if ok is True:
+        ok = isinstance(j, dict) and j.get("ok") is True
+        self.show_dev_banner(ok and j.get("debug") is True)
+        if ok:
             self.down.pack_forget()
             self.tabs.pack(fill="both", expand=True)
         else:
             self.down_msg.configure(text="Sunucuya hâlâ ulaşılamıyor." if self.down.winfo_ismapped() else "")
             self.show_down()
+
+    def show_dev_banner(self, on):
+        if on and not self.dev_banner.winfo_ismapped():
+            self.dev_banner.pack(fill="x", before=self.header)
+        elif not on:
+            self.dev_banner.pack_forget()
 
     def _unexpected(self, *args):
         """Beklenmeyen hata: ayrıntı (dosya yolu, iz) gösterilmez."""
