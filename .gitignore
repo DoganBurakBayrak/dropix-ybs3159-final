@@ -9,11 +9,6 @@ __pycache__/
 # Veritabanı dosyası (schema.sql ve seed betiği repoda)
 database/*.db
 
-# PyInstaller çıktıları
-build/
-dist/
-*.spec
-
 # Kişisel çalışma dosyaları ve ders belgeleri (repoya girmez)
 CLAUDE.md
 hafiza.md

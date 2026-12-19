@@ -1001,6 +1001,8 @@ Ek (commit öncesi):
 - 24 otomatik test geçti.
 - Kullanıcı kontrolü: CRM'deki asistan penceresi ve Kampanya metni yaz sekmesi 390/320 px'te kontrol edildi, taşma yok; taslak oluşturma ve Kampanyalar'a ekleme çalışıyor.
 
+---
+
 ## İSTEM 14-R6 · REFRESH Asistan masaüstü uygulaması (B4)
 **Parça:** Yapay zekâ uygulaması · **Araç:** Claude Code · **Tarih:** 19.12.2026
 
@@ -1027,3 +1029,16 @@ Ek (commit öncesi):
 **Kabul kriterleri:** Uygulama .pyw ile terminal penceresi açmadan açılıyor; pencerede ve görev çubuğunda refresh simgesi görünüyor; iki sekme de çalışıyor; sipariş onayı ve kampanya taslağı butonla çalışıyor; sunucu kapalıyken anlaşılır mesaj ve "Tekrar dene" var; kısayol betiği .venv yoksa da çalışıyor; README güncel.
 
 **Sonuç notu:** Masaüstü uygulaması (`ai-app/src/refresh_asistan.pyw`, F5 simgesi 16/32/48/256 px, kısayol betiği `ai-app/kisayol_olustur.py`) iki sekmeyle çalışıyor; iki sekmenin ayrı, yalnızca bellekte duran oturumu var, böylece yönetici girişi müşterinin bekleyen özetini silmiyor. 41 otomatik test geçti; arayüz üzerinden yapılan iki gerçek Gemini denemesi (fiyat sorusu ve "Bu hafta nasıl geçti?") doğru yanıt verdi.
+
+---
+
+## İSTEM 14-R7 · B4 onayı, veri yenileme ve "bu hafta" özetinin doğrulanması
+**Parça:** Yapay zekâ uygulaması (CRM verisi) · **Araç:** Claude Code · **Tarih:** 19.12.2026
+
+B4 onaylandı. Sonra:
+1. Seed'i tarih vermeden (--end kullanmadan) yeniden çalıştır; gerçek veritabanındaki deneme kayıtlarının silinmesi sorun değil. Ardından check_data.py'yi çalıştır ve sonucu raporla.
+2. Yönetici asistanına giden "bu hafta" özetindeki değerleri (net satış, geçen haftaya göre değişim, tekrar eden müşteri oranı) back-end'den doğrudan hesaplayıp tablo olarak göster. Tekrar eden müşteri oranı yine %0 çıkıyorsa tanımında ya da hesabında hata var demektir; nedenini bul, düzelt, kpi-tanimlari.md'yi güncelle.
+3. .gitignore'daki artık gereksiz PyInstaller satırlarını kaldır.
+Test et, commit et, push etme. Gerçek Gemini denemesi yapma.
+
+**Sonuç notu:** Seed bugüne kadar yeniden üretildi; check_data mantık 21/21 PASS, gerçekçilik 4/4. Seed yalnızca sentetik kayıtları sildiği için deneme kayıtları (R-005563, taslak 14–15) yerinde kaldı. "Bu hafta" (14–19.12) net satış 72.465 TL (geçen haftanın aynı günleri 79.635 TL, %9,0 düşüş), tekrar eden müşteri oranı %4,0 (geçen hafta %9,8). Oran %0 olmadığı için hesap ve kpi-tanimlari.md değiştirilmedi; önceki %0 ve %50 düşüş, verinin eski bir tarihte bitmesinden kaynaklanıyordu. PyInstaller satırları .gitignore'dan kaldırıldı.
