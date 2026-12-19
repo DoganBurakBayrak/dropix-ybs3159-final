@@ -1,40 +1,97 @@
+<p align="center">
+  <img src="website/assets/brand/logo.svg" alt="REFRESH logosu" width="320">
+</p>
+
 # REFRESH · YBS3159 Final Projesi
 
-Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için web sitesi, CRM ve yapay zekâ asistanı.
+Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
 
-> Proje geliştirme aşamasında; bu README parçalar tamamlandıkça güncellenecek.
+## Projenin parçaları
+
+- **Web sitesi:** Altı sayfa ve KVKK metni. Sipariş / tasarım randevusu, Bize Ulaşın ve bülten formları sunucuya kaydedilir.
+- **CRM (`/admin`):** Yalnızca giriş yapan demo hesaplar açabilir. Bugün (KPI'lar ve sipariş durumlarının değiştirildiği üretim panosu), Analiz, Müşteriler ve 360° profil, Segmentler (RFM, kohort), Mesajlar ve Kampanyalar.
+- **REFRESH Asistan:** Gemini ile çalışan asistan. Sitede müşteri asistanı, CRM'de yönetici asistanı ve ikisini birlikte içeren bir masaüstü uygulaması.
+- Üç parça da aynı SQLite veritabanını kullanır: siteden ya da asistandan gelen sipariş, CRM'i yenileyince görünür.
+
+## Bağlantılar
+
+Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan sonra:
+
+- Site: http://localhost:5000
+- CRM: http://localhost:5000/admin
+
+## Ekran görüntüleri
+
+### Ana sayfa (masaüstü)
+![Ana sayfa, masaüstü görünümü](docs/screenshots/ana-sayfa-masaustu.png)
+
+### Ana sayfa (mobil)
+![Ana sayfa, mobil görünüm](docs/screenshots/ana-sayfa-mobil.png)
+
+### CRM · Bugün
+![CRM Bugün ekranı](docs/screenshots/crm-bugun.png)
+
+### CRM · Analiz
+![CRM Analiz ekranı](docs/screenshots/crm-analiz.png)
+
+### Sitedeki REFRESH Asistan
+![Sitedeki REFRESH Asistan penceresi](docs/screenshots/site-asistan.png)
+
+### Masaüstü uygulaması
+![REFRESH Asistan masaüstü uygulaması](docs/screenshots/masaustu-uygulama.png)
+
+### Masaüstü simgesi
+![Masaüstündeki REFRESH Asistan simgesi](docs/screenshots/masaustu-simge.png)
+
+## Kullanılan teknolojiler
+
+- **HTML, CSS, JavaScript (çerçevesiz):** Çok sayfalı site ve CRM ek derleme adımı olmadan çalışsın, her sayfa ayrı bir `.html` dosyası olsun diye.
+- **Python + Flask:** Site, CRM ve API'yi tek bir sunucudan, tek komutla (`python app.py`) sunmak için yeterince küçük ve sade.
+- **SQLite (`sqlite3`):** Kurulum gerektirmeyen tek dosyalık bir veritabanı; site, CRM ve asistan aynı dosyayı paylaşır.
+- **Chart.js:** CRM grafiklerini tek bir JavaScript dosyasıyla, ek araç kurmadan çizmek için.
+- **Gemini API (`google-genai`):** Asistanın sohbeti ve kampanya metni için; anahtar yalnızca sunucuda kullanılır.
+- **python-dotenv:** Anahtar ve şifreleri koddan ayırıp `.env` dosyasından okumak için.
+- **Tkinter:** Masaüstü uygulaması Python'la birlikte gelen bu kütüphaneyle yazıldı, ek paket gerekmez.
+- **smtplib (standart kütüphane):** Bize Ulaşın mesajlarını ve yeni sipariş bildirimlerini Gmail üzerinden stüdyoya göndermek için.
 
 ## Kurulum ve çalıştırma
 
-1. `.env.example` dosyasını kopyalayıp `.env` yapın; `SECRET_KEY` satırına rastgele uzun bir metin yazın.
-   Gmail ve Gemini alanları boş kalabilir; o özellikler atlanır, site ve CRM yine çalışır.
-2. Python 3 kurulu olmalı. Proje klasöründe sanal ortam oluşturun ve etkinleştirin:
+1. **Python 3'ü kurun** (python.org). Kurulumda "Add Python to PATH" seçeneğini işaretleyin.
+2. **Sanal ortamı oluşturun ve bağımlılıkları kurun** (proje klasöründe):
    ```
    python -m venv .venv
    .venv\Scripts\activate
-   ```
-3. Bağımlılıkları kurun:
-   ```
    pip install -r requirements.txt
    ```
-4. Sentetik CRM verisini üretin (sabit seed; siteden gelen gerçek kayıtlara dokunmaz):
+3. **`.env` dosyasını hazırlayın:** `.env.example` dosyasını kopyalayıp adını `.env` yapın. `SECRET_KEY` satırına rastgele uzun bir değer yazın; şu komut bir tane üretir:
+   ```
+   python -c "import secrets; print(secrets.token_hex(32))"
+   ```
+   `SECRET_KEY` boş kalırsa uygulama yine açılır, her başlatmada geçici bir anahtar üretir. Bu durumda sunucu yeniden başlayınca CRM oturumu kapanır.
+4. **Asistan için Gemini anahtarı:** Google AI Studio'dan kendi ücretsiz Gemini API anahtarınızı alıp `.env`'deki `GEMINI_API_KEY` satırına yazın. Anahtar yoksa site ve CRM çalışır, yalnızca asistan "Asistan şu an yanıt veremiyor, lütfen bize ulaşın." der. Asistan internet bağlantısı ister.
+5. **E-posta (isteğe bağlı):** Bize Ulaşın mesajlarının ve yeni siparişlerin stüdyonun mail kutusuna gelmesi için `.env`'deki `GMAIL_USER` (Gmail adresi) ve `GMAIL_APP_PASSWORD` (Gmail uygulama şifresi) satırlarını doldurun. Uygulama şifresi, Google hesabında iki adımlı doğrulama açıkken oluşturulur. Boş kalırsa formlar yine çalışır; mesajlar veritabanına ve CRM'e düşer, yalnızca mail gönderilmez.
+6. **Sentetik veriyi üretin ve kontrol edin:**
    ```
    python database/seed/seed.py
-   ```
-   Bitişten geriye 25 aylık veri üretilir (800 kurgusal müşteri, "Müşteri 0001" biçiminde; açılış ayından sonra karşılaştırılabilir 24 ay). Veri betiğin çalıştığı ana kadar gelir; hiçbir kayıt gelecek tarihli olmaz. Geçmiş bir günle bitirmek için: `python database/seed/seed.py --end 2026-12-14`
-
-   Bu adım CRM demo hesaplarını da oluşturur.
-
-   Veri kalitesini denetlemek için (21 mantık kontrolü PASS / FAIL; 4 gerçekçilik hedefi tutmazsa yalnızca UYARI):
-   ```
    python database/check_data.py
    ```
-   Veri kalitesi kontrolü birkaç dakika sürebilir: yeniden üretilebilirlik kontrolü veriyi bellekte iki kez baştan üretir. Bu üretim veritabanının bellekteki kopyasında yapılır; `refresh.db` ve siteden gelen kayıtlar değişmez.
-5. Sunucuyu başlatın:
+   Seed, betiğin çalıştığı ana kadar 25 aylık veri üretir: 800 kurgusal müşteri, "Müşteri 0001" biçiminde, `is_synthetic = 1`. Siteden gelen kayıtlara dokunmaz ve CRM demo hesaplarını da oluşturur. Geçmiş bir günde bitirmek için: `python database/seed/seed.py --end 2026-12-14`.
+   Veri kalitesi kontrolü 21 mantık kontrolünü (PASS / FAIL) ve 4 gerçekçilik hedefini (tutmazsa yalnızca UYARI) çalıştırır. Birkaç dakika sürebilir; kontrol verinin bellekteki kopyasında yapılır, `refresh.db` değişmez.
+7. **Sunucuyu başlatın:**
    ```
    python app.py
    ```
-6. Tarayıcıda açın: site `http://localhost:5000`, CRM `http://localhost:5000/admin`.
+   Site http://localhost:5000, CRM http://localhost:5000/admin adresinde açılır.
+8. **Masaüstü uygulaması:** Kısayolu bir kez oluşturun:
+   ```
+   python ai-app/kisayol_olustur.py
+   ```
+   Betik masaüstüne refresh simgeli "REFRESH Asistan" kısayolunu koyar. Uygulama sunucuya bağlandığı için önce 7. adımdaki sunucu açık olmalıdır. Sunucu kapalıysa pencerede "Önce sunucuyu başlatın: python app.py" mesajı ve "Tekrar dene" butonu görünür.
+
+Otomatik testler (Gemini taklit edilir, kota harcanmaz, geçici veritabanında çalışır):
+```
+python -m unittest discover -s ai-app/tests -v
+```
 
 ## CRM demo hesapları
 
@@ -49,40 +106,45 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 
 ## REFRESH Asistan
 
-Çekirdek `ai-app/src/refresh_ai/` içinde; Gemini yalnızca sunucudan çağrılır. Ayrıntılar: `docs/mimari.md`.
+Çekirdek `ai-app/src/refresh_ai/` içinde; Gemini yalnızca sunucudan çağrılır. Ayrıntılar: [`docs/mimari.md`](docs/mimari.md).
 
-- `.env`'de `GEMINI_API_KEY` yoksa asistan "Asistan şu an yanıt veremiyor, lütfen bize ulaşın." der; site ve CRM yine çalışır.
-- Model `GEMINI_MODEL` ile değiştirilebilir; boşsa `gemini-3.5-flash-lite`.
-- Yönetici asistanı (CRM'de sağ alttaki "Asistan"): yalnızca yönetici ve pazarlama rolü. Gemini'ye yalnızca toplu CRM değerleri gider. Kampanya metni penceredeki "Kampanya metni yaz" bölümünden üretilir, düzenlenebilir ve yalnızca "Taslak olarak kaydet" butonuyla Kampanyalar ekranına taslak olarak yazılır (gönderim yapılmaz).
-- Müşteri asistanı siparişi kendisi kaydetmez: özeti ve toplamı gösterir; kayıt yalnızca ayrı onay isteğiyle (`POST /api/assistant/customer/confirm`, KVKK onayı zorunlu) yapılır.
-- Otomatik testler (Gemini taklit edilir, kota harcamaz, geçici veritabanında çalışır; masaüstü istemcisi ve kısayol betiği dahil):
-  `python -m unittest discover -s ai-app/tests -v`
+- **Müşteri asistanı** (sitenin her sayfasında sağ alttaki "REFRESH Asistan"): Ürün, fiyat, saat ve teslim sorularını bilgi dosyası (`ai-app/knowledge/`) ve veritabanındaki ürün listesiyle yanıtlar. Bilmediği bir şeyde "Bunu bilmiyorum, en doğrusu bize ulaşman." der. Fikri dinleyip ürün ve tasarım yönü önerir, sipariş özetini hazırlar.
+- **Sipariş kaydı:** Asistan siparişi kendisi kaydetmez. Özeti ve toplamı gösterir; kayıt ancak kullanıcı KVKK kutucuğunu işaretleyip "Onayla"ya basınca yapılır ve sipariş CRM'e düşer.
+- **Yönetici asistanı** (CRM'de sağ alttaki "Asistan"; yalnızca yönetici ve pazarlama rolü): CRM'in toplu değerlerini yorumlar. "Kampanya metni yaz" bölümünde seçilen segment için SMS ve e-posta metni hazırlar; metin düzenlenebilir ve yalnızca "Taslak olarak kaydet" butonuyla Kampanyalar ekranına taslak olarak yazılır (gönderim yapılmaz).
+- Model `.env`'deki `GEMINI_MODEL` ile değiştirilebilir; boşsa `gemini-3.5-flash-lite`.
 
 ### Masaüstü uygulaması
 
-REFRESH Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinter uygulaması olarak da çalışır. Uygulama Flask sunucusuna bağlanır. Ek paket gerekmez, yalnızca Python'un standart kütüphanesini kullanır. `.exe` paketi yoktur: sunucu zaten Python gerektirdiği için `.pyw` başlatıcısı ve masaüstü kısayolu kullanılır.
+REFRESH Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinter uygulaması olarak da çalışır. `.exe` paketi yoktur: sunucu zaten Python gerektirdiği için `.pyw` başlatıcısı ve masaüstü kısayolu kullanılır. `.pyw` uzantısı sayesinde terminal penceresi açılmaz. Kısayolsuz açmak için: `pythonw ai-app/src/refresh_asistan.pyw`.
 
-1. Yukarıdaki kurulumu yapın ve sunucuyu başlatın: `python app.py`. Uygulama sunucu açıkken çalışır. Sunucu kapalıysa pencerede "Önce sunucuyu başlatın: python app.py" mesajı ve "Tekrar dene" butonu görünür.
-2. Masaüstü kısayolunu bir kez oluşturun (proje klasöründe):
-   ```
-   python ai-app/kisayol_olustur.py
-   ```
-   Betik masaüstüne refresh simgeli "REFRESH Asistan" kısayolunu koyar. Önce projenin `.venv` klasöründeki `pythonw`'yi arar; yoksa bilgisayardaki Python'u kullanır. Kısayolu Windows'un kendi aracı (PowerShell) oluşturur.
-3. Kısayola çift tıklayın. `.pyw` uzantısı sayesinde terminal penceresi açılmaz. Kısayolsuz açmak için: `pythonw ai-app/src/refresh_asistan.pyw`
+- **Müşteri** sekmesi sitedeki asistanla aynıdır: sipariş özeti gelince KVKK kutucuğu ve "Onayla" butonu çıkar, kutucuk işaretlenmeden buton pasiftir.
+- **Yönetici** sekmesinde CRM demo hesabıyla (yönetici ya da pazarlama) giriş yapılır; "Sohbet" ve "Kampanya metni yaz" bölümleri vardır.
+- Oturum yalnızca uygulama açıkken bellekte tutulur, şifre diske yazılmaz.
+- Simge: `ai-app/assets/refresh.ico` (16, 32, 48, 256 px); `python ai-app/assets/make_icon.py` ile yeniden üretilebilir.
 
-- **Müşteri** sekmesi sitedeki asistanla aynıdır. Sipariş özeti gelince KVKK kutucuğu ve "Onayla" butonu çıkar; kutucuk işaretlenmeden buton pasiftir.
-- **Yönetici** sekmesinde CRM demo hesabıyla (yönetici ya da pazarlama) giriş yapılır. "Sohbet" ve "Kampanya metni yaz" bölümleri vardır; taslak yalnızca "Taslak olarak kaydet" butonuyla kaydedilir.
-- Oturum çerezi yalnızca bellekte tutulur ve uygulama kapanınca silinir. Şifre ve çerez diske yazılmaz.
-- Pencere ve görev çubuğu simgesi `ai-app/assets/refresh.ico` (16, 32, 48, 256 px). Bu dosya `python ai-app/assets/make_icon.py` ile yeniden üretilebilir.
+## Proje yapısı
 
-<!-- Ekran görüntüleri: docs/screenshots/masaustu-simge.png ve docs/screenshots/masaustu-uygulama.png -->
-![Masaüstündeki REFRESH Asistan simgesi](docs/screenshots/masaustu-simge.png)
-
-![REFRESH Asistan masaüstü uygulaması](docs/screenshots/masaustu-uygulama.png)
+| Klasör | İçerik |
+|---|---|
+| `website/` | Site sayfaları, `css/` (tek token dosyası `tokens.css` dahil), `js/`, `assets/` (logo, görseller) |
+| `backend/` | Flask API (`api/`: formlar, CRM, asistan uç noktaları) ve servisler (`services/`: doğrulama, sipariş, e-posta, segmentler) |
+| `crm/` | CRM paneli (`/admin`): sayfalar, `js/` ekran modülleri, `vendor/` Chart.js |
+| `database/` | `schema.sql`, `seed/seed.py` (sabit seed'li sentetik veri), `check_data.py` (veri kalitesi), [`er-diagram.md`](database/er-diagram.md) |
+| `ai-app/` | `src/` (asistan çekirdeği `refresh_ai/`, masaüstü uygulaması `refresh_desktop/`), `knowledge/` (bilgi dosyası), `prompts/` (sistem istemleri ve CO-STAR istemleri), `assets/` (simge), `tests/` |
+| `docs/` | [`istem-kitapcigi.md`](docs/istem-kitapcigi.md) (bütün CO-STAR istemleri), [`kpi-tanimlari.md`](docs/kpi-tanimlari.md), [`mimari.md`](docs/mimari.md), `screenshots/` |
+| `app.py` | Sunucu: site `/`, CRM `/admin`, API `/api` |
 
 ## Üçüncü taraf kütüphaneler
 
 | Kütüphane | Sürüm | Lisans | Yer |
 |---|---|---|---|
+| Flask | 3.1.3 | BSD-3-Clause | `requirements.txt`; sunucu |
+| python-dotenv | 1.2.4 | BSD-3-Clause | `requirements.txt`; `.env` okuma |
 | google-genai (Google GenAI Python SDK) | 3.11.1 | Apache-2.0 | `requirements.txt`; yalnızca sunucuda Gemini çağrısı için |
 | Chart.js | 4.6.3 | MIT (`crm/vendor/LICENSE`) | `crm/vendor/chart.umd.min.js`; yalnızca sondaki kaynak haritası (source map) satırı silindi |
+
+## Ekip
+
+- **@DoganBurakBayrak** · Tasarım, geliştirme ve test (tek kişilik proje)
+
+Proje Claude Code ile, CO-STAR istemleriyle geliştirildi; bütün istemler sırasıyla [`docs/istem-kitapcigi.md`](docs/istem-kitapcigi.md) dosyasında.

@@ -1066,3 +1066,41 @@ Test et, commit et, push etme. Gerçek Gemini denemesi yapma.
 **Kabul kriterleri:** Telifli karakter isteğinde asistan basamayacağımızı söyleyip özgün tasarım öneriyor; asistan tarih biçimi istemiyor; "yarın" gibi ifadeler doğru tarihe çevriliyor; Pazar ve geçmiş tarih anlaşılır biçimde reddediliyor; özetteki tarih okunur.
 
 **Sonuç notu:** Telif kuralı bilgi dosyasına ve müşteri istemine eklendi; tarihleri artık `ai-app/src/refresh_ai/dates.py` çeviriyor ve özet "21 Aralık 2026, Pazartesi" gibi görünüyor. Gerçek denemelerde asistan çizgi film karakteri isteğinde özgün tasarım önerdi (yanıt istemdeki örneğe çok yakın), Cumartesi günü yazılan "yarın"ı Pazar diye reddedip başka gün istedi ve "pazartesi" ile akış tamamlandı; deneme siparişi ve müşteri kaydı silindi. Ek: İsteme "örnek soru-cevapları kelimesi kelimesine tekrarlama" kuralı eklendi; "Sevdiğim bir anime karakterini kupaya bastırmak istiyorum" denemesinde asistan kuralı korudu (izinsiz basamayız, özgün karakter, kendi çizimi ya da fotoğrafı) ve örnekten farklı cümlelerle yanıt verdi.
+
+---
+
+## İSTEM 15 · README'nin tamamlanması
+**Parça:** Repo ve belgeler · **Araç:** Claude Code · **Tarih:** 19.12.2026
+
+**C — Context (Bağlam):** REFRESH'in web sitesi, CRM'i ve yapay zekâ asistanı (site, CRM ve masaüstü uygulaması) tamamlandı. Hoca repoyu açtığında projeyi, çalıştırma adımlarını ve ekran görüntülerini README'den anlayabilmeli. Proje yerelde çalışıyor.
+
+**O — Objective (Amaç):** README.md'yi, şartlardaki maddeleri karşılayan, düzenli ve okunur bir proje tanıtım sayfası haline getirmek.
+
+**S — Style (Biçim ve kapsam):**
+1. Başlık bölümü: REFRESH logosu (repodaki mevcut logo dosyasıyla) ve tek cümlelik tanım: Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
+2. Bağlantılar: Projenin yerelde çalıştığı açıklaması; yerelde site (localhost:5000) ve CRM (localhost:5000/admin) adresleri.
+3. Ekran görüntüleri: docs/screenshots/ altında şu dosya adlarıyla yer ayır ve başlıklarıyla göster: ana-sayfa-masaustu.png, ana-sayfa-mobil.png, crm-bugun.png, crm-analiz.png, site-asistan.png, masaustu-uygulama.png, masaustu-simge.png.
+4. Kullanılan teknolojiler: Her biri için neden seçildiğini anlatan birer cümle (HTML/CSS/JS, Python + Flask, SQLite, Chart.js, Gemini API, Tkinter ve projede kullanılan diğer kütüphaneler). Mevcut kütüphane ve lisans tablosu kalsın.
+5. Çalıştırma adımları (1, 2, 3 diye):
+   - Python kurulumu
+   - Sanal ortam oluşturma ve pip install -r requirements.txt
+   - .env.example dosyasını .env olarak kopyalama
+   - Asistan için kendi ücretsiz Gemini anahtarını alıp .env'ye ekleme (anahtar yoksa site ve CRM çalışır, yalnızca asistan yanıt vermez; asistan internet bağlantısı ister)
+   - İsteğe bağlı Gmail uygulama şifresi (yoksa mesajlar CRM'e düşer, mail gönderilmez)
+   - Seed ve veri kalitesi kontrolü
+   - python app.py ile başlatma
+   - Masaüstü uygulaması için kısayol betiği ve sunucunun açık olması gerektiği
+6. Demo hesaplar: Dört rolün demo hesapları ve hangi ekranları gördükleri tablo halinde, "yalnızca demo hesaplar" notuyla.
+7. Proje yapısı: Klasörlerin kısa açıklaması; docs/istem-kitapcigi.md, docs/kpi-tanimlari.md, docs/mimari.md ve database/er-diagram.md bağlantıları.
+8. Ekip: "@DoganBurakBayrak · Tasarım, geliştirme ve test (tek kişilik proje)". Projenin Claude Code ile, CO-STAR istemleriyle geliştirildiğini ve istemlerin kitapçıkta olduğunu tek cümleyle belirt.
+9. Dil: Türkçe, sade, başlıklar düzenli; projede olmayan hiçbir özelliği varmış gibi yazma.
+
+**T — Tone (Üslup):** Açık ve düzenli teknik belge yazan deneyimli bir geliştirici gibi.
+
+**A — Audience (Kitle):** Projeyi değerlendirecek hoca ve repoyu inceleyen herkes.
+
+**R — Response (Çıktı):** Güncellenmiş README.md.
+
+**Kabul kriterleri:** README'de ad, logo ve tanım; yerel bağlantılar; ekran görüntüsü yerleri; teknolojiler ve nedenleri; çalıştırma adımları; demo hesaplar ve ekip bölümü var; projede olmayan bir özellik anlatılmıyor.
+
+**Sonuç notu:** README; logo ve tanım, parçalar, yerel bağlantılar, yedi ekran görüntüsü yeri, teknolojiler ve nedenleri, 8 adımlı kurulum, demo hesaplar, asistan, proje yapısı, kütüphane tablosu (Flask ve python-dotenv eklendi) ve ekip bölümleriyle yeniden yazıldı. Yazılanlar kodla karşılaştırıldı; ayrı bir "Siparişler" ekranı olmadığı için sipariş durumunun Bugün ekranındaki üretim panosundan değiştirildiği yazıldı.

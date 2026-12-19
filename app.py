@@ -32,8 +32,8 @@ app = Flask(__name__, static_folder=None)
 # Geliştirme modu yalnızca .env'de FLASK_DEBUG=1 ise: kod değişince sunucu kendini yeniden başlatır.
 # Sunumda ve teslimde 0 kalır (hata sayfası ayrıntı göstermez).
 app.config["DEV_MODE"] = os.getenv("FLASK_DEBUG", "0") == "1"
-# .env'de SECRET_KEY yoksa her açılışta geçici bir anahtar üretilir
-app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or os.urandom(32).hex()
+# .env'de SECRET_KEY yoksa ya da boşsa her açılışta geçici bir anahtar üretilir (oturumlar yeniden başlatınca düşer)
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "").strip() or os.urandom(32).hex()
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # form istekleri küçük olmalı
 # Oturum çerezi: JavaScript okuyamaz, başka siteden gelen isteklerde gönderilmez, 8 saat geçerli
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",

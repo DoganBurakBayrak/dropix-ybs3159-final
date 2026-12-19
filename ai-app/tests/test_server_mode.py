@@ -57,5 +57,32 @@ class DevBannerTests(unittest.TestCase):
             self.assertEqual(self.c.get("/api/health").get_json(), {"ok": True, "debug": flag})
 
 
+class SecretKeyTests(unittest.TestCase):
+    """SECRET_KEY boşsa ya da yoksa uygulama çökmez; geçici rastgele bir anahtarla çalışır."""
+
+    def load_app(self, env):
+        with mock.patch.dict(os.environ, env), mock.patch("dotenv.load_dotenv"):
+            if "SECRET_KEY" not in env:
+                os.environ.pop("SECRET_KEY", None)
+            return runpy.run_path(str(ROOT / "app.py"), run_name="app_secret_test")["app"]
+
+    def test_empty_or_missing_key_gets_temporary_key(self):
+        keys = []
+        for env in ({"SECRET_KEY": ""}, {"SECRET_KEY": "   "}, {}):
+            new_app = self.load_app(env)
+            key = new_app.config["SECRET_KEY"]
+            self.assertEqual(len(key), 64, env)
+            keys.append(key)
+            client = new_app.test_client()
+            with client.session_transaction() as s:   # imzalı oturum çerezi bu anahtarla çalışmalı
+                s["deneme"] = 1
+            self.assertEqual(client.get("/api/health").status_code, 200)
+        self.assertEqual(len(set(keys)), 3)   # her açılışta farklı
+
+    def test_given_key_is_used(self):
+        self.assertEqual(self.load_app({"SECRET_KEY": "sabit-deneme-anahtari"}).config["SECRET_KEY"],
+                         "sabit-deneme-anahtari")
+
+
 if __name__ == "__main__":
     unittest.main()
