@@ -182,5 +182,32 @@ class MigrationTests(unittest.TestCase):
         conn.close()
 
 
+class ReturningRateTests(unittest.TestCase):
+    """Geri dönen müşteri oranı: dönemde alanlardan dönem başından önce de teslim edilmiş siparişi olanların payı."""
+
+    def test_returning_rate(self):
+        from datetime import date
+        conn = sqlite3.connect(":memory:")
+        conn.execute("CREATE TABLE orders (customer_id INTEGER, order_date TEXT, order_status TEXT)")
+        conn.executemany("INSERT INTO orders VALUES (?, ?, ?)", [
+            (1, "2026-11-01 10:00:00", "teslim_edildi"), (1, "2026-12-15 11:00:00", "teslim_edildi"),  # geri dönen
+            (2, "2026-12-15 12:00:00", "teslim_edildi"), (2, "2026-12-16 12:00:00", "teslim_edildi"),  # yeni (2 sipariş)
+            (3, "2026-11-01 10:00:00", "iptal"), (3, "2026-12-16 10:00:00", "teslim_edildi"),          # önceki iptal: sayılmaz
+            (4, "2026-11-01 10:00:00", "teslim_edildi"), (4, "2026-12-17 10:00:00", "iptal"),          # dönemde alıcı değil
+        ])
+        self.assertEqual(admin_ai.returning_rate(conn, date(2026, 12, 14), date(2026, 12, 19)), 33.3)
+        self.assertIsNone(admin_ai.returning_rate(conn, date(2026, 1, 1), date(2026, 1, 7)))
+        conn.close()
+
+    def test_snapshot_uses_returning_rate(self):
+        conn = db.get_connection()
+        try:
+            text = admin_ai.crm_snapshot(conn)
+        finally:
+            conn.close()
+        self.assertIn("Geri dönen müşteri oranı", text)
+        self.assertNotIn("Tekrar eden müşteri oranı", text)
+
+
 if __name__ == "__main__":
     unittest.main()

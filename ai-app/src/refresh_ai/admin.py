@@ -41,6 +41,20 @@ def _change(now, before):
     return "değişmedi" if ch == 0 else f"{_pct(abs(ch))} {'artış' if ch > 0 else 'düşüş'}"
 
 
+def returning_rate(conn, start, end):
+    """Geri dönen müşteri oranı (kpi-tanimlari.md): dönemde geçerli siparişi olan müşterilerden,
+    dönem başından önce de geçerli siparişi olanların yüzdesi. Alıcı yoksa None."""
+    s, e = start.isoformat(), end.isoformat()
+    buyers, back = conn.execute("""
+        SELECT COUNT(*), COALESCE(SUM(EXISTS (
+                   SELECT 1 FROM orders p WHERE p.customer_id = b.customer_id
+                      AND p.order_status = 'teslim_edildi' AND date(p.order_date) < ?)), 0)
+          FROM (SELECT DISTINCT customer_id FROM orders
+                 WHERE order_status = 'teslim_edildi' AND date(order_date) BETWEEN ? AND ?) b""",
+                                (s, s, e)).fetchone()
+    return round(100 * back / buyers, 1) if buyers else None
+
+
 def crm_snapshot(conn, today=None):
     """CRM'in toplu özeti (metin). Kişisel veri içermez."""
     today = today or date.today()
@@ -64,7 +78,8 @@ def crm_snapshot(conn, today=None):
         f"- Geçerli sipariş: {this['orders']} (geçen hafta {prev['orders']}, değişim {_change(this['orders'], prev['orders'])})",
         f"- Ortalama sepet: {_tl(this['aov_kurus'])} (geçen hafta {_tl(prev['aov_kurus'])})",
         f"- Yeni müşteri (ilk teslim edilen siparişi bu hafta): {this['new_customers']} (geçen hafta {prev['new_customers']})",
-        f"- Tekrar eden müşteri oranı: {_pct(this['repeat_rate'])} (geçen hafta {_pct(prev['repeat_rate'])})",
+        f"- Geri dönen müşteri oranı (bu hafta sipariş verenlerden daha önce de sipariş vermiş olanlar): "
+        f"{_pct(returning_rate(conn, week_start, today))} (geçen hafta {_pct(returning_rate(conn, prev_start, prev_end))})",
         "- Bu hafta verilen siparişlerin durumu: "
         + (", ".join(f"{STATUS_LABELS[k]} {week_status[k]}" for k in STATUS_LABELS if k in week_status) or "sipariş yok"),
         "\n## Bugün ve açık işler (CRM Bugün ekranıyla aynı)",
