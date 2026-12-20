@@ -1240,28 +1240,32 @@ Projeyi GitHub'da inceleyen kişiler.
 
 ---
 
-## İSTEM 22 · İstem kitapçığının şablona göre denetlenmesi
+## İSTEM 22 · İstem kitapçığının şablona göre denetimi
 **Parça:** Repo ve belgeler · **Araç:** Claude Code · **Tarih:** 20.12.2026
 
-**C — Context (Bağlam):** İstem kitapçığındaki (docs/istem-kitapcigi.md) her istemde şu parçalar olmalı: başlık (İSTEM NN · başlık), Parça / Araç / Tarih satırı, C·O·S·T·A·R bölümlerinin altısı, "Kabul kriterleri: Sonucun doğru olduğunu nasıl kontrol ettim?" satırı ve "Sonuç notu: İlk denemede ne oldu, neyi düzelttim? (1–2 cümle)" satırı. Son istemlerde kabul kriterleri yok, sonuç notları uzun.
+**C — Context (Bağlam):**
+REFRESH projesinin bütün istemleri docs/istem-kitapcigi.md dosyasında tutuluyor. Ders şablonuna göre her istem şu parçalardan oluşmalı: başlık satırı (İSTEM NN · başlık), Parça / Araç / Tarih satırı, C·O·S·T·A·R bölümlerinin altısı, "Kabul kriterleri: Sonucun doğru olduğunu nasıl kontrol ettim?" satırı ve "Sonuç notu: İlk denemede ne oldu, neyi düzelttim? (1–2 cümle)" satırı. Son eklenen istemlerde "Kabul kriterleri" satırı yok ve sonuç notları 1–2 cümleden uzun.
 
 **O — Objective (Amaç):**
-1. Bütün istemleri denetle; eksik ya da biçimi farklı parçaları listele (başlık, Parça / Araç / Tarih, C–R, Kabul kriterleri, Sonuç notu, numara sırası ve -R numaraları).
-2. Eksik kabul kriterlerini yalnızca gerçekten yapılmış ve kanıtı olan kontrollerle ekle (testler, check_data, ekran kontrolleri, mevcut notlar ve commit geçmişi); kanıtı olmayanları ayrıca listele.
-3. 1–2 cümleyi aşan sonuç notlarını şablondaki soruya göre kısalt; sayılar doğru kalsın, yeni bilgi eklenmesin.
-4. C–R metinlerini değiştirme.
+1. Kitapçıktaki bütün istemleri şablona göre denetle; her istem için eksik ya da biçime uymayan parçaları listele (başlık, Parça/Araç/Tarih, C–R bölümleri, Kabul kriterleri, Sonuç notu, numaralandırma sırası ve -R düzeltme numaraları).
+2. Eksik "Kabul kriterleri" satırlarını ekle. Yalnızca gerçekten yapılmış kontrolleri yaz (otomatik testler, check_data.py sonuçları, ekranda yapılan kontroller, mevcut sonuç notlarında ve commit geçmişinde geçen doğrulamalar). Kanıtı olmayan bir kontrolü yazma; kanıt bulunamayan istemleri raporda ayrıca listele.
+3. 1–2 cümleyi aşan sonuç notlarını şablondaki soruya göre kısalt: ilk denemede ne oldu, neyi düzelttin. Sayılar ve sonuçlar doğru kalsın, yeni bilgi eklenmesin.
+4. İstemlerin C, O, S, T, A, R bölümlerinin metnini değiştirme; bunlar kullanıldıkları haliyle kayıtlıdır.
 
-**S — Style (Biçim):** Şablonun sırası ve başlık biçimi korunur; Markdown yapısı bozulmaz.
+**S — Style (Biçim):**
+Şablonun sırası ve başlık biçimi korunur; Markdown düzeni bozulmaz.
 
-**T — Tone (Üslup):** Deneyimli bir teknik editör ve dokümantasyon uzmanı gibi; kısa, kesin ve kanıta dayalı.
+**T — Tone (Üslup):**
+Deneyimli bir teknik editör ve yazılım dokümantasyonu uzmanı gibi davran: kısa, kesin ve yalnızca kanıta dayanan ifadeler kullan.
 
-**A — Audience (Kitle):** Kitapçığı istem istem inceleyecek okuyucular.
+**A — Audience (Kitle):**
+Kitapçığı istem istem inceleyecek okuyucular.
 
 **R — Response (Çıktı):**
-- İstem bazında denetim tablosu.
-- Eklenen kabul kriterleri ve kısaltılan notların listesi (önce/sonra, kısaca).
-- Kanıtı olmayan istemler.
+- İstem bazında denetim tablosu: istem numarası, eksik ya da düzeltilen parçalar.
+- Eklenen "Kabul kriterleri" satırlarının ve kısaltılan sonuç notlarının listesi (önce/sonra, kısaca).
+- Kanıt bulunamadığı için kabul kriteri yazılamayan istemler.
 
 **Kabul kriterleri:** Betikle sayıldı: her istemde başlık, Parça / Araç / Tarih satırı, Kabul kriterleri ve en fazla 2 cümlelik Sonuç notu var; C·O·S·T·A·R bölümleri, bilerek düz metin olan 14-R1, 14-R2, 14-R7 ve 16 dışında hepsinde var. Kabul kriterleri yalnızca test, check_data, ekran kontrolü ya da kod incelemesine dayanıyor; ekranda görülmeyen kontrollerde yöntem yazıyor; Markdown başlık yapısı bozulmadı.
 
-**Sonuç notu:** İlk denetimde 9 istemde kabul kriteri yoktu, 32 sonuç notu 2 cümleyi aşıyordu ve 17–21'in etiketleri şablondan farklıydı; eksik kriterler kanıtlı kontrollerle tamamlandı, notlar kısaltıldı, etiketler şablon biçimine çevrildi. İstem 14'ün notundaki "5 denemenin 5'i de geçti" ifadesi İstem 14-R1'deki 5a sonucuyla çeliştiği için düzeltildi.
+**Sonuç notu:** İlk denetimde 9 istemde kabul kriteri yoktu, 32 sonuç notu 2 cümleyi aşıyordu ve 17–21'in etiketleri şablondan farklıydı; eksik kriterler kanıtlı kontrollerle tamamlandı, notlar kısaltıldı, etiketler şablon biçimine çevrildi ve İstem 14'ün notundaki "5 denemenin 5'i de geçti" çelişkisi düzeltildi. Ayrıca bazı istemlerin C–R bölümlerinden ürünü etkilemeyen iş akışı talimatları (commit, push gibi) çıkarıldı.
