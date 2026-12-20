@@ -1,9 +1,11 @@
 """CRM müşteri uç noktaları: liste (arama, filtre, sıralama), 360° profil, ekleme, düzenleme, not."""
 import sqlite3
+from datetime import date
 
 from flask import jsonify, request
 
 from backend.api.admin import bp, screen
+from backend.api.crm_messages import EMAIL_MATCH
 from backend.db import get_connection
 from backend.services import validation as v
 from backend.services.segments import LINE_TOTAL, SEGMENTS, customer_metrics
@@ -78,9 +80,11 @@ def customer_profile(cid):
                       FROM order_items i JOIN products p USING (product_id) WHERE i.order_id = o.order_id) AS items,
                    (SELECT COALESCE(SUM({LINE_TOTAL}), 0) FROM order_items i WHERE i.order_id = o.order_id) AS total_kurus
               FROM orders o WHERE o.customer_id = ? ORDER BY o.order_date DESC""", (cid,)).fetchall()
-        tickets = conn.execute("""
+        # Bağlı mesajlar ve e-postası bu müşteriyle eşleşen bağlanmamış mesajlar (Mesajlar ekranıyla aynı kural)
+        tickets = conn.execute(f"""
             SELECT ticket_id, created_at, subject, message, category, status, assigned_to, source
-              FROM tickets WHERE customer_id = ? ORDER BY created_at DESC""", (cid,)).fetchall()
+              FROM tickets t WHERE t.customer_id = ? OR (t.customer_id IS NULL AND {EMAIL_MATCH} = ?)
+             ORDER BY created_at DESC""", (cid, cid)).fetchall()
         notes = conn.execute("""
             SELECT interaction_id, interaction_date, channel, interaction_type, notes
               FROM interactions WHERE customer_id = ? ORDER BY interaction_date DESC, interaction_id DESC""",
@@ -96,7 +100,7 @@ def customer_profile(cid):
              WHERE e.customer_id = ? GROUP BY k.campaign_id ORDER BY sent DESC""", (cid,)).fetchall()
     finally:
         conn.close()
-    return jsonify(ok=True, customer=m[0], orders=[dict(r) for r in orders], tickets=[dict(r) for r in tickets],
+    return jsonify(ok=True, customer=m[0], today=date.today().isoformat(), orders=[dict(r) for r in orders], tickets=[dict(r) for r in tickets],
                    notes=[dict(r) for r in notes], consents=[dict(r) for r in consents],
                    campaigns=[dict(r) for r in campaigns])
 

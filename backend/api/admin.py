@@ -153,6 +153,10 @@ def _today_kpis(conn, today):
         "pending": q("SELECT COUNT(*) FROM orders WHERE order_status IN ('beklemede', 'onaylandi', 'hazir')"),
         "pending_due": q("""SELECT COUNT(*) FROM orders
                              WHERE order_status IN ('beklemede', 'onaylandi', 'hazir') AND due_date <= ?""", t),
+        "pending_today": q("""SELECT COUNT(*) FROM orders
+                               WHERE order_status IN ('beklemede', 'onaylandi', 'hazir') AND due_date = ?""", t),
+        "pending_overdue": q("""SELECT COUNT(*) FROM orders
+                                 WHERE order_status IN ('beklemede', 'onaylandi', 'hazir') AND due_date < ?""", t),
         "same_day_rate": round(100 * same_day_ok / same_day_total, 1) if same_day_total else None,
         "same_day_base": same_day_total,
         "new_customers_week": q("SELECT COUNT(*) FROM customers WHERE date(created_at) BETWEEN ? AND ?",

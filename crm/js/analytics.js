@@ -87,29 +87,30 @@
   }
 
   // ---------- KPI'lar ----------
-  function change(cur, prev, isRate) {
+  function change(cur, prev, isRate, vs) {
     if (cur == null || prev == null || (!isRate && !prev)) return '<p class="kpi__hint">Önceki dönemde veri yok</p>';
     var diff = isRate ? cur - prev : 100 * (cur - prev) / prev;
     var sign = diff > 0 ? "▲" : diff < 0 ? "▼" : "■";
     // Yüzde değişim Türkçe biçimde (+%95,4 / −%3,2); puan değişimi olduğu gibi (+6,5 puan)
     var txt = isRate ? (diff > 0 ? "+" : "") + diff.toFixed(1).replace(".", ",") + " puan"
       : (diff > 0 ? "+" : diff < 0 ? "−" : "") + "%" + Math.abs(diff).toFixed(1).replace(".", ",");
-    return '<p class="kpi__hint">' + sign + " " + txt + " önceki döneme göre</p>";
+    return '<p class="kpi__hint">' + sign + " " + txt + " " + (vs || "önceki döneme göre") + "</p>";
   }
   function kpiCards(d) {
     var k = d.kpis, p = d.previous;
+    var vs = p.last_year ? "geçen yıla göre" : "önceki döneme göre";
     var card = function (label, value, ch, hint) {
       return '<article class="panel kpi"><p class="kpi__label">' + label + '</p><p class="kpi__value">' + value + "</p>" + ch +
         (hint ? '<p class="kpi__hint">' + hint + "</p>" : "") + "</article>";
     };
     return '<section class="kpis kpis--fit" aria-label="Dönem göstergeleri">' +
-      card("Net satış", tlWhole(k.net_kurus), change(k.net_kurus, p.net_kurus)) +
-      card("Teslim edilen sipariş", CRM.number(k.orders), change(k.orders, p.orders)) +
-      card("Ortalama sipariş", k.aov_kurus == null ? "—" : tl(k.aov_kurus), change(k.aov_kurus, p.aov_kurus)) +
-      card("Yeni müşteri", CRM.number(k.new_customers), change(k.new_customers, p.new_customers), "İlk siparişi bu dönemde") +
-      card("Tekrar satın alma", k.repeat_rate == null ? "—" : "%" + String(k.repeat_rate).replace(".", ","), change(k.repeat_rate, p.repeat_rate, true), "Dönemde 2+ sipariş verenler") +
+      card("Net satış", tlWhole(k.net_kurus), change(k.net_kurus, p.net_kurus, false, vs)) +
+      card("Teslim edilen sipariş", CRM.number(k.orders), change(k.orders, p.orders, false, vs)) +
+      card("Ortalama sipariş", k.aov_kurus == null ? "—" : tl(k.aov_kurus), change(k.aov_kurus, p.aov_kurus, false, vs)) +
+      card("Yeni müşteri", CRM.number(k.new_customers), change(k.new_customers, p.new_customers, false, vs), "İlk siparişi bu dönemde") +
+      card("Tekrar satın alma", k.repeat_rate == null ? "—" : "%" + String(k.repeat_rate).replace(".", ","), change(k.repeat_rate, p.repeat_rate, true, vs), "Dönemde 2+ sipariş verenler") +
       "</section>" +
-      '<p class="view__intro">Karşılaştırma dönemi: ' + CRM.date(p.start) + " – " + CRM.date(p.end) + ". İptaller ve ücretsiz yeniden basımlar satışa girmez.</p>";
+      '<p class="view__intro">Karşılaştırma dönemi' + (p.last_year ? " (geçen yılın aynı tarihleri)" : "") + ": " + CRM.date(p.start) + " – " + CRM.date(p.end) + ". İptaller ve ücretsiz yeniden basımlar satışa girmez.</p>";
   }
 
   // ---------- Grafik kartları ----------
@@ -365,7 +366,7 @@
     if (!body) return;
     destroyCharts();
     CRM.loading(body);
-    CRM.api("/api/admin/analytics?from=" + range.from + "&to=" + range.to).then(function (d) {
+    CRM.api("/api/admin/analytics?from=" + range.from + "&to=" + range.to + (range.preset === "yil" ? "&compare=gecen_yil" : "")).then(function (d) {
       if (typeof Chart === "undefined") throw new Error("Grafik kütüphanesi yüklenemedi.");
       draw(body, d);
     }).catch(function (err) { CRM.error(body, err, load); });

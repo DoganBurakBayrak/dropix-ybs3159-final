@@ -31,7 +31,7 @@
   function item(t) {
     var who = t.customer_id ?
       (CRM.screens.indexOf("musteriler") > -1 ? '<a href="#musteriler/' + t.customer_id + '">' + CRM.esc(t.customer_name) + "</a>" : CRM.esc(t.customer_name)) :
-      CRM.esc(t.sender_name || "Adsız");
+      CRM.esc(t.sender_name || "Adsız") + ' <span class="badge badge--muted">müşteri kaydı yok</span>';
     return '<li class="panel msg' + (t.priority === "yuksek" && t.status !== "cozuldu" ? " msg--urgent" : "") + '" data-ticket="' + t.ticket_id + '">' +
       '<div class="msg__head"><strong>' + CRM.esc(t.subject) + "</strong>" + CRM.sourceBadge(t.is_synthetic) +
       '<span class="badge badge--muted">' + CRM.esc(meta.categories[t.category]) + "</span>" +

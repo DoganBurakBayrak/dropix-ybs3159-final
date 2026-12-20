@@ -57,6 +57,16 @@
     },
     time: function (iso) { return iso ? iso.slice(11, 16) : ""; },
     orderNo: function (id) { return "R-" + String(id).padStart(6, "0"); },
+    // Teslim edilmemiş siparişte teslim gününe göre durum: {late: gün} geçmiş, {today: true} bugün, null ileri / kapalı
+    due: function (o, today) {
+      if (!o.due_date || !today || o.order_status === "teslim_edildi" || o.order_status === "iptal") return null;
+      var d = function (s) { var p = s.slice(0, 10).split("-"); return Date.UTC(+p[0], p[1] - 1, +p[2]); };
+      var days = Math.round((d(today) - d(o.due_date)) / 864e5);
+      return days > 0 ? { late: days } : days === 0 ? { today: true } : null;
+    },
+    dueLabel: function (info) {
+      return !info ? "" : info.late ? '<strong class="due-late">Gecikti · ' + info.late + " gün</strong>" : "<strong>bugün yetişmeli</strong>";
+    },
     sourceBadge: function (isSynthetic) {
       return isSynthetic
         ? '<span class="badge badge--synthetic">Sentetik</span>'

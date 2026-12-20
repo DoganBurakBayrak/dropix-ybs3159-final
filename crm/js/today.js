@@ -33,7 +33,7 @@
     return '<section class="kpis" aria-label="Günün göstergeleri">' +
       kpiCard("Bugünkü sipariş", CRM.number(k.today_orders), "İptaller hariç") +
       kpiCard("Bugünkü ciro", CRM.money(k.today_revenue_kurus), "Bugün teslim edilenler") +
-      kpiCard("Bekleyen iş", CRM.number(k.pending), CRM.number(k.pending_due) + " tanesi bugün ya da gecikmiş") +
+      kpiCard("Bekleyen iş", CRM.number(k.pending), CRM.number(k.pending_today) + " bugün, " + CRM.number(k.pending_overdue) + " gecikmiş") +
       kpiCard("Aynı gün teslim oranı", k.same_day_rate == null ? "—" : "%" + String(k.same_day_rate).replace(".", ","),
         "Son 30 gün, 16:00 öncesi gelen " + CRM.number(k.same_day_base) + " sipariş") +
       kpiCard("Yeni müşteri", CRM.number(k.new_customers_week), "Bu hafta (Pazartesiden beri)") +
@@ -42,7 +42,7 @@
   }
 
   function orderCard(o, today) {
-    var due = o.order_status !== "teslim_edildi" && o.due_date && o.due_date <= today;
+    var due = CRM.due(o, today);
     var options = COLUMNS.map(function (c) {
       return '<option value="' + c.status + '"' + (c.status === o.order_status ? " selected" : "") + ">" +
         c.title.replace(" (bugün)", "") + "</option>";
@@ -50,11 +50,11 @@
     var when = o.order_status === "teslim_edildi"
       ? "Teslim: " + CRM.time(o.delivered_at)
       : "Teslim günü: " + CRM.date(o.due_date) + (o.appointment_time ? " · randevu " + o.appointment_time : "");
-    return '<li class="order' + (due ? " order--due" : "") + '">' +
+    return '<li class="order' + (due ? (due.late ? " order--late" : " order--due") : "") + '">' +
       '<div class="order__head"><span class="order__no">' + CRM.orderNo(o.order_id) + "</span>" + CRM.sourceBadge(o.is_synthetic) + "</div>" +
       '<p><a href="#musteriler/' + o.customer_id + '">' + CRM.esc(o.display_name) + "</a></p>" +
       "<p>" + CRM.esc(o.items) + " · <strong>" + CRM.money(o.total_kurus) + "</strong></p>" +
-      '<p class="order__meta">' + when + (due ? " · <strong>bugün yetişmeli</strong>" : "") + "</p>" +
+      '<p class="order__meta">' + when + (due ? " · " + CRM.dueLabel(due) : "") + "</p>" +
       (o.design_note ? '<p class="order__meta">“' + CRM.esc(o.design_note) + "”</p>" : "") +
       '<div class="order__actions">' +
       '<label class="visually-hidden" for="durum-' + o.order_id + '">' + CRM.orderNo(o.order_id) + " durumu</label>" +

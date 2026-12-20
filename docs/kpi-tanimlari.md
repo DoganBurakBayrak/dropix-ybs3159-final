@@ -14,7 +14,7 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 | Kalem tutarı | `quantity × unit_price_at_sale_kurus − discount_kurus` (kuruş). Negatif olamaz. |
 | Ücretsiz yeniden basım | `order_items.is_free_reprint = 1`. Tutarı 0 kabul edilir, gelir üretmez. |
 | Dönem | Seçilen başlangıç ve bitiş tarihleri arası (iki uç dahil). Varsayılan: bugün dahil son 30 gün. |
-| Önceki dönem | Seçilen dönemle aynı uzunlukta, hemen önceki aralık. |
+| Önceki dönem | Seçilen dönemle aynı uzunlukta, hemen önceki aralık. "Bu yıl" seçiliyken geçen yılın aynı tarihleri (01.01.2025 – 20.12.2025 gibi; 29 Şubat geçen yılda yoksa 28 Şubat). |
 | Teslim anı | `orders.delivered_at`. Yalnızca `teslim_edildi` siparişte doludur; CRM'de sipariş "Teslim Edildi"ye çekildiği an yazılır, başka duruma çekilince silinir. |
 | Bugün | Sunucunun yerel tarihi. Hafta Pazartesi başlar. |
 | Müşteri tipi | `ogrenci` (Öğrenci), `kulup` (Kulüp / topluluk), `esnaf` (Esnaf), `bireysel` (ekranda "Diğer": hediye arayanlar, eski fotoğraf sahipleri vb.). Siteden gelen siparişte müşteri kendisi seçer. |
@@ -25,7 +25,7 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 |---|---|---|
 | Bugünkü sipariş | `date(order_date) = bugün` ve `order_status <> 'iptal'` olan sipariş sayısı | Gerçek + sentetik. |
 | Bugünkü ciro | `date(delivered_at) = bugün` olan teslim edilmiş siparişlerin kalem tutarları toplamı (ücretsiz yeniden basım hariç) | Ciro teslimde oluşur; iptal ve açık siparişler girmez. |
-| Bekleyen iş | `order_status` değeri `beklemede`, `onaylandi` veya `hazir` olan sipariş sayısı | Alt bilgi: bunlardan `due_date <= bugün` olanlar (bugün yetişmesi gereken ya da gecikmiş). |
+| Bekleyen iş | `order_status` değeri `beklemede`, `onaylandi` veya `hazir` olan sipariş sayısı | Alt bilgi: bunlardan `due_date = bugün` olanlar (bugün) ve `due_date < bugün` olanlar (gecikmiş), ayrı ayrı. |
 | Aynı gün teslim oranı | Pay: son 30 günde (bugün dahil) saat 16:00'dan önce verilmiş ve `date(delivered_at) = date(order_date)` olan sipariş sayısı. Payda: son 30 günde 16:00'dan önce verilmiş teslim edilmiş sipariş sayısı | 16:00 sonrası siparişlere aynı gün sözü verilmediği için paydaya girmez. Payda 0 ise "—". |
 | Yeni müşteri (bu hafta) | `date(created_at)` bu haftanın Pazartesisi ile bugün arasında olan müşteri sayısı | İlk kez form dolduran ya da CRM'e eklenen kişi kayıt anında sayılır. |
 | Açık mesaj | `tickets.status` değeri `acik` veya `islemde` olan kayıt sayısı | Dönemden bağımsız. |
@@ -34,7 +34,7 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 
 **Rol ve ekranlar:** Stüdyo yöneticisi tüm ekranlar; Üretim sorumlusu Bugün; Pazarlama sorumlusu Analiz, Segmentler, Kampanyalar; Müşteri hizmetleri Müşteriler, Mesajlar.
 
-**Üretim panosu:** Açık siparişlerin tamamı ile bugün teslim edilenler gösterilir. Kart, `due_date <= bugün` ise turuncu kenarlıkla "bugün yetişmeli" olarak işaretlenir. İptal edilen sipariş panodan çıkar ve bir daha değiştirilemez.
+**Üretim panosu:** Açık siparişlerin tamamı ile bugün teslim edilenler gösterilir. Teslim edilmemiş kart, `due_date = bugün` ise turuncu kenarlıkla "bugün yetişmeli", `due_date < bugün` ise kırmızı kenarlıkla "Gecikti · N gün" olarak işaretlenir; müşteri profilindeki sipariş tablosunda da aynı etiket görünür. İptal edilen sipariş panodan çıkar ve bir daha değiştirilemez.
 
 ## Dönem KPI'ları (Analiz ekranı)
 
@@ -52,7 +52,7 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 | Açık mesaj / talep | `tickets.status` değeri `acik` veya `islemde` olan kayıt sayısı | Dönemden bağımsız, anlık durum. |
 | Pasif müşteri | Son geçerli siparişinin üzerinden 120 günden fazla geçmiş müşteri | "Kaybedildi" değil, "pasifleşme riski" olarak etiketlenir. |
 
-Analiz ekranında gösterilenler: net satış, teslim edilen sipariş, ortalama sipariş, yeni müşteri, tekrar satın alma oranı. Her biri, seçilen aralıkla aynı uzunluktaki bir önceki dönemle karşılaştırılır (oranlarda fark puan olarak).
+Analiz ekranında gösterilenler: net satış, teslim edilen sipariş, ortalama sipariş, yeni müşteri, tekrar satın alma oranı. Her biri, seçilen aralıkla aynı uzunluktaki bir önceki dönemle karşılaştırılır (oranlarda fark puan olarak). "Bu yıl" seçiliyken karşılaştırma geçen yılın aynı tarih aralığıyla yapılır; "Son 30 gün", "Son 3 ay", "Son 12 ay" ve elle seçilen tarihlerde eşit uzunluktaki önceki dönem kuralı geçerlidir.
 
 ## Analiz grafikleri
 

@@ -95,7 +95,9 @@ def create_contact():
     conn = get_connection()
     try:
         with conn:
-            row = conn.execute("SELECT customer_id FROM customers WHERE email = ?", (email,)).fetchone()
+            # Büyük/küçük harf ve boşluk farkı gözetilmez; aynı e-postayla birden fazla müşteri varsa en eskisi
+            row = conn.execute("""SELECT customer_id FROM customers WHERE lower(trim(email)) = ?
+                                   ORDER BY created_at, customer_id LIMIT 1""", (email,)).fetchone()
             ticket_id = conn.execute(
                 """INSERT INTO tickets (customer_id, source, sender_name, sender_email, subject, message,
                                         category, priority)

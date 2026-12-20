@@ -1160,7 +1160,7 @@ R (Yanıt):
 - Akademik takvimde eklenen vize dönemlerinin tarih aralıkları.
 - Taşma kontrolünün yapıldığı ekran genişlikleri.
 
-**Sonuç notu:** Analiz KPI kartları satırı eşit paylaşıyor; değer yazısı kart genişliğine göre küçülüyor (en çok kart iç genişliğinin %15'i), net satış kuruşsuz (₺1.280.838 biçiminde), ortalama sipariş kuruşlu. Değişim satırları "+%95,4" / "−%3,2" biçiminde, puan değişimleri aynı. Kaybedilmeye yakın segmentlerin toplamı müşteri sayılarından hesaplanıyor (282/801 = %35,2); aynı hata kohort tablosunun "Ortalama" satırında da vardı, o da müşteri sayılarından hesaplanıyor (5. ay %35,5 → %35,4). Kampanyalarda açılma yalnızca e-postada gösteriliyor, SMS'te "—". Siparişe dönüş "siparise_dondu" olaylarından hesaplanıyor, e-postada ayrıca "acildi" olayı aranıyor. Aynı tanım kampanya detayında ve müşteri profilindeki kampanya listesinde de kullanılıyor. Yeni değerler: Yeni Dönem Kulüp Tişörtü 2026 (e-posta) açılma %30, dönüş %12; Yılbaşı Hediye 2026 (e-posta) %45 / %6; Yaz Sticker 2026 (SMS) — / %16; Mezuniyet Hoodie 2026 (SMS) — / %8. kpi-tanimlari.md güncellendi, check_data.py'ye 26 numaralı "e-posta kampanyasında siparişe dönüş açılmadan büyük" kontrolü eklendi; kontrol Kampanyalar ekranıyla aynı sorguyu kullanıyor. Teslim süresi kartında "… ertesi gün ya da daha geç teslim edildi" yazıyor, 16:00 bilgisi bir kez geçiyor. Eksik dönem ve etkinlik açıklamaları kısaldı, Segmentler üst metni yeni yapıda ve dosya adı içermiyor. Segment kartlarındaki düğmeler kartın altında, ana içerik alanının altında Asistan düğmesi kadar boşluk var. Ciro grafiğine güz vizesi (10–23 Kasım) ve bahar vizesi (10–23 Nisan) eklendi; etkinlik dönemi 15 Eylül – 9 Kasım ve 24–30 Kasım olarak bölündü; sınav dönemine değen haftada (ya da ayda) yalnızca sınav gölgesi çiziliyor, ipucu kutusu da aynı kuralı izliyor. check_data mantık 22/22 PASS, gerçekçilik 4/4; 66 otomatik test geçti.
+**Sonuç notu:** Analiz KPI kartları satırı eşit paylaşıyor; değer yazısı kart genişliğine göre küçülüyor (en çok kart iç genişliğinin %15'i), net satış kuruşsuz (₺1.280.838 biçiminde), ortalama sipariş kuruşlu. Değişim satırları "+%95,4" / "−%3,2" biçiminde, puan değişimleri aynı. Kaybedilmeye yakın segmentlerin toplamı müşteri sayılarından hesaplanıyor (282/801 = %35,2); aynı hata kohort tablosunun "Ortalama" satırında da vardı, o da müşteri sayılarından hesaplanıyor (5. ay %35,5 → %35,4). Kampanyalarda açılma yalnızca e-postada gösteriliyor, SMS'te "—". Siparişe dönüş "siparise_dondu" olaylarından hesaplanıyor, e-postada ayrıca "acildi" olayı aranıyor. Aynı tanım kampanya detayında ve müşteri profilindeki kampanya listesinde de kullanılıyor. Yeni değerler: Yeni Dönem Kulüp Tişörtü 2026 (e-posta) açılma %30, dönüş %13; Yılbaşı Hediye 2026 (e-posta) %45 / %6; Yaz Sticker 2026 (SMS) — / %16; Mezuniyet Hoodie 2026 (SMS) — / %8. kpi-tanimlari.md güncellendi, check_data.py'ye 26 numaralı "e-posta kampanyasında siparişe dönüş açılmadan büyük" kontrolü eklendi; kontrol Kampanyalar ekranıyla aynı sorguyu kullanıyor. Teslim süresi kartında "… ertesi gün ya da daha geç teslim edildi" yazıyor, 16:00 bilgisi bir kez geçiyor. Eksik dönem ve etkinlik açıklamaları kısaldı, Segmentler üst metni yeni yapıda ve dosya adı içermiyor. Segment kartlarındaki düğmeler kartın altında, ana içerik alanının altında Asistan düğmesi kadar boşluk var. Ciro grafiğine güz vizesi (10–23 Kasım) ve bahar vizesi (10–23 Nisan) eklendi; etkinlik dönemi 15 Eylül – 9 Kasım ve 24–30 Kasım olarak bölündü; sınav dönemine değen haftada (ya da ayda) yalnızca sınav gölgesi çiziliyor, ipucu kutusu da aynı kuralı izliyor. check_data mantık 22/22 PASS, gerçekçilik 4/4; 66 otomatik test geçti.
 
 ---
 
@@ -1193,3 +1193,44 @@ R (Yanıt):
 - Test sonucu (geçen/kalan).
 
 **Sonuç notu:** 26 numaralı kontrol ikiye ayrıldı. 26a, Kampanyalar ekranının ortak sorgusunun verdiği alıcı, açılma ve siparişe dönüş sayılarını check_data.py içindeki bağımsız bir sorguyla (olay bazında EXISTS alt sorguları) yeniden hesaplıyor ve kampanya kampanya karşılaştırıyor; farklı her kampanya bir ihlal. 26b, "siparise_dondu" olayı olan her alıcının kampanya döneminde (başlangıç ve bitiş günü dahil, sipariş tarihinin günü esas) durumu "iptal" olmayan en az bir siparişi olduğunu denetliyor; kural seed'in bu olayı yazarken kullandığı koşulla aynı. İhlalde ilk üç örnek "kampanya X · müşteri Y" biçiminde kontrol satırına yazılıyor. Kontrol numaraları artık "26a" / "26b" olabildiği için sıralama buna göre düzenlendi; çıktı biçimi değişmedi. kpi-tanimlari.md ve kontrol açıklamaları güncellendi. check_data.py, seed.py, app.py, ai-app/kisayol_olustur.py ve ai-app/assets/make_icon.py başında stdout ve stderr UTF-8'e (errors="replace") ayarlanıyor; check_data.py ortam değişkeni olmadan konsola yazdırılırken artık durmuyor. Sonuç: mantık 23/23 PASS (26a ve 26b PASS), gerçekçilik 4/4. Bellekte kurulan tutarsız bir örnekte (dönemdeki tek siparişi iptal olan ve siparişi dönem bitiminden sonra olan iki alıcı) 26b, 2 ihlalle FAIL verdi; bitiş günü akşamı verilen sipariş geçerli sayıldı. 66 otomatik test geçti.
+
+---
+
+## İSTEM 19 · CRM'de mesaj–müşteri bağlantısı, teslim etiketi ve "Bu yıl" karşılaştırması
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 20.12.2026
+
+C (Bağlam):
+CRM ekranları gerçek kullanımla denendi ve üç hata bulundu:
+- Mesajlar ekranında, iletişim formundan gelen gerçek bir mesajın gönderen adı müşteri profiline bağlantı olmuyor; aynı e-posta adresiyle kayıtlı bir müşteri olduğu halde mesaj ona bağlanmamış. Sentetik mesajlarda gönderen adı profile bağlantı.
+- Bugün ekranındaki üretim panosunda teslim günü geçmiş siparişlerde de "bugün yetişmeli" yazıyor (örnek: bugün 20.12.2026 iken "Teslim günü: 19.12.2026 · bugün yetişmeli").
+- Analiz ekranında "Bu yıl" seçilince karşılaştırma dönemi geçen yılın aynı tarihleri yerine eşit uzunluktaki bir önceki dönem oluyor (seçili 01.01.2026 – 20.12.2026 iken karşılaştırma 12.01.2025 – 31.12.2025).
+
+O (Amaç):
+1. Mesaj–müşteri bağlantısı: Kök nedeni bul ve düzelt.
+   - İletişim formundan yeni mesaj geldiğinde gönderenin e-postası, büyük/küçük harf ve baştaki/sondaki boşluk farkı gözetilmeden kayıtlı bir müşteriyle eşleşiyorsa mesaj o müşteriye bağlansın; Mesajlar ekranında gönderen adı profile bağlantı olsun.
+   - Eşleşen müşteri yoksa otomatik müşteri kaydı oluşturulmasın; gönderen adının yanında kısa bir "müşteri kaydı yok" ibaresi görünsün.
+   - Müşteri profilinde bağlı mesajlar gösteriliyorsa yeni bağlanan mesajlar da orada görünsün.
+   - Otomatik test ekle: eşleşen e-postayla gelen mesaj müşteriye bağlanıyor; eşleşmeyen e-postayla gelen mesaj bağlanmıyor ve yeni müşteri oluşturulmuyor.
+2. Teslim etiketi: Teslim edilmemiş siparişlerde etiket tarihe göre şöyle olsun:
+   - Teslim günü bugünden önceyse: "Gecikti · N gün" (gecikme rengiyle).
+   - Teslim günü bugünse: "bugün yetişmeli".
+   - Teslim günü ileriyse: mevcut gösterim.
+   Aynı kural siparişin göründüğü diğer yerlerde (müşteri profili gibi) de uygulansın. "Bekleyen iş" kartındaki açıklama bu ayrımla tutarlı olsun.
+3. "Bu yıl" karşılaştırması: "Bu yıl" seçildiğinde karşılaştırma dönemi geçen yılın aynı tarih aralığı olsun (01.01.2025 – 20.12.2025 gibi; 29 Şubat durumu güvenli ele alınsın). "Son 30 gün", "Son 3 ay", "Son 12 ay" ve elle seçilen tarihler mevcut kuralla (eşit uzunlukta bir önceki dönem) devam etsin. Karşılaştırma dönemi satırı ve docs/kpi-tanimlari.md bu kurala göre güncellensin.
+
+S (Stil):
+Mevcut tasarım dili, renkler ve bileşenler korunur. Yeni kütüphane eklenmez.
+
+T (Ton):
+Arayüz metinleri kısa ve Türkçe.
+
+A (Hedef kitle):
+CRM'i kullanan stüdyo çalışanları: yönetici, üretim, pazarlama ve destek sorumluları.
+
+R (Yanıt):
+- Mesaj bağlantısı hatasının kök nedeni (dosya ve satır) ve yapılan düzeltme.
+- Değişen dosyaların listesi ve her madde için bir satırlık açıklama.
+- "Bu yıl" için yeni karşılaştırma dönemi örneği ve diğer seçeneklerin değişmediğinin gösterimi.
+- check_data.py ve testlerin sonucu (geçen/kalan), yeni testlerin adları.
+
+**Sonuç notu:** Kök neden backend/api/forms.py:98: iletişim formu müşteriyi yalnızca mesajın geldiği anda e-postayla arıyordu; mesaj müşteri kaydından önce gelince (örnekte mesajdan beş dakika sonra siteden sipariş verilip müşteri oluştu) bağlantı hiç kurulmuyordu. Form artık e-postayı büyük/küçük harf ve boşluk farkı gözetmeden eşleştiriyor; aynı e-postalı birden fazla müşteri varsa en eskisine bağlıyor. Müşteriye bağlanmamış mesajlar Mesajlar ekranında ve müşteri profilinde okuma anında aynı kuralla eşleştiriliyor; mesaj kaydı değişmiyor. Eşleşme yoksa gönderen adının yanında "müşteri kaydı yok" yazıyor ve müşteri kaydı oluşturulmuyor. Üretim panosunda ve müşteri profilindeki sipariş tablosunda teslim edilmemiş siparişler, teslim günü geçmişse kırmızı "Gecikti · N gün", bugünse "bugün yetişmeli" olarak işaretleniyor; panoda geciken kartın kenarı kırmızı. "Bekleyen iş" kartının açıklaması "X bugün, Y gecikmiş" biçiminde. "Bu yıl" seçiliyken karşılaştırma dönemi geçen yılın aynı tarihleri (01.01.2026 – 20.12.2026 için 01.01.2025 – 20.12.2025; 29 Şubat geçen yılda yoksa 28 Şubat); KPI değişimleri "geçen yıla göre" diye yazıyor, karşılaştırma satırında "(geçen yılın aynı tarihleri)" ibaresi var. Diğer seçenekler değişmedi (Son 30 gün: 21.11–20.12.2026 için 22.10–20.11.2026). kpi-tanimlari.md güncellendi. Yeni testler (ai-app/tests/test_crm_messages_dates.py): test_contact_links_matching_customer, test_contact_unmatched_creates_no_customer, test_messages_list_links_by_email, test_pending_today_and_overdue, test_year_ago_handles_feb_29, test_this_year_compares_with_same_dates_last_year. check_data mantık 23/23 PASS, gerçekçilik 4/4; 72 otomatik test geçti.

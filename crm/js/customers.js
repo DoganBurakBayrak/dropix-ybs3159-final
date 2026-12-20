@@ -170,7 +170,7 @@
         '<textarea class="input" id="n-text" name="notes" maxlength="1000" required></textarea>' +
         '<p class="field-error" role="alert"></p><button class="btn btn--small" type="submit">Notu kaydet</button></form></section>' +
         "</div>" +
-        '<section class="panel" style="margin-top:var(--space-4)"><h3>Siparişler (' + d.orders.length + ")</h3>" + ordersTable(d.orders) + "</section>" +
+        '<section class="panel" style="margin-top:var(--space-4)"><h3>Siparişler (' + d.orders.length + ")</h3>" + ordersTable(d.orders, d.today) + "</section>" +
         '<div class="profile-grid">' +
         '<section class="panel"><h3>Mesajlar ve talepler (' + d.tickets.length + ")</h3>" + ticketList(d.tickets) + "</section>" +
         '<section class="panel"><h3>Kampanyalar</h3>' + campaignList(d.campaigns) + "</section></div></div>";
@@ -202,7 +202,7 @@
         "</span><p>" + CRM.esc(n.notes) + "</p></li>";
     }).join("") + "</ul>";
   }
-  function ordersTable(orders) {
+  function ordersTable(orders, today) {
     if (!orders.length) return '<p class="state state--small">Bu müşterinin siparişi yok.</p>';
     return '<div class="table-wrap"><table class="table"><thead><tr><th scope="col">No</th><th scope="col">Tarih</th><th scope="col">Ürünler</th>' +
       '<th scope="col">Kanal</th><th scope="col">Durum</th><th scope="col" class="num">Tutar</th></tr></thead><tbody>' +
@@ -211,6 +211,7 @@
           (o.design_note ? '<br><span class="feed__meta">“' + CRM.esc(o.design_note) + "”</span>" : "") + "</td><td>" +
           CRM.label("channel", o.sales_channel) + "</td><td>" + CRM.label("order", o.order_status) +
           (o.delivered_at ? '<br><span class="feed__meta">' + CRM.date(o.delivered_at) + " " + CRM.time(o.delivered_at) + "</span>" : "") +
+          (CRM.due(o, today) ? "<br>" + CRM.dueLabel(CRM.due(o, today)) : "") +
           '</td><td class="num">' + (o.order_status === "iptal" ? "<s>" + CRM.money(o.total_kurus) + "</s>" : CRM.money(o.total_kurus)) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
   }

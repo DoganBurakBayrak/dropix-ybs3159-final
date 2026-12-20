@@ -10,6 +10,12 @@ SOURCES = {"iletisim_formu": "İletişim formu", "magaza": "Mağaza", "asistan":
 PRIORITIES = {"yuksek": "Yüksek", "normal": "Normal", "dusuk": "Düşük"}
 TEAM = ("Tasarım", "Tezgâh", "Yönetici")       # mesajın atanabileceği stüdyo ekipleri
 PAGE_SIZE = 25
+# Müşteriye bağlanmamış mesaj (t.customer_id boş) okuma anında gönderen e-postasıyla eşleştirilir:
+# aynı e-postalı en eski müşteri. Veritabanına yazılmaz; mesaj müşteri kaydından önce geldiyse de bağlanır.
+EMAIL_MATCH = """(SELECT cu.customer_id FROM customers cu
+                   WHERE t.sender_email IS NOT NULL AND lower(trim(cu.email)) = lower(trim(t.sender_email))
+                   ORDER BY cu.created_at, cu.customer_id LIMIT 1)"""
+TICKET_CUSTOMER_JOIN = f"LEFT JOIN customers c ON c.customer_id = COALESCE(t.customer_id, {EMAIL_MATCH})"
 
 
 @bp.get("/tickets")
@@ -37,16 +43,16 @@ def list_tickets():
     conn = get_connection()
     try:
         counts = dict(conn.execute("SELECT status, COUNT(*) FROM tickets GROUP BY status").fetchall())
-        total = conn.execute(f"SELECT COUNT(*) FROM tickets t LEFT JOIN customers c USING (customer_id)"
+        total = conn.execute(f"SELECT COUNT(*) FROM tickets t {TICKET_CUSTOMER_JOIN}"
                              f" WHERE {sql_where}", args).fetchone()[0]
         # Açıklar önce yüksek öncelik, sonra en eski (bekleyen iş); çözülenler en yeni önce
         order = ("CASE t.priority WHEN 'yuksek' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END, t.created_at"
                  if view == "acik" else "t.created_at DESC")
         rows = conn.execute(f"""
-            SELECT t.ticket_id, t.customer_id, t.related_order_id, t.source, t.sender_name, t.sender_email,
+            SELECT t.ticket_id, c.customer_id, t.related_order_id, t.source, t.sender_name, t.sender_email,
                    t.subject, t.message, t.category, t.priority, t.status, t.assigned_to, t.created_at,
                    t.resolved_at, t.is_synthetic, c.display_name AS customer_name
-              FROM tickets t LEFT JOIN customers c USING (customer_id)
+              FROM tickets t {TICKET_CUSTOMER_JOIN}
              WHERE {sql_where} ORDER BY {order}, t.ticket_id LIMIT ? OFFSET ?""",
                             args + [PAGE_SIZE, (page - 1) * PAGE_SIZE]).fetchall()
     finally:

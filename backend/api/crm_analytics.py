@@ -117,6 +117,13 @@ def product_mix(conn, start, end):
                       "by_category": {c: net[(t, c)] for c in CATEGORIES}} for t in TYPES]}
 
 
+def _year_ago(d):
+    try:
+        return d.replace(year=d.year - 1)
+    except ValueError:                      # 29 Şubat
+        return d.replace(year=d.year - 1, day=28)
+
+
 @bp.get("/analytics")
 @screen("analiz")
 def analytics():
@@ -131,13 +138,19 @@ def analytics():
         return jsonify(ok=False, error="Başlangıç, bitişten sonra olamaz."), 400
     if (end - start).days + 1 > MAX_DAYS:
         return jsonify(ok=False, error="En fazla iki yıllık bir aralık seçebilirsin."), 400
-    length = end - start + timedelta(days=1)
-    prev_end = start - timedelta(days=1)
-    prev_start = prev_end - length + timedelta(days=1)
+    last_year = request.args.get("compare") == "gecen_yil"
+    if last_year:
+        # "Bu yıl": geçen yılın aynı tarihleri; 29 Şubat geçen yılda yoksa 28 Şubat
+        prev_start, prev_end = _year_ago(start), _year_ago(end)
+    else:
+        # Diğer aralıklar: aynı uzunlukta, hemen önceki dönem
+        length = end - start + timedelta(days=1)
+        prev_end = start - timedelta(days=1)
+        prev_start = prev_end - length + timedelta(days=1)
     conn = get_connection()
     try:
         return jsonify(ok=True, start=start.isoformat(), end=end.isoformat(),
-                       previous={"start": prev_start.isoformat(), "end": prev_end.isoformat(),
+                       previous={"start": prev_start.isoformat(), "end": prev_end.isoformat(), "last_year": last_year,
                                  **period_kpis(conn, prev_start, prev_end)},
                        kpis=period_kpis(conn, start, end), delivery=delivery(conn, start, end),
                        revenue=revenue(conn, start, end), mix=product_mix(conn, start, end))
