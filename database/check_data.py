@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from backend.db import get_connection  # noqa: E402
+from backend.api.crm_campaigns import CAMPAIGN_METRICS_SQL  # noqa: E402
 
 PK = {
     "customers": "customer_id", "products": "product_id", "orders": "order_id",
@@ -103,6 +104,9 @@ SQL_CHECKS = [
                      AND 100 * (SELECT COUNT(*) FROM open, ref WHERE due_date < ref.d)
                          >= 5 * (SELECT COUNT(*) FROM open)
                     THEN 1 ELSE 0 END"""),
+    # CRM'in Kampanyalar ekranında gösterdiği değerlerle aynı hesap
+    (26, "E-posta kampanyasında siparişe dönüş açılmadan büyük", f"""
+        SELECT COUNT(*) FROM ({CAMPAIGN_METRICS_SQL}) WHERE channel = 'eposta' AND converted > opened"""),
 ]
 
 
@@ -211,7 +215,7 @@ TARGET_NOS = (22, 23, 24, 25)   # gerçekçilik hedefleri: tutmazsa yalnızca UY
 def run_checks(conn=None):
     """[(no, ad, ihlal_sayısı, durum), ...] döndürür.
 
-    Mantık kontrolleri (1–21) ihlalde FAIL verir. Gerçekçilik hedefleri (22–25) seed'in çalıştığı güne
+    Mantık kontrolleri (1–21 ve 26) ihlalde FAIL verir. Gerçekçilik hedefleri (22–25) seed'in çalıştığı güne
     bağlıdır (ör. Ocak sınav döneminde kayıp segmentler büyür), bu yüzden tutmadığında yalnızca UYARI verir.
     """
     own = conn is None

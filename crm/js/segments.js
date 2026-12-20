@@ -79,8 +79,8 @@
     CRM.loading(el);
     CRM.api("/api/admin/segments").then(function (d) {
       el.innerHTML = '<div class="segments-view">' +
-        '<p class="view__intro">' + CRM.number(d.total) + " müşteri, kurallar sırayla denenerek tek bir segmente yerleşir (sıra kartların sırasıyla aynı). " +
-        "Kaybedilmeye yakın üç segmentin (turuncu kenarlı) toplamı: %" + num(d.churn_share) + ". RFM puanları 1–5 arası; tanımlar kpi-tanimlari.md'de.</p>" +
+        '<p class="view__intro">' + CRM.number(d.total) + " müşteri. Her müşteri tek bir segmentte yer alır; kurallar kart sırasıyla uygulanır. " +
+        "Turuncu kenarlı üç segment kaybedilmeye yakın: toplam %" + num(d.churn_share) + ". RFM puanları 1–5 arası.</p>" +
         '<div class="seg-grid">' + d.segments.map(cardHtml).join("") + "</div>" +
         '<div id="kohort"></div></div>';
       loadCohorts();

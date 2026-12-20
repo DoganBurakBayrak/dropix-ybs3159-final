@@ -90,7 +90,8 @@ def customer_profile(cid):
                                 (cid,)).fetchall()
         campaigns = conn.execute("""
             SELECT k.campaign_name, k.channel, MIN(e.event_date) AS sent,
-                   MAX(e.event_type = 'acildi') AS opened, MAX(e.event_type = 'siparise_dondu') AS converted
+                   MAX(e.event_type = 'acildi') AS opened,
+                   MAX(e.event_type = 'siparise_dondu') AND (k.channel <> 'eposta' OR MAX(e.event_type = 'acildi')) AS converted
               FROM campaign_events e JOIN campaigns k USING (campaign_id)
              WHERE e.customer_id = ? GROUP BY k.campaign_id ORDER BY sent DESC""", (cid,)).fetchall()
     finally:

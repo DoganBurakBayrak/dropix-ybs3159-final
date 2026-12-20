@@ -19,6 +19,21 @@ TARGETS = {"tum_musteriler": "Tüm müşteriler",
 # Eski (seed) kampanyalar müşteri tipini hedefler
 TYPE_TARGETS = {"ogrenci": "Öğrenciler", "kulup": "Kulüpler", "esnaf": "Esnaf", "bireysel": "Diğer (bireysel)"}
 
+# Kampanya başına alıcı, açılma ve siparişe dönüş (check_data.py de bunu denetler).
+# Siparişe dönüş: kampanya döneminde sipariş veren alıcılar ('siparise_dondu' olayı);
+# e-postada ayrıca kampanyayı açmış olmak gerekir. Açılma yalnızca e-postada ölçülür.
+CAMPAIGN_METRICS_SQL = """
+    SELECT k.*,
+           COALESCE(SUM(r.sent), 0) AS sent,
+           COALESCE(SUM(r.opened), 0) AS opened,
+           COALESCE(SUM(r.ordered AND (k.channel <> 'eposta' OR r.opened)), 0) AS converted
+      FROM campaigns k
+      LEFT JOIN (SELECT campaign_id, customer_id,
+                        MAX(event_type = 'gonderildi') AS sent, MAX(event_type = 'acildi') AS opened,
+                        MAX(event_type = 'siparise_dondu') AS ordered
+                   FROM campaign_events GROUP BY campaign_id, customer_id) r USING (campaign_id)
+     GROUP BY k.campaign_id"""
+
 
 def target_label(key):
     return TARGETS.get(key) or TYPE_TARGETS.get(key) or key
@@ -38,16 +53,11 @@ def audience(conn, target, channel):
 def list_campaigns():
     conn = get_connection()
     try:
-        rows = conn.execute("""
-            SELECT k.*,
-                   COUNT(DISTINCT CASE WHEN e.event_type = 'gonderildi' THEN e.customer_id END) AS sent,
-                   COUNT(DISTINCT CASE WHEN e.event_type = 'acildi' THEN e.customer_id END) AS opened,
-                   COUNT(DISTINCT CASE WHEN e.event_type = 'siparise_dondu' THEN e.customer_id END) AS converted
-              FROM campaigns k LEFT JOIN campaign_events e USING (campaign_id)
-             GROUP BY k.campaign_id ORDER BY k.start_date DESC, k.campaign_id DESC""").fetchall()
+        rows = conn.execute(CAMPAIGN_METRICS_SQL + " ORDER BY k.start_date DESC, k.campaign_id DESC").fetchall()
     finally:
         conn.close()
-    campaigns = [{**dict(r), "target_label": target_label(r["target_segment"]),
+    campaigns = [{**dict(r), "opened": r["opened"] if r["channel"] == "eposta" else None,
+                  "target_label": target_label(r["target_segment"]),
                   "channel_label": CHANNELS[r["channel"]]} for r in rows]
     return jsonify(ok=True, campaigns=campaigns, targets=TARGETS,
                    channels={k: CHANNELS[k] for k in NEW_CHANNELS})
@@ -75,13 +85,15 @@ def campaign_detail(kid):
         k = conn.execute("SELECT * FROM campaigns WHERE campaign_id = ?", (kid,)).fetchone()
         if not k:
             return jsonify(ok=False, error="Kampanya bulunamadı."), 404
+        # Siparişe dönüş listedekiyle aynı: e-postada açıp kampanya döneminde sipariş veren, diğer kanallarda sipariş veren
         rows = conn.execute("""
             SELECT c.customer_id, c.display_name, c.customer_type, c.is_synthetic,
                    MIN(e.event_date) AS sent_date,
-                   MAX(e.event_type = 'acildi') AS opened, MAX(e.event_type = 'siparise_dondu') AS converted
+                   CASE WHEN ? = 'eposta' THEN MAX(e.event_type = 'acildi') END AS opened,
+                   MAX(e.event_type = 'siparise_dondu') AND (? <> 'eposta' OR MAX(e.event_type = 'acildi')) AS converted
               FROM campaign_events e JOIN customers c USING (customer_id)
              WHERE e.campaign_id = ? GROUP BY c.customer_id ORDER BY converted DESC, opened DESC, c.display_name""",
-                            (kid,)).fetchall()
+                            (k["channel"], k["channel"], kid)).fetchall()
     finally:
         conn.close()
     return jsonify(ok=True, campaign={**dict(k), "target_label": target_label(k["target_segment"]),

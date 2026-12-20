@@ -10,7 +10,7 @@
       return '<option value="' + k + '"' + (k === selected ? " selected" : "") + ">" + CRM.esc(map[k]) + "</option>";
     }).join("");
   }
-  function pct(a, b) { return b ? "%" + Math.round(100 * a / b) : "—"; }
+  function pct(a, b) { return b && a != null ? "%" + Math.round(100 * a / b) : "—"; }   // açılma SMS'te ölçülmez: null → —
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function campaignState(k) {
     if (k.status === "taslak") return "Taslak";
@@ -24,7 +24,7 @@
     CRM.api("/api/admin/campaigns").then(function (d) {
       lists = { targets: d.targets, channels: d.channels };
       el.innerHTML = '<div class="campaigns-view">' +
-        '<div class="section-head"><p class="view__intro" style="margin:0">Açılma ve siparişe dönüş, alıcı listesine göre hesaplanır.</p>' +
+        '<div class="section-head"><p class="view__intro" style="margin:0">Siparişe dönüş: kampanya döneminde sipariş veren alıcıların oranı (e-postada yalnızca kampanyayı açanlar); SMS\'te açılma ölçülmez.</p>' +
         '<a class="btn btn--primary" href="#kampanyalar/yeni">Yeni kampanya</a></div>' +
         (d.campaigns.length ? '<div class="table-wrap"><table class="table"><caption class="visually-hidden">Kampanyalar</caption><thead><tr>' +
           '<th scope="col">Kampanya</th><th scope="col">Hedef</th><th scope="col">Kanal</th><th scope="col">Dönem</th>' +
@@ -44,6 +44,7 @@
     CRM.loading(el);
     CRM.api("/api/admin/campaigns/" + id).then(function (d) {
       var k = d.campaign, r = d.recipients;
+      var isEmail = k.channel === "eposta";
       var opened = r.filter(function (x) { return x.opened; }).length, conv = r.filter(function (x) { return x.converted; }).length;
       var canOpen = CRM.screens.indexOf("musteriler") > -1;
       el.innerHTML = '<div class="campaigns-view"><a class="back" href="#kampanyalar">← Kampanyalar</a>' +
@@ -51,7 +52,7 @@
         '<span class="badge badge--seg">' + CRM.esc(k.target_label) + '</span><span class="badge badge--muted">' + CRM.esc(k.channel_label) + "</span></div>" +
         '<section class="kpis" aria-label="Kampanya özeti">' +
         card("Alıcı", r.length, CRM.date(k.start_date) + " – " + CRM.date(k.end_date) + " · " + campaignState(k)) +
-        card("Açılma", pct(opened, r.length), opened + " kişi") +
+        card("Açılma", isEmail ? pct(opened, r.length) : "—", isEmail ? opened + " kişi" : "Bu kanalda ölçülmez") +
         card("Siparişe dönüş", pct(conv, r.length), conv + " kişi") +
         card("Bütçe", CRM.money(k.budget_kurus), "") + "</section>" + texts(k) +
         '<section class="panel" style="margin-top:var(--space-4)"><h3>Alıcılar</h3>' +

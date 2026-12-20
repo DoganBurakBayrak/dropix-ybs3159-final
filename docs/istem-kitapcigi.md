@@ -1117,3 +1117,47 @@ Sitede üç metin düzeltmesi:
 Kitapçıktaki eski istem metinlerine dokunma. Sitede tek h1 kuralının bozulmadığını ve mobil görünümün aynı kaldığını kontrol et. Test et, commit et, push etme.
 
 **Sonuç notu:** Hero başlığı (index.html) ve galeri açıklaması (galeri.html) değiştirildi. Slogan yalnızca yedi sayfanın footer'ında geçiyordu, yedisinde de değiştirildi. Sayfa başlıklarında, meta açıklamalarında, README'de ve asistanın bilgi dosyasında slogan yoktu. Kitapçıktaki eski istemler ve asistanın kampanya örneklerindeki "aynı gün basalım" (slogan değil) değiştirilmedi. Yedi sayfanın her birinde tek h1 var. CSS'e dokunulmadı, metinlerde nowrap ya da sabit genişlik olmadığı için mobil düzen değişmedi (yalnızca satır kırılımı birkaç harf kayabilir). 66 otomatik test geçti.
+
+---
+
+## İSTEM 17 · CRM görsel ve mantık düzeltmeleri
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 20.12.2026
+
+C (Bağlam):
+REFRESH CRM'inin (crm/) Analiz, Segmentler ve Kampanyalar ekranları dışarıdan gözle incelendi. Ekranlarda yanlış hesaplanan bir toplam, birbiriyle çelişen kampanya metrikleri, kartından taşan bir değer, tutarsız yüzde biçimi, gereğinden uzun açıklamalar ve akademik takvimde eksik vize dönemleri bulundu. Diğer ekranlar ve veritabanı düzgün çalışıyor; yalnızca aşağıdaki maddeler düzeltilecek.
+
+O (Amaç):
+Aşağıdaki maddeleri mevcut yapıyı bozmadan, en küçük değişiklikle düzelt:
+1. Analiz KPI kartları: "Net satış" değeri kartın dışına taşıyor ve beş kart satırın tamamını kaplamıyor. Kartlar satırı eşit paylaşsın. Net satış kuruşsuz gösterilsin (₺1.280.838); Ortalama sipariş kuruşlu kalsın. 390 px genişlikte de hiçbir KPI değeri taşmasın.
+2. Yüzde biçimi: Değişim satırlarında "+95,4%" yazıyor; uygulamanın geri kalanı Türkçe biçimi (%56,5) kullanıyor. CRM'in tamamında yüzdeler "%95,4", değişimler "+%95,4" / "−%3,2" biçiminde olsun. "puan" ile verilen değişimler aynen kalsın.
+3. Segmentler üst metni: Kaybedilmeye yakın üç segmentin toplamı yuvarlanmış yüzdeler toplanarak hesaplanıyor (%35,3 görünüyor; doğrusu 282/801 = %35,2). Toplam, müşteri sayılarından hesaplanıp sonra yuvarlansın. Aynı yöntem hatası CRM'in başka bir yerinde varsa onu da düzelt.
+4. Kampanyalar: SMS kampanyalarında açılma "%0" görünüyor, oysa SMS'te açılma ölçülemez. E-posta kampanyalarında siparişe dönüş açılma oranını geçebiliyor (Yeni Dönem Kulüp Tişörtü 2026: açılma %30, dönüş %31). Düzeltme:
+   - SMS satırlarında açılma "—" gösterilsin.
+   - Siparişe dönüş e-postada "kampanyayı açıp kampanya döneminde sipariş veren alıcıların oranı", SMS'te "kampanya döneminde sipariş veren alıcıların oranı" olarak hesaplansın.
+   - Tablonun üstündeki açıklama bunu tek kısa cümleyle söylesin.
+   - docs/kpi-tanimlari.md bu tanıma göre güncellensin.
+   - database/check_data.py'ye "e-posta kampanyalarında siparişe dönüş ≤ açılma" mantık kontrolü (FAIL) eklensin.
+5. Teslim süresi kartı: "56 sipariş ertesi güne kaldı" yazıyor ama grafikte "2+ gün" dilimi de var; metin "ertesi gün ya da daha geç teslim edildi" anlamını versin. "16:00'dan önce gelen 539 sipariş" bilgisi iki kez geçiyor; kartın açıklamaları anlam kaybı olmadan, tekrar etmeyecek şekilde kısaltılsın.
+6. Ciro ve akademik takvim grafiği: Eksik dönem notu sadeleşsin (örnek: "Kesikli çizgi: ilk hafta tam seçilmediği için eksik; en yüksek ve en düşük hafta hesabına girmez."). "Etkinlik dönemi" açıklaması da kısaltılsın.
+7. Segmentler üst metni sadeleşsin ve arayüzde dosya adı geçmesin. Örnek yapı: "{müşteri sayısı} müşteri. Her müşteri tek bir segmentte yer alır; kurallar kart sırasıyla uygulanır. Turuncu kenarlı üç segment kaybedilmeye yakın: toplam %{oran}. RFM puanları 1–5 arası." Sayılar canlı hesaplanmaya devam etsin.
+8. Segment kartlarında düğmeler ("Kampanya başlat", "Müşterileri gör") metin uzunluğundan bağımsız olarak her kartın altına hizalansın.
+9. Sağ alttaki "Asistan" düğmesi sayfanın en altındaki içeriği örtmesin: ana içerik alanına düğmenin yüksekliği kadar alt boşluk eklensin.
+10. Akademik takvim: Ciro grafiğinde vize dönemleri yok; seçili son 3 ayda hiç "Sınav dönemi" görünmüyor ve kasımın büyük kısmı "Etkinlik dönemi" olarak boyalı. Verinin kapsadığı her akademik yıl için güz vizesi (kasım ortası, yaklaşık iki hafta) ve bahar vizesi (nisan ortası, yaklaşık iki hafta) "Sınav dönemi" olarak eklensin. Bir hafta hem sınav hem etkinlik dönemine denk gelirse sınav dönemi öncelikli olsun; iki gölge üst üste binmesin. Final dönemleri olduğu gibi kalsın.
+
+S (Stil):
+Mevcut tasarım dili, renkler, yazı tipleri ve bileşenler korunur. Yeni kütüphane eklenmez.
+
+T (Ton):
+Arayüz metinleri sade, kısa ve Türkçe; gerekmedikçe teknik terim kullanılmaz.
+
+A (Hedef kitle):
+CRM'i kullanan stüdyo çalışanları: yönetici, üretim, pazarlama ve destek sorumluları.
+
+R (Yanıt):
+- Değişen dosyaların listesi ve her madde için bir satırlık açıklama.
+- check_data.py ve testlerin çıktısı (geçen/kalan sayıları).
+- Düzeltme sonrası Kampanyalar tablosundan birkaç satır örnek (kanal, açılma, siparişe dönüş).
+- Akademik takvimde eklenen vize dönemlerinin tarih aralıkları.
+- Taşma kontrolünün yapıldığı ekran genişlikleri.
+
+**Sonuç notu:** Analiz KPI kartları satırı eşit paylaşıyor; değer yazısı kart genişliğine göre küçülüyor (en çok kart iç genişliğinin %15'i), net satış kuruşsuz (₺1.280.838 biçiminde), ortalama sipariş kuruşlu. Değişim satırları "+%95,4" / "−%3,2" biçiminde, puan değişimleri aynı. Kaybedilmeye yakın segmentlerin toplamı müşteri sayılarından hesaplanıyor (282/801 = %35,2); aynı hata kohort tablosunun "Ortalama" satırında da vardı, o da müşteri sayılarından hesaplanıyor (5. ay %35,5 → %35,4). Kampanyalarda açılma yalnızca e-postada gösteriliyor, SMS'te "—". Siparişe dönüş "siparise_dondu" olaylarından hesaplanıyor, e-postada ayrıca "acildi" olayı aranıyor. Aynı tanım kampanya detayında ve müşteri profilindeki kampanya listesinde de kullanılıyor. Yeni değerler: Yeni Dönem Kulüp Tişörtü 2026 (e-posta) açılma %30, dönüş %12; Yılbaşı Hediye 2026 (e-posta) %45 / %6; Yaz Sticker 2026 (SMS) — / %16; Mezuniyet Hoodie 2026 (SMS) — / %8. kpi-tanimlari.md güncellendi, check_data.py'ye 26 numaralı "e-posta kampanyasında siparişe dönüş açılmadan büyük" kontrolü eklendi; kontrol Kampanyalar ekranıyla aynı sorguyu kullanıyor. Teslim süresi kartında "… ertesi gün ya da daha geç teslim edildi" yazıyor, 16:00 bilgisi bir kez geçiyor. Eksik dönem ve etkinlik açıklamaları kısaldı, Segmentler üst metni yeni yapıda ve dosya adı içermiyor. Segment kartlarındaki düğmeler kartın altında, ana içerik alanının altında Asistan düğmesi kadar boşluk var. Ciro grafiğine güz vizesi (10–23 Kasım) ve bahar vizesi (10–23 Nisan) eklendi; etkinlik dönemi 15 Eylül – 9 Kasım ve 24–30 Kasım olarak bölündü; sınav dönemine değen haftada (ya da ayda) yalnızca sınav gölgesi çiziliyor, ipucu kutusu da aynı kuralı izliyor. check_data mantık 22/22 PASS, gerçekçilik 4/4; 66 otomatik test geçti.

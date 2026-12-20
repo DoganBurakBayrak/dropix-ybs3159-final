@@ -37,8 +37,10 @@ def segments():
             "avg_m": _avg([m["m_score"] for m in group]),
             "churn": key in CHURN,
         })
+    # Toplam pay müşteri sayılarından hesaplanır, sonra yuvarlanır (yuvarlanmış yüzdeler toplanmaz)
+    churn_count = sum(c["count"] for c in cards if c["churn"])
     return jsonify(ok=True, total=total, segments=cards,
-                   churn_share=round(sum(c["share"] for c in cards if c["churn"]), 1))
+                   churn_share=round(100 * churn_count / total, 1) if total else 0)
 
 
 def _month_index(iso):
@@ -86,11 +88,12 @@ def cohorts():
                               "count": len(active.get((c, k), ())), "partial": c + k == now_idx})
         out.append({"label": f"{MONTHS[c % 12]} {c // 12}", "month": f"{c // 12}-{c % 12 + 1:02d}",
                     "size": size, "cells": cells})
-    # Özet: verisi tam olan (eksik dönem olmayan) hücrelerin kohort büyüklüğüyle ağırlıklı ortalaması
+    # Özet: verisi tam olan (eksik dönem olmayan) hücrelerin kohort büyüklüğüyle ağırlıklı ortalaması;
+    # yuvarlanmış yüzdeler yerine müşteri sayılarından hesaplanır, sonra yuvarlanır
     summary = []
     for k in range(COHORT_MONTHS):
         full = [(r["size"], r["cells"][k]) for r in out if r["cells"][k] and not r["cells"][k]["partial"]]
         n = sum(s for s, _ in full)
-        summary.append(round(sum(s * cell["pct"] for s, cell in full) / n, 1) if n else None)
+        summary.append(round(100 * sum(cell["count"] for _, cell in full) / n, 1) if n else None)
     return jsonify(ok=True, cohorts=out, months=COHORT_MONTHS, available=available, show_all=show_all,
                    average=summary)

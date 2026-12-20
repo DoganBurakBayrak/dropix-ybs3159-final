@@ -127,15 +127,17 @@ Referans gün son sentetik sipariş günüdür; "son 12 ay" = son 365 gün, önc
 | 24 | Uykuda + Soğuyan + Kaybolmak Üzere toplamı müşterilerin en fazla %40'ı |
 | 25 | Hiçbir segment müşterilerin %25'inden fazla değil |
 
-Bu dördü mantık kontrolü değil, gerçekçilik hedefidir: tutmadığında rapor UYARI verir ve toplam sonuç başarısız sayılmaz. Mantık kontrolleri (1–21: gelecek tarihli kayıt, iptalin ciroya girmemesi, negatif tutar, kayıttan önce sipariş vb.) ihlalde FAIL verir. Seed bu hedeflere göre ayarlıdır. Denenen tarihlerden 17, 21, 25 ve 29 Aralık ile 5 ve 12 Ocak'ta dördü de tuttu. 26 Ocak'ta 24 numaralı hedef %42,8 çıktı (Ocak finallerindeki durgunlukta son siparişler 60 günü geçiyor); akademik takvimin sakin dönemlerinde seed çalıştırılırsa bu hedef uyarı verebilir; sınav döneminde bu oranın değişmesi gerçekçidir.
+Bu dördü mantık kontrolü değil, gerçekçilik hedefidir: tutmadığında rapor UYARI verir ve toplam sonuç başarısız sayılmaz. Mantık kontrolleri (1–21 ve 26: gelecek tarihli kayıt, iptalin ciroya girmemesi, negatif tutar, kayıttan önce sipariş vb.) ihlalde FAIL verir. Seed bu hedeflere göre ayarlıdır. Denenen tarihlerden 17, 21, 25 ve 29 Aralık ile 5 ve 12 Ocak'ta dördü de tuttu. 26 Ocak'ta 24 numaralı hedef %42,8 çıktı (Ocak finallerindeki durgunlukta son siparişler 60 günü geçiyor); akademik takvimin sakin dönemlerinde seed çalıştırılırsa bu hedef uyarı verebilir; sınav döneminde bu oranın değişmesi gerçekçidir.
 
 ## Kampanya metrikleri (Kampanyalar ekranı)
 
 | Metrik | Tanım |
 |---|---|
 | Alıcı | Kampanyaya "gonderildi" kaydı olan farklı müşteri sayısı |
-| Açılma | "acildi" kaydı olan müşteri / alıcı |
-| Siparişe dönüş | "siparise_dondu" kaydı olan müşteri / alıcı |
+| Açılma | Yalnızca e-posta: "acildi" kaydı olan müşteri / alıcı. SMS'te açılma ölçülemez, "—" gösterilir. |
+| Siparişe dönüş | E-posta: kampanyayı açan ("acildi") ve kampanya döneminde sipariş veren ("siparise_dondu") müşteri / alıcı. SMS: kampanya döneminde sipariş veren ("siparise_dondu") müşteri / alıcı. |
+
+Siparişe dönüş, siparişin kampanya sayesinde verildiğini göstermez; ölçülen yalnızca "açtı ve kampanya döneminde sipariş verdi" (SMS'te "kampanya döneminde sipariş verdi") durumudur. "siparise_dondu" kaydı, alıcının kampanya başlangıcı ile bitişi arasında iptal edilmemiş bir siparişi olduğunda yazılır. Bu tanımla e-postada siparişe dönüş açılmayı geçemez; check_data.py'deki 26 numaralı mantık kontrolü bunu denetler (FAIL).
 
 Yeni kampanyada alıcı listesi, oluşturulduğu anda hedef segmentteki **aktif** ve seçilen kanala (e-posta / SMS) **izin vermiş** müşterilerden hazırlanır. Kampanya o gün başlar. Gerçek e-posta ya da SMS gönderilmez. Açılma ve siparişe dönüş yalnızca sentetik kampanyalarda dolu; yeni kampanyalarda bunları ölçecek bir gönderim altyapısı yok.
 

@@ -13,14 +13,30 @@
   var DELIVERY = ["#84B9F3", "#519CED", "#2370CD", "#0F4A96", "#F47230", "#B94A12"];
   var NAVY = "#1A2B4C", INK = "#191919", MUTED = "#666666", GRID = "rgba(14, 14, 16, 0.08)";
 
-  // Akademik takvim bantları (her yıl tekrar eder; seed'deki dönemlerle aynı)
+  // Akademik takvim bantları (her yıl tekrar eder). Finaller ve mezuniyet seed'in satış çarpanlarıyla aynı;
+  // vizeler yalnızca takvim bilgisi olarak gösterilir. Sınav ve etkinlik aynı dilime düşerse yalnızca sınav çizilir.
   var BANDS = [
     { kind: "sinav", from: [1, 2], to: [1, 20], label: "Güz finalleri" },
+    { kind: "sinav", from: [4, 10], to: [4, 23], label: "Bahar vizeleri" },
     { kind: "etkinlik", from: [5, 1], to: [5, 31], label: "Bahar şenlikleri" },
     { kind: "sinav", from: [6, 1], to: [6, 14], label: "Bahar finalleri" },
     { kind: "etkinlik", from: [6, 15], to: [7, 5], label: "Mezuniyet" },
-    { kind: "etkinlik", from: [9, 15], to: [11, 30], label: "Yeni dönem ve kulüp etkinlikleri" }
+    { kind: "etkinlik", from: [9, 15], to: [11, 9], label: "Yeni dönem ve kulüp etkinlikleri" },
+    { kind: "sinav", from: [11, 10], to: [11, 23], label: "Güz vizeleri" },
+    { kind: "etkinlik", from: [11, 24], to: [11, 30], label: "Yeni dönem ve kulüp etkinlikleri" }
   ];
+  // [s, e] aralığına (dahil) değen bantlar, kesişen gün aralığıyla; yıl geçişindeki dilimler için iki yıla da bakılır
+  function bandsIn(s, e) {
+    var out = [];
+    for (var y = s.getFullYear(); y <= e.getFullYear(); y++) {
+      BANDS.forEach(function (b) {
+        var bs = new Date(y, b.from[0] - 1, b.from[1]), be = new Date(y, b.to[0] - 1, b.to[1]);
+        if (bs <= e && be >= s) out.push({ band: b, from: bs < s ? s : bs, to: be > e ? e : be });
+      });
+    }
+    var exam = out.some(function (o) { return o.band.kind === "sinav"; });
+    return exam ? out.filter(function (o) { return o.band.kind === "sinav"; }) : out;
+  }
   var BAND_FILL = { sinav: "rgba(14, 14, 16, 0.07)", etkinlik: "rgba(15, 158, 138, 0.12)" };
 
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -49,6 +65,10 @@
   }
   var narrow = function () { return window.innerWidth < 600; };
   function pct(n, d) { return d ? Math.round(100 * n / d) : 0; }
+  // Net satış kuruşsuz: ₺1.280.838
+  function tlWhole(kurus) {
+    return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(Math.round((kurus || 0) / 100));
+  }
 
   function destroyCharts() { charts.forEach(function (c) { c.destroy(); }); charts = []; }
 
@@ -71,7 +91,9 @@
     if (cur == null || prev == null || (!isRate && !prev)) return '<p class="kpi__hint">Önceki dönemde veri yok</p>';
     var diff = isRate ? cur - prev : 100 * (cur - prev) / prev;
     var sign = diff > 0 ? "▲" : diff < 0 ? "▼" : "■";
-    var txt = (diff > 0 ? "+" : "") + diff.toFixed(1).replace(".", ",") + (isRate ? " puan" : "%");
+    // Yüzde değişim Türkçe biçimde (+%95,4 / −%3,2); puan değişimi olduğu gibi (+6,5 puan)
+    var txt = isRate ? (diff > 0 ? "+" : "") + diff.toFixed(1).replace(".", ",") + " puan"
+      : (diff > 0 ? "+" : diff < 0 ? "−" : "") + "%" + Math.abs(diff).toFixed(1).replace(".", ",");
     return '<p class="kpi__hint">' + sign + " " + txt + " önceki döneme göre</p>";
   }
   function kpiCards(d) {
@@ -80,8 +102,8 @@
       return '<article class="panel kpi"><p class="kpi__label">' + label + '</p><p class="kpi__value">' + value + "</p>" + ch +
         (hint ? '<p class="kpi__hint">' + hint + "</p>" : "") + "</article>";
     };
-    return '<section class="kpis" aria-label="Dönem göstergeleri">' +
-      card("Net satış", tl(k.net_kurus), change(k.net_kurus, p.net_kurus)) +
+    return '<section class="kpis kpis--fit" aria-label="Dönem göstergeleri">' +
+      card("Net satış", tlWhole(k.net_kurus), change(k.net_kurus, p.net_kurus)) +
       card("Teslim edilen sipariş", CRM.number(k.orders), change(k.orders, p.orders)) +
       card("Ortalama sipariş", k.aov_kurus == null ? "—" : tl(k.aov_kurus), change(k.aov_kurus, p.aov_kurus)) +
       card("Yeni müşteri", CRM.number(k.new_customers), change(k.new_customers, p.new_customers), "İlk siparişi bu dönemde") +
@@ -104,20 +126,26 @@
 
   function deliveryCard(v, d) {
     var rate = v.same_day_rate;
-    var text = v.total ? "16:00'dan önce gelen " + CRM.number(v.before16) + " siparişin " + CRM.number(v.before16 - v.missed) +
-      "'i aynı gün teslim edildi; " + CRM.number(v.missed) + " sipariş ertesi güne kaldı." : "Bu aralıkta 16:00'dan önce gelip teslim edilen sipariş yok.";
+    var text = v.total ? CRM.number(v.before16 - v.missed) + " sipariş aynı gün, " + CRM.number(v.missed) +
+      " sipariş ertesi gün ya da daha geç teslim edildi." : "Bu aralıkta 16:00'dan önce gelip teslim edilen sipariş yok.";
     var action = !v.total ? "" : v.missed ? "Aynı gün sözünün tutulmadığı " + CRM.number(v.missed) +
       " sipariş var. Üretim panosunda 16:00'ya yakın gelen işleri önce onayla ve teslim saatini müşteriye baştan söyle." :
       "Aynı gün sözü bu aralıkta tamamen tutulmuş.";
     return '<section class="panel chart-card" aria-labelledby="c1-t"><div class="chart-card__head"><h2 id="c1-t">Teslim süresi</h2>' +
       '<p class="hero-number"><span>' + (rate == null ? "—" : "%" + String(rate).replace(".", ",")) + "</span> aynı gün teslim" +
       '<small>Seçili dönem: ' + periodText(d.start, d.end) + "</small></p></div>" +
-      '<p class="chart-card__sub">16:00\'dan önce gelen ve teslim edilen ' + CRM.number(v.total) + " siparişte, sipariş anından teslime geçen süre. Dilim alanı sipariş sayısıyla orantılı.</p>" +
+      '<p class="chart-card__sub">16:00\'dan önce gelip teslim edilen ' + CRM.number(v.total) + " siparişin teslim süresi. Dilim alanı sipariş sayısıyla orantılı.</p>" +
       '<div class="chart-box chart-box--square"><canvas id="c-delivery" role="img" aria-label="Teslim süresi dağılımı, saat kadranı"></canvas></div>' +
       insight(text, action, ["bugun", "bugun", "Bugün ekranı"]) +
       (v.after16 ? '<p class="chart-note">16:00 sonrası gelen ' + CRM.number(v.after16) + " sipariş ertesi gün teslim kuralına tabi; bu grafiğe ve orana dahil değil.</p>" : "") +
       table(["Dilim", "Sipariş", "Pay"], v.labels.map(function (l, i) { return [l, CRM.number(v.counts[i]), "%" + pct(v.counts[i], v.total)]; })) +
       "</section>";
+  }
+
+  // Eksik dilimin yeri: "ilk hafta", "son ay", "ilk ve son hafta"
+  function partialText(r) {
+    var n = r.buckets.length, first = r.buckets[0].partial, last = n > 1 && r.buckets[n - 1].partial;
+    return (first && last ? "ilk ve son " : first ? "ilk " : "son ") + r.granularity;
   }
 
   function revenueCard(r) {
@@ -132,11 +160,10 @@
     }
     return '<section class="panel chart-card chart-card--wide" aria-labelledby="c2-t"><div class="chart-card__head"><h2 id="c2-t">Ciro ve akademik takvim</h2></div>' +
       '<p class="chart-card__sub">' + (r.granularity === "ay" ? "Aylık" : "Haftalık") + " net satış (teslim edilen siparişler, sipariş tarihine göre)</p>" +
-      '<ul class="band-legend" aria-label="Arka plan bantları"><li><span class="swatch swatch--sinav"></span>Sınav dönemi</li><li><span class="swatch swatch--etkinlik"></span>Etkinlik dönemi (bahar şenlikleri, mezuniyet, yeni dönem ve kulüpler)</li></ul>' +
+      '<ul class="band-legend" aria-label="Arka plan bantları"><li><span class="swatch swatch--sinav"></span>Sınav dönemi</li><li><span class="swatch swatch--etkinlik"></span>Etkinlik dönemi (şenlik, mezuniyet, kulüpler)</li></ul>' +
       '<div class="chart-box"><canvas id="c-revenue" role="img" aria-label="Net satış çizgisi, akademik takvim bantlarıyla"></canvas></div>' +
-      (partial.length ? '<p class="chart-note"><span class="dash-sample" aria-hidden="true"></span>Kesikli çizgi ve içi boş nokta: eksik dönem (' +
-        partial.map(function (x) { return x.label + ": " + shortDate(x.start) + "–" + shortDate(x.end); }).join(", ") +
-        "). Dönemin tamamı seçilmediği için düşük görünür; en yüksek / en düşük hesabına girmez.</p>" : "") +
+      (partial.length ? '<p class="chart-note"><span class="dash-sample" aria-hidden="true"></span>Kesikli çizgi: ' + partialText(r) +
+        " tam seçilmediği için eksik; en yüksek ve en düşük " + r.granularity + " hesabına girmez.</p>" : "") +
       insight(text, action, ["kampanyalar", "kampanyalar/yeni", "Kampanya oluştur"]) +
       table([r.granularity === "ay" ? "Ay" : "Hafta", "Net satış", "Sipariş"], r.buckets.map(function (x) { return [x.label + (x.partial ? " (eksik dönem)" : ""), tl(x.net_kurus), CRM.number(x.orders)]; })) +
       "</section>";
@@ -214,18 +241,19 @@
       }
       var first = parse(buckets[0].start), last = parse(buckets[buckets.length - 1].end);
       // Kenar dilimlerinde bant grafiğin iç alanına kadar uzar (x ekseninde offset boşluğu var)
+      // Dilim dilim çizilir: bir dilime sınav dönemi değiyorsa o dilimde etkinlik gölgesi çizilmez (üst üste binme yok)
       ctx.save();
-      for (var y = first.getFullYear(); y <= last.getFullYear(); y++) {
-        BANDS.forEach(function (b) {
+      buckets.forEach(function (bk) {
+        bandsIn(parse(bk.start), parse(bk.end)).forEach(function (o) {
           // e: bandın bittiği günün ertesi (hariç); konumu o günün sol kenarı = bitiş gününün sağ kenarı
-          var s = new Date(y, b.from[0] - 1, b.from[1]), e = new Date(y, b.to[0] - 1, b.to[1] + 1);
-          if (e <= first || s > last) return;
+          var s = o.from, e = new Date(o.to.getFullYear(), o.to.getMonth(), o.to.getDate() + 1);
           var x1 = s <= first ? area.left : pos(s), x2 = e > last ? area.right : pos(e);
-          if (x1 == null || x2 == null) return;
-          ctx.fillStyle = BAND_FILL[b.kind];
+          if (x1 == null) return;
+          if (x2 == null) x2 = x.getPixelForValue(buckets.indexOf(bk)) + step / 2;   // dilimin sağ kenarı
+          ctx.fillStyle = BAND_FILL[o.band.kind];
           ctx.fillRect(Math.max(x1, area.left), area.top, Math.min(x2, area.right) - Math.max(x1, area.left), area.bottom - area.top);
         });
-      }
+      });
       ctx.restore();
     }
   };
@@ -261,11 +289,8 @@
                 return " " + tl(Math.round(c.raw * 100)) + " · " + CRM.number(b.orders) + " sipariş" + (b.partial ? " · eksik dönem" : "");
               },
               afterLabel: function (c) {
-                var b = r.buckets[c.dataIndex], s = parse(b.start), e = parse(b.end), names = [];
-                BANDS.forEach(function (x) {
-                  var bs = new Date(s.getFullYear(), x.from[0] - 1, x.from[1]), be = new Date(s.getFullYear(), x.to[0] - 1, x.to[1]);
-                  if (bs <= e && be >= s) names.push(x.label);
-                });
+                var b = r.buckets[c.dataIndex], names = [];
+                bandsIn(parse(b.start), parse(b.end)).forEach(function (o) { if (names.indexOf(o.band.label) < 0) names.push(o.band.label); });
                 return names.length ? " " + names.join(", ") : "";
               }
             }
