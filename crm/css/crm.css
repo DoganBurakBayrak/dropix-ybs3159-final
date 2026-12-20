@@ -161,6 +161,7 @@ button, input, select, textarea { font: inherit; }
 .order--due { border-left: 4px solid var(--color-accent); }
 .order--late { border-left: 4px solid var(--color-error); }
 .due-late { color: var(--color-error); }
+.due-late, .due-today { white-space: nowrap; }   /* teslim etiketi bölünmez; sığmazsa tamamı alt satıra geçer */
 .order__head { display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; }
 .order__no { font-weight: 700; color: var(--color-navy); }
 .order p { margin: 0; }

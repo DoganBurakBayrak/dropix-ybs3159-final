@@ -65,7 +65,7 @@
       return days > 0 ? { late: days } : days === 0 ? { today: true } : null;
     },
     dueLabel: function (info) {
-      return !info ? "" : info.late ? '<strong class="due-late">Gecikti · ' + info.late + " gün</strong>" : "<strong>bugün yetişmeli</strong>";
+      return !info ? "" : info.late ? '<strong class="due-late">Gecikti · ' + info.late + " gün</strong>" : '<strong class="due-today">bugün yetişmeli</strong>';
     },
     sourceBadge: function (isSynthetic) {
       return isSynthetic

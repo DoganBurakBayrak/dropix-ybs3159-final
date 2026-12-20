@@ -1234,3 +1234,29 @@ R (Yanıt):
 - check_data.py ve testlerin sonucu (geçen/kalan), yeni testlerin adları.
 
 **Sonuç notu:** Kök neden backend/api/forms.py:98: iletişim formu müşteriyi yalnızca mesajın geldiği anda e-postayla arıyordu; mesaj müşteri kaydından önce gelince (örnekte mesajdan beş dakika sonra siteden sipariş verilip müşteri oluştu) bağlantı hiç kurulmuyordu. Form artık e-postayı büyük/küçük harf ve boşluk farkı gözetmeden eşleştiriyor; aynı e-postalı birden fazla müşteri varsa en eskisine bağlıyor. Müşteriye bağlanmamış mesajlar Mesajlar ekranında ve müşteri profilinde okuma anında aynı kuralla eşleştiriliyor; mesaj kaydı değişmiyor. Eşleşme yoksa gönderen adının yanında "müşteri kaydı yok" yazıyor ve müşteri kaydı oluşturulmuyor. Üretim panosunda ve müşteri profilindeki sipariş tablosunda teslim edilmemiş siparişler, teslim günü geçmişse kırmızı "Gecikti · N gün", bugünse "bugün yetişmeli" olarak işaretleniyor; panoda geciken kartın kenarı kırmızı. "Bekleyen iş" kartının açıklaması "X bugün, Y gecikmiş" biçiminde. "Bu yıl" seçiliyken karşılaştırma dönemi geçen yılın aynı tarihleri (01.01.2026 – 20.12.2026 için 01.01.2025 – 20.12.2025; 29 Şubat geçen yılda yoksa 28 Şubat); KPI değişimleri "geçen yıla göre" diye yazıyor, karşılaştırma satırında "(geçen yılın aynı tarihleri)" ibaresi var. Diğer seçenekler değişmedi (Son 30 gün: 21.11–20.12.2026 için 22.10–20.11.2026). kpi-tanimlari.md güncellendi. Yeni testler (ai-app/tests/test_crm_messages_dates.py): test_contact_links_matching_customer, test_contact_unmatched_creates_no_customer, test_messages_list_links_by_email, test_pending_today_and_overdue, test_year_ago_handles_feb_29, test_this_year_compares_with_same_dates_last_year. check_data mantık 23/23 PASS, gerçekçilik 4/4; 72 otomatik test geçti.
+
+---
+
+## İSTEM 20 · Gecikme etiketinin satır bölünmesi
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 20.12.2026
+
+C (Bağlam):
+CRM Bugün ekranındaki üretim panosunda, dar sipariş kartlarında "Gecikti · 1 gün" etiketi iki satıra bölünüyor ("Gecikti · 1" bir satırda, "gün" alt satırda). Etiketin parçaları birbirinden ayrılınca okunması zorlaşıyor.
+
+O (Amaç):
+Teslim etiketleri ("Gecikti · N gün" ve "bugün yetişmeli") hiçbir ekran genişliğinde kendi içinde bölünmesin; satıra sığmazsa etiketin tamamı bir alt satıra geçsin. Aynı kural etiketin göründüğü diğer yerlerde (müşteri profilindeki sipariş tablosu gibi) de geçerli olsun. Yalnızca CSS ya da etiketi üreten küçük bir işaretleme değişikliğiyle çözülsün.
+
+S (Stil):
+Mevcut renkler, yazı tipleri ve kart düzeni korunur.
+
+T (Ton):
+Değişiklik görünür metni değiştirmez.
+
+A (Hedef kitle):
+CRM'i kullanan stüdyo çalışanları.
+
+R (Yanıt):
+- Değişen dosyalar ve yapılan değişiklik (bir iki satır).
+- Test sonucu (geçen/kalan).
+
+**Sonuç notu:** "bugün yetişmeli" etiketine due-today sınıfı verildi (crm/js/app.js); crm/css/crm.css'te .due-late ve .due-today için white-space: nowrap eklendi. Etiket kendi içinde bölünmüyor, satıra sığmazsa tamamı alt satıra geçiyor; aynı etiket fonksiyonu kullanıldığı için kural üretim panosunda ve müşteri profilindeki sipariş tablosunda geçerli. Görünür metin değişmedi. 72 otomatik test geçti.
