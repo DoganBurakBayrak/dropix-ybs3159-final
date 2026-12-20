@@ -19,6 +19,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding="utf-8", errors="replace") if hasattr(_s, "reconfigure") else None  # Windows konsolunda Türkçe karakter ve simgeler çökmesin
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from werkzeug.security import generate_password_hash  # noqa: E402
 

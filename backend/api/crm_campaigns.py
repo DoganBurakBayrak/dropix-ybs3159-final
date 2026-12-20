@@ -19,7 +19,7 @@ TARGETS = {"tum_musteriler": "Tüm müşteriler",
 # Eski (seed) kampanyalar müşteri tipini hedefler
 TYPE_TARGETS = {"ogrenci": "Öğrenciler", "kulup": "Kulüpler", "esnaf": "Esnaf", "bireysel": "Diğer (bireysel)"}
 
-# Kampanya başına alıcı, açılma ve siparişe dönüş (check_data.py de bunu denetler).
+# Kampanya başına alıcı, açılma ve siparişe dönüş (check_data.py 26a bunu bağımsız bir sorguyla karşılaştırır).
 # Siparişe dönüş: kampanya döneminde sipariş veren alıcılar ('siparise_dondu' olayı);
 # e-postada ayrıca kampanyayı açmış olmak gerekir. Açılma yalnızca e-postada ölçülür.
 CAMPAIGN_METRICS_SQL = """

@@ -1161,3 +1161,35 @@ R (Yanıt):
 - Taşma kontrolünün yapıldığı ekran genişlikleri.
 
 **Sonuç notu:** Analiz KPI kartları satırı eşit paylaşıyor; değer yazısı kart genişliğine göre küçülüyor (en çok kart iç genişliğinin %15'i), net satış kuruşsuz (₺1.280.838 biçiminde), ortalama sipariş kuruşlu. Değişim satırları "+%95,4" / "−%3,2" biçiminde, puan değişimleri aynı. Kaybedilmeye yakın segmentlerin toplamı müşteri sayılarından hesaplanıyor (282/801 = %35,2); aynı hata kohort tablosunun "Ortalama" satırında da vardı, o da müşteri sayılarından hesaplanıyor (5. ay %35,5 → %35,4). Kampanyalarda açılma yalnızca e-postada gösteriliyor, SMS'te "—". Siparişe dönüş "siparise_dondu" olaylarından hesaplanıyor, e-postada ayrıca "acildi" olayı aranıyor. Aynı tanım kampanya detayında ve müşteri profilindeki kampanya listesinde de kullanılıyor. Yeni değerler: Yeni Dönem Kulüp Tişörtü 2026 (e-posta) açılma %30, dönüş %12; Yılbaşı Hediye 2026 (e-posta) %45 / %6; Yaz Sticker 2026 (SMS) — / %16; Mezuniyet Hoodie 2026 (SMS) — / %8. kpi-tanimlari.md güncellendi, check_data.py'ye 26 numaralı "e-posta kampanyasında siparişe dönüş açılmadan büyük" kontrolü eklendi; kontrol Kampanyalar ekranıyla aynı sorguyu kullanıyor. Teslim süresi kartında "… ertesi gün ya da daha geç teslim edildi" yazıyor, 16:00 bilgisi bir kez geçiyor. Eksik dönem ve etkinlik açıklamaları kısaldı, Segmentler üst metni yeni yapıda ve dosya adı içermiyor. Segment kartlarındaki düğmeler kartın altında, ana içerik alanının altında Asistan düğmesi kadar boşluk var. Ciro grafiğine güz vizesi (10–23 Kasım) ve bahar vizesi (10–23 Nisan) eklendi; etkinlik dönemi 15 Eylül – 9 Kasım ve 24–30 Kasım olarak bölündü; sınav dönemine değen haftada (ya da ayda) yalnızca sınav gölgesi çiziliyor, ipucu kutusu da aynı kuralı izliyor. check_data mantık 22/22 PASS, gerçekçilik 4/4; 66 otomatik test geçti.
+
+---
+
+## İSTEM 18 · Veri kalitesi kontrolü ve konsol çıktısı düzeltmesi
+**Parça:** CRM (veri kalitesi) · **Araç:** Claude Code · **Tarih:** 20.12.2026
+
+C (Bağlam):
+database/check_data.py'ye eklenen 26 numaralı kontrol (e-posta kampanyalarında siparişe dönüş ≤ açılma), CRM'in kullandığı ortak sorguyu kullandığı için hiçbir durumda başarısız olamıyor; veriyi gerçekten denetlemiyor. Ayrıca Windows konsolunda check_data.py, çıktıdaki "→" karakterinde UnicodeEncodeError ile duruyor; repoyu indirip README'deki adımları izleyen biri bu hatayla karşılaşır.
+
+O (Amaç):
+1. 26 numaralı kontrolü gerçek bir denetime dönüştür. Kontrol iki parçadan oluşsun:
+   a. Çapraz hesap: Her kampanya için CRM'in ortak sorgusunun verdiği alıcı, açılma ve siparişe dönüş sayıları, check_data.py içinde ortak sorgudan bağımsız yazılmış ayrı bir SQL ile yeniden hesaplansın; sonuçlar birebir aynı değilse FAIL.
+   b. Olay tutarlılığı: "siparise_dondu" olayı olan her alıcının, o kampanyanın dönemi içinde iptal edilmemiş en az bir siparişi olsun; olmayan varsa FAIL ve ilk birkaç örnek listelensin.
+   Kontrolün açıklaması ve docs/kpi-tanimlari.md'deki ilgili not bu yeni işleve göre güncellensin.
+2. Konsola yazan Python scriptleri (database/ altındaki seed ve check_data başta olmak üzere, ai-app/ altındaki komut satırı scriptleri dahil) Windows konsolunda Türkçe karakter ve "→" gibi simgelerde çökmesin: Her scriptin başında stdout ve stderr UTF-8 olarak ayarlansın (errors="replace"). Ortam değişkeni gerektirmesin.
+
+S (Stil):
+Mevcut kod yapısı ve check_data.py'nin çıktı biçimi (PASS/FAIL/UYARI) korunur. Yeni bağımlılık eklenmez.
+
+T (Ton):
+Kontrol açıklamaları kısa ve Türkçe.
+
+A (Hedef kitle):
+Projeyi kendi bilgisayarında kurup veri kalitesini doğrulamak isteyen geliştiriciler.
+
+R (Yanıt):
+- Değişen dosyaların listesi ve her madde için bir satırlık açıklama.
+- check_data.py çıktısı (ortam değişkeni olmadan, doğrudan çalıştırılarak): mantık ve gerçekçilik kontrollerinin PASS/FAIL/UYARI sayıları, yeni 26a ve 26b sonuçları.
+- 26b'nin tutarsız bir örnekte FAIL verdiğini gösteren kısa çıktı.
+- Test sonucu (geçen/kalan).
+
+**Sonuç notu:** 26 numaralı kontrol ikiye ayrıldı. 26a, Kampanyalar ekranının ortak sorgusunun verdiği alıcı, açılma ve siparişe dönüş sayılarını check_data.py içindeki bağımsız bir sorguyla (olay bazında EXISTS alt sorguları) yeniden hesaplıyor ve kampanya kampanya karşılaştırıyor; farklı her kampanya bir ihlal. 26b, "siparise_dondu" olayı olan her alıcının kampanya döneminde (başlangıç ve bitiş günü dahil, sipariş tarihinin günü esas) durumu "iptal" olmayan en az bir siparişi olduğunu denetliyor; kural seed'in bu olayı yazarken kullandığı koşulla aynı. İhlalde ilk üç örnek "kampanya X · müşteri Y" biçiminde kontrol satırına yazılıyor. Kontrol numaraları artık "26a" / "26b" olabildiği için sıralama buna göre düzenlendi; çıktı biçimi değişmedi. kpi-tanimlari.md ve kontrol açıklamaları güncellendi. check_data.py, seed.py, app.py, ai-app/kisayol_olustur.py ve ai-app/assets/make_icon.py başında stdout ve stderr UTF-8'e (errors="replace") ayarlanıyor; check_data.py ortam değişkeni olmadan konsola yazdırılırken artık durmuyor. Sonuç: mantık 23/23 PASS (26a ve 26b PASS), gerçekçilik 4/4. Bellekte kurulan tutarsız bir örnekte (dönemdeki tek siparişi iptal olan ve siparişi dönem bitiminden sonra olan iki alıcı) 26b, 2 ihlalle FAIL verdi; bitiş günü akşamı verilen sipariş geçerli sayıldı. 66 otomatik test geçti.

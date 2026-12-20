@@ -3,6 +3,8 @@
 Site /, CRM /admin, API /api altında sunulur.
 Çalıştırma: python app.py
 """
+import sys
+for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding="utf-8", errors="replace") if hasattr(_s, "reconfigure") else None  # Windows konsolunda Türkçe karakter ve simgeler çökmesin
 import os
 import re
 from pathlib import Path

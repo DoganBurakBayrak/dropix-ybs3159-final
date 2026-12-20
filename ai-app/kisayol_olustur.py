@@ -10,6 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding="utf-8", errors="replace") if hasattr(_s, "reconfigure") else None  # Windows konsolunda Türkçe karakter ve simgeler çökmesin
+
 AI_APP = Path(__file__).resolve().parent
 ROOT = AI_APP.parent
 LAUNCHER = AI_APP / "src" / "refresh_asistan.pyw"

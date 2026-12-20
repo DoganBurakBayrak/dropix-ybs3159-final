@@ -10,6 +10,8 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding="utf-8", errors="replace") if hasattr(_s, "reconfigure") else None  # Windows konsolunda Türkçe karakter ve simgeler çökmesin
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from backend.db import get_connection  # noqa: E402
@@ -104,10 +106,40 @@ SQL_CHECKS = [
                      AND 100 * (SELECT COUNT(*) FROM open, ref WHERE due_date < ref.d)
                          >= 5 * (SELECT COUNT(*) FROM open)
                     THEN 1 ELSE 0 END"""),
-    # CRM'in Kampanyalar ekranında gösterdiği değerlerle aynı hesap
-    (26, "E-posta kampanyasında siparişe dönüş açılmadan büyük", f"""
-        SELECT COUNT(*) FROM ({CAMPAIGN_METRICS_SQL}) WHERE channel = 'eposta' AND converted > opened"""),
 ]
+
+
+def check_campaign_crosscheck(conn):
+    """26a: Kampanyalar ekranının sayıları (ortak sorgu) bağımsız bir sorguyla yeniden hesaplanır; farklı kampanya = ihlal."""
+    crm = {r[0]: tuple(r[1:]) for r in conn.execute(
+        f"SELECT campaign_id, sent, opened, converted FROM ({CAMPAIGN_METRICS_SQL})")}
+    own = conn.execute("""
+        SELECT k.campaign_id,
+               (SELECT COUNT(DISTINCT e.customer_id) FROM campaign_events e
+                 WHERE e.campaign_id = k.campaign_id AND e.event_type = 'gonderildi'),
+               (SELECT COUNT(DISTINCT e.customer_id) FROM campaign_events e
+                 WHERE e.campaign_id = k.campaign_id AND e.event_type = 'acildi'),
+               (SELECT COUNT(DISTINCT e.customer_id) FROM campaign_events e
+                 WHERE e.campaign_id = k.campaign_id AND e.event_type = 'siparise_dondu'
+                   AND (k.channel <> 'eposta' OR EXISTS (
+                        SELECT 1 FROM campaign_events a
+                         WHERE a.campaign_id = e.campaign_id AND a.customer_id = e.customer_id
+                           AND a.event_type = 'acildi')))
+          FROM campaigns k""").fetchall()
+    return sum(1 for r in own if crm.get(r[0]) != tuple(r[1:]))
+
+
+def check_conversion_events(conn):
+    """26b: "siparise_dondu" olayı olan alıcının kampanya döneminde (başlangıç ve bitiş günü dahil)
+    iptal edilmemiş en az bir siparişi olmalı; seed olayı aynı kuralla yazar. [(kampanya, müşteri), ...] döndürür."""
+    return conn.execute("""
+        SELECT DISTINCT e.campaign_id, e.customer_id
+          FROM campaign_events e JOIN campaigns k USING (campaign_id)
+         WHERE e.event_type = 'siparise_dondu'
+           AND NOT EXISTS (SELECT 1 FROM orders o
+                            WHERE o.customer_id = e.customer_id AND o.order_status <> 'iptal'
+                              AND date(o.order_date) BETWEEN k.start_date AND k.end_date)
+         ORDER BY e.campaign_id, e.customer_id""").fetchall()
 
 
 def check_pk(conn):
@@ -215,7 +247,7 @@ TARGET_NOS = (22, 23, 24, 25)   # gerçekçilik hedefleri: tutmazsa yalnızca UY
 def run_checks(conn=None):
     """[(no, ad, ihlal_sayısı, durum), ...] döndürür.
 
-    Mantık kontrolleri (1–21 ve 26) ihlalde FAIL verir. Gerçekçilik hedefleri (22–25) seed'in çalıştığı güne
+    Mantık kontrolleri (1–21, 26a, 26b) ihlalde FAIL verir. Gerçekçilik hedefleri (22–25) seed'in çalıştığı güne
     bağlıdır (ör. Ocak sınav döneminde kayıp segmentler büyür), bu yüzden tutmadığında yalnızca UYARI verir.
     """
     own = conn is None
@@ -224,11 +256,16 @@ def run_checks(conn=None):
         results = [(1, "Birincil anahtar benzersizliği", check_pk(conn)),
                    (3, "Yabancı anahtar tutarlılığı", check_fk(conn)),
                    (7, "İptal ve yeniden basım satışa girmiyor", check_revenue_rule(conn)),
-                   (12, "Aynı seed ile yeniden üretilebilirlik", check_reproducible(conn))]
+                   (12, "Aynı seed ile yeniden üretilebilirlik", check_reproducible(conn)),
+                   ("26a", "Kampanya sayıları bağımsız hesapla aynı değil", check_campaign_crosscheck(conn))]
+        bad = check_conversion_events(conn)
+        examples = ", ".join(f"kampanya {k} · müşteri {c}" for k, c in bad[:3])
+        results.append(("26b", "Siparişe dönüş olayı var ama kampanya döneminde iptal edilmemiş sipariş yok"
+                        + (f" (örnek: {examples})" if bad else ""), len(bad)))
         results += [(no, name, conn.execute(sql).fetchone()[0]) for no, name, sql in SQL_CHECKS]
         results += profile_targets(conn)
         return [(no, name, n, "PASS" if n == 0 else "UYARI" if no in TARGET_NOS else "FAIL")
-                for no, name, n in sorted(results)]
+                for no, name, n in sorted(results, key=lambda r: (int(str(r[0]).rstrip("ab")), str(r[0])))]
     finally:
         if own:
             conn.close()

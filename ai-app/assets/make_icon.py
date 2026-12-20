@@ -5,8 +5,11 @@ Renkler website/css/tokens.css'ten: turuncu --color-accent, koyu kenar ve gölge
 """
 import math
 import struct
+import sys
 import zlib
 from pathlib import Path
+
+for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding="utf-8", errors="replace") if hasattr(_s, "reconfigure") else None  # Windows konsolunda Türkçe karakter ve simgeler çökmesin
 
 ORANGE = (0xFF, 0x6B, 0x2C)   # --color-accent
 DARK = (0x0E, 0x0E, 0x10)     # --color-black
