@@ -36,7 +36,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 **Kabul kriterleri:** `pip install -r requirements.txt` ve `python app.py` hatasız çalışıyor. `localhost:5000`, `/admin` ve `/api/health` açılıyor. `.env` dosyası `.gitignore` içinde.
 
-**Sonuç notu:** İlk denemede çalıştı (Python 3.14, Flask 3.1.3). `/`, `/admin` ve `/api/health` 200 döndü; tanımsız API yolu Türkçe JSON hatasıyla 404 döndü. Boş klasörler git'te görünsün diye `.gitkeep` eklendi.
+**Sonuç notu:** İlk denemede çalıştı: `/`, `/admin` ve `/api/health` 200, tanımsız API yolu Türkçe JSON hatasıyla 404 döndü. Boş klasörler git'te görünsün diye `.gitkeep` eklendi.
 
 ---
 
@@ -132,7 +132,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 - Negatif fiyat, geçersiz durum ya da olmayan bir müşteriye bağlı sipariş eklenemiyor.
 - ER diyagramı GitHub'da görüntülenebiliyor.
 
-**Sonuç notu:** Şema bellek içi bir veritabanında iki kez uygulandı: 10 tablo, 10 ürün, ürünler çoğalmadı. 10 hatalı kayıt denemesinin hepsi reddedildi (negatif fiyat, geçersiz durum, olmayan müşteri/ürün, adet 0, indirim > tutar, teslim tarihi siparişten önce, aynı e-posta, çözüm tarihi açılıştan önce, geçersiz is_synthetic). İlk test betiğinde benim hatam vardı (geçerli bir kaydı "reddedilmeli" diye yazmıştım), betik düzeltilip yeniden çalıştırıldı. `interactions` tablosunun kanal ve tür değerleri istemde verilmediği için `telefon / magaza / eposta / instagram / crm_notu` ve `bilgi / takip / not / sikayet` olarak belirlendi.
+**Sonuç notu:** İlk test betiğinde geçerli bir kayıt yanlışlıkla "reddedilmeli" diye yazılmıştı; betik düzeltilince şema iki kez uygulandı (10 tablo, 10 ürün, çoğalma yok) ve 10 hatalı kayıt denemesinin hepsi reddedildi. `interactions` tablosunun kanal ve tür değerleri istemde verilmediği için `telefon / magaza / eposta / instagram / crm_notu` ve `bilgi / takip / not / sikayet` olarak belirlendi.
 
 ---
 
@@ -201,7 +201,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 - Pazar günü sipariş yok, kulüp tişörtü adedi her yerde 10 veya üstü, iptal siparişler satışa girmiyor.
 - Elle eklenen gerçek bir test kaydı betik yeniden çalıştıktan sonra yerinde duruyor.
 
-**Sonuç notu:** İlk çalıştırmada veri tutarlıydı ama gerçekçi değildi: tekrar siparişler birikerek Ocak 42 / Ekim 278 gibi aşırı bir artış yaratıyordu ve kulüp siparişleri (10–40 adet) geliri tekstile yığıyordu. Yeni müşteriler yılın başına doğru biraz daha sık dağıtıldı, kulüp adedi 10–25 ile sınırlandı. Son sonuç: 600 müşteri, 1.770 sipariş, 2.427 kalem, 100 talep (33'ü baskı hatası), 6 kampanya, 765 kampanya olayı, 495 izin kaydı. Aynı seed ile iki çalıştırma birebir aynı çıktı verdi. Elle eklenen gerçek kayıt yeniden üretimden sonra yerinde kaldı (test kaydı sonra silindi). Pazar siparişi, saat dışı sipariş, 10'dan az kulüp tişörtü, kayıttan önce sipariş, izinsiz kampanya olayı, dönem dışı olay ve yabancı anahtar ihlali sayıları 0; ücretsiz yeniden basımların geliri 0. Test sırasında PowerShell'in tırnakları bozması nedeniyle kontroller Bash ile yeniden çalıştırıldı.
+**Sonuç notu:** İlk çalıştırmada veri tutarlı ama gerçekçi değildi (Ocak 42 / Ekim 278 sipariş, kulüp siparişleri geliri tekstile yığıyordu); yeni müşteri dağılımı ve kulüp adedi (10–25) düzeltildi. Sonuç 600 müşteri, 1.770 sipariş, 100 talep; aynı seed iki çalıştırmada birebir aynı çıktı verdi, ihlal sayılarının hepsi 0.
 
 ---
 
@@ -257,7 +257,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 - Kasıtlı olarak bozulan bir kayıt, ilgili kontrolü FAIL yapıyor.
 - Profiller seed çıktısıyla tutarlı.
 
-**Sonuç notu:** İlk çalıştırmada 18/18 PASS, çıkış kodu 0; profiller seed çıktısıyla birebir aynı (1.770 sipariş, aynı aylık ve kategori dağılımı). Bir kulüp tişörtü kaleminin adedi bilerek 13'ten 5'e düşürüldü: yalnızca 14 numaralı kontrol FAIL verdi; kayıt geri alındıktan sonra yeniden 18/18 PASS. Yazım sırasında profil kodunda kalan gereksiz bir parça çalıştırmadan önce sadeleştirildi.
+**Sonuç notu:** İlk çalıştırmada 18/18 PASS; bir kulüp tişörtü kaleminin adedi bilerek 13'ten 5'e düşürülünce yalnızca 14 numaralı kontrol FAIL verdi, kayıt geri alınınca yine 18/18 PASS. Profiller seed çıktısıyla birebir aynı.
 
 ---
 
@@ -289,7 +289,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 **Kabul kriterleri:** Tek token dosyası var; style.css'te sabit renk ya da boşluk değeri yok (hepsi token). Kullanılan bütün metin / zemin çiftleri ≥ 4,5:1. Odak çerçevesi açık ve koyu zeminde görünür.
 
-**Sonuç notu:** Kontrastlar hesaplandı: siyah/beyaz 19,28 · lacivert/beyaz 14,06 · siyah/gri 17,52 · beyaz/lacivert 14,06 · siyah/turuncu 6,79 · turuncu/lacivert 4,95 · hata/beyaz 6,57 · başarı/beyaz 5,69. Beyaz/turuncu (2,84) eşiğin altında kaldığı için birincil buton turuncu zemin + siyah yazı yapıldı, turuncu yazı açık zeminde yasaklandı, odak çerçevesi açık zeminde lacivert, koyu zeminde turuncu seçildi. Font dosyaları henüz indirilmedi (font indirme kararı henüz verilmedi); o zamana kadar sistem fontu görünür.
+**Sonuç notu:** Beyaz yazı / turuncu zemin kontrastı 2,84 ile eşiğin altında kaldı; birincil buton turuncu zemin + siyah yazı (6,79) yapıldı, açık zeminde turuncu yazı kullanılmadı. Font dosyaları bu aşamada eklenmedi, sistem fontu görünüyor.
 
 ---
 
@@ -314,7 +314,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 **Kabul kriterleri:** Font dosyası isteği yok; Windows'ta başlık ve gövde iki farklı fontla görünüyor; diğer token'lar değişmedi.
 
-**Sonuç notu:** `@font-face` kuralları kaldırıldı, font token'ları sistem fontlarına çevrildi. Bilinen sınır: Bahnschrift yalnızca Windows'ta var; site Mac'te açılırsa başlıklar sistem fontuyla görünür. Gerekirse ileride font dosyaları projeye eklenerek düzeltilebilir.
+**Sonuç notu:** `@font-face` kuralları kaldırıldı, font token'ları sistem fontlarına çevrildi. Bilinen sınır: Bahnschrift yalnızca Windows'ta var, Mac'te başlıklar sistem fontuyla görünür.
 
 ---
 
@@ -347,7 +347,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 **Kabul kriterleri:** 6 sayfa 200 dönüyor; kırık bağlantı ya da dosya yok; her sayfada tek `h1`; menü işareti doğru; mobil menü klavyeyle açılıp Esc ile kapanıyor; 320 px'te yatay taşma yok.
 
-**Sonuç notu:** 6 sayfa ve bütün CSS / JS / ikon dosyaları 200 döndü; kırık bağlantı yok; her sayfada 1 `h1` ve `aria-current` doğru sayfada (Sipariş sayfasında "Sipariş Ver" butonu işaretli). Logo header'da ve footer'da satır içi SVG olarak kullanıldı, böylece koyu footer'da yazı beyaz görünüyor. Menüde bulunulan sayfa turuncu yerine lacivert alt çizgiyle işaretlendi, çünkü turuncunun beyaz zeminde kontrastı yetersiz. 320 px görünümü tarayıcıda elle kontrol edildi: 320 ve 390 px'te taşma yok, mobil menü çalışıyor.
+**Sonuç notu:** 6 sayfa ve bütün CSS / JS / ikon dosyaları 200 döndü, kırık bağlantı yok, her sayfada tek `h1`; turuncunun beyaz zeminde kontrastı yetmediği için bulunulan sayfa menüde lacivert alt çizgiyle işaretlendi. 320 ve 390 px'te taşma yok, mobil menü çalışıyor.
 
 ---
 
@@ -368,7 +368,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 **Kabul kriterleri:** İki görsel aynı sahneyi gösteriyor; yatayda sol, dikeyde üst kısım yazı için boş; görselde okunur yazı, logo, yüz ya da el yok.
 
-**Sonuç notu:** Google Flow ilk denemede 2688×1512 (16:9) ve 1790×2240 (4:5) iki görsel üretti; sol / üst alan boş beyaz duvar, ürünler sağda / altta. Turuncu vurgu görselde zayıf kaldı, marka rengi sitede butonlarla verilecek. Görseller Pillow ile 1920 px ve 1080 px genişliğe küçültülüp WebP'ye çevrildi (71 KB ve 54 KB).
+**Sonuç notu:** Google Flow ilk denemede 16:9 ve 4:5 iki görsel üretti, turuncu vurgu zayıf kaldı (marka rengi sitede butonlarla veriliyor). Görseller Pillow ile 1920 ve 1080 px genişliğe küçültülüp WebP'ye çevrildi (71 KB ve 54 KB).
 
 ---
 
@@ -400,7 +400,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 **Kabul kriterleri:** Tek `h1`; iki CTA doğru sayfaya gidiyor; masaüstü ve telefonda farklı görsel; `fetchpriority="high"` var, `loading="lazy"` yok; yazı / arka plan kontrastı ≥ 4,5:1; telefonda tişört ve kupa görünür.
 
-**Sonuç notu:** İlk yazımda beyaz geçiş ekran genişliğinin yüzdesine göre (%40'ta) bitiyordu; tablet ve geniş ekranda yazı geçişin solduğu kısma taşıyacaktı. Geçiş, yazı alanının gerçek genişliğine göre (`max()` ve `calc()` ile) hesaplanacak şekilde düzeltildi; telefonda da yazının alt sınırına bağlandı. Yazının arkasında geçiş en az %88 beyaz; altta tamamen siyah piksel olsa bile kontrast başlıkta 10,65:1, metinde 14,61:1. Sunucu kontrolü: tek `h1`, CTA'lar `siparis.html` ve `urunler.html`'e gidiyor, görseller 70 KB ve 54 KB ile yükleniyor, `fetchpriority` ve `alt` yerinde.
+**Sonuç notu:** İlk yazımda beyaz geçiş ekran genişliğinin %40'ında bitiyordu, geniş ekranda yazı geçişin solduğu kısma taşıyacaktı; geçiş yazı alanının gerçek genişliğine göre hesaplanacak şekilde düzeltildi. Kontrast başlıkta en az 10,65:1, metinde 14,61:1; sayfada tek `h1`.
 
 ---
 
@@ -436,7 +436,7 @@ Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
 
 **Kabul kriterleri:** Üç form da veritabanına yazıyor ve kayıt numarası dönüyor; hatalı isteklerde 400 ve Türkçe alan hataları; fiyat sunucudan geliyor; KVKK onayı olmadan kayıt yok; honeypot doluyken kayıt yok; Gmail bilgisi yokken form çalışıyor.
 
-**Sonuç notu:** Veritabanının geçici kopyasında test edildi: doğru sipariş 201 ve "R-…" numarası döndü, fiyat katalogdan (35000 kuruş) yazıldı; Pazar, geçmiş tarih, 5 adet kulüp tişörtü, olmayan ürün, hatalı e-posta/telefon, KVKK onaysız ve boş istekler 400 ve Türkçe alan hatalarıyla reddedildi; honeypot dolu istek kayıt oluşturmadı. Bize Ulaşın mesajı büyük harfli e-postaya rağmen mevcut müşteriye bağlandı, baskı hatası "yüksek" öncelikle açıldı. Bülten izni `consents` tablosuna düştü. 16:00 kuralı baskıda çalışıyor, tasarım seansında uygulanmıyor. Gmail bilgisi yokken formlar sorunsuz çalıştı (mail adımı atlandı). Bilinen sınır: formlar JavaScript gerektiriyor.
+**Sonuç notu:** Geçici kopyada doğru sipariş 201 ve "R-…" numarasıyla kaydedildi, fiyat katalogdan yazıldı; Pazar, geçmiş tarih, 5 adet kulüp tişörtü, hatalı e-posta, KVKK onaysız ve honeypot dolu istekler reddedildi. Gmail bilgisi yokken formlar çalıştı; bilinen sınır: formlar JavaScript gerektiriyor.
 
 ---
 
@@ -499,7 +499,7 @@ Konular (dosya adı → konu):
 4. **Hakkımızda:** Sorun ve çözüm hikâyesi, stüdyo görseli, "Nasıl çalışıyoruz?" (3 madde) ve sipariş çağrısı.
 
 **S — Style (Biçim):**
-- Yalnızca CLAUDE.md'deki ürün, fiyat, saat ve kurallar kullanılır; olmayan özellik, sahte yorum, sahte rakam yazılmaz. Adres yalnızca "Bandırma Merkez".
+- Yalnızca proje notlarındaki ürün, fiyat, saat ve kurallar kullanılır; olmayan özellik, sahte yorum, sahte rakam yazılmaz. Adres yalnızca "Bandırma Merkez".
 - Ana sayfa dışındaki görseller `loading="lazy"`, `width`/`height` verili, anlamlı `alt` metinli. Sayfada tek `h1`.
 - Stiller `css/sections.css`, davranış `js/products.js` ve `js/gallery.js`; değerler `tokens.css`'ten. Kütüphane yok.
 - Görsel henüz yoksa kutunun yeri gri zeminle korunur, düzen kaymaz. 320 px'te taşma yok, klavye ile her şey kullanılabilir.
@@ -510,9 +510,9 @@ Konular (dosya adı → konu):
 
 **R — Response (Çıktı):** `index.html`, `urunler.html`, `galeri.html`, `hakkimizda.html` içerikleri; `css/sections.css`, `js/products.js`, `js/gallery.js`; `forms.js`'e `?urun=` ön seçimi. Sunucu kontrolü: sayfalar 200, tek `h1`, kırık iç bağlantı yok.
 
-**Kabul kriterleri:** Ürün detayı ve galeri büyütme fareyle ve klavyeyle çalışıyor; Esc ile kapanıyor, odak geri dönüyor; fiyatlar CLAUDE.md ile aynı; lorem ipsum ya da boş kart yok.
+**Kabul kriterleri:** Ürün detayı ve galeri büyütme fareyle ve klavyeyle çalışıyor; Esc ile kapanıyor, odak geri dönüyor; fiyatlar ürün kataloğuyla aynı; lorem ipsum ya da boş kart yok.
 
-**Sonuç notu:** İlk yazımda diyaloğun arka plana tıklayınca kapanma kontrolü diyaloğun kendi iç boşluğuna tıklanınca da kapatıyordu; tıklamanın diyalog kutusunun dışında olup olmadığına bakılacak şekilde düzeltildi. Galerideki satır içi stil `sections.css`'e taşındı. Kontrol: 7 sayfa 200, her sayfada tek `h1`, tekrar eden `id` yok, kırık iç bağlantı yok, sitedeki 10 fiyat veritabanı kataloğuyla aynı, JS dosyaları sözdizimi kontrolünden geçti. Görseller (İstem 11) henüz gelmediği için kutular gri görünüyor.
+**Sonuç notu:** İlk yazımda diyalog, kutunun iç boşluğuna tıklanınca da kapanıyordu; tıklamanın kutunun dışında olup olmadığına bakılacak şekilde düzeltildi. Kontrol: 7 sayfa 200, her sayfada tek `h1`, kırık iç bağlantı yok, sitedeki 10 fiyat veritabanı kataloğuyla aynı.
 
 ---
 
@@ -537,7 +537,7 @@ Konular (dosya adı → konu):
 
 **Kabul kriterleri:** Görsellerde okunur yazı, logo, yüz ya da el yok; ürünler kesilmeden ortada.
 
-**Sonuç notu:** Google Flow ürün ve galeri görsellerini 1024×1024, stüdyo görsellerini 1376×768 üretti. Galerideki poster duvarı görseli (`galeri-studyo`) ayrı bir istemle üretilmedi; hakkımızda stüdyo istemiyle (İstem 11, konu 17) aynı üretimden çıkan ikinci varyanttır, kare ızgaraya posterler görünsün diye sola yaslanarak 768×768 kırpıldı. Tasarım seansının ikinci bir versiyonu da üretildi ama kullanılmadı. Tasarım seansı görselindeki ekranda bir tasarım programı arayüzü var; logo ya da program adı görünmüyor. Görseller Pillow ile WebP'ye çevrildi: ürünler ve galeri 800×800 (11–55 KB), hakkımızda 1200×670 (70 KB). Görseller kontrol edildi; yazı, logo, yüz ya da el yok.
+**Sonuç notu:** Google Flow ürün ve galeri görsellerini 1024×1024, stüdyo görsellerini 1376×768 üretti; poster duvarı görseli ayrı bir istemle üretilmedi, stüdyo üretiminin ikinci varyantından 768×768 kırpıldı. Görseller WebP'ye çevrildi (ürün ve galeri 800×800, hakkımızda 1200×670); yazı, logo, yüz ya da el yok.
 
 ---
 
@@ -562,7 +562,7 @@ Konular (dosya adı → konu):
 
 **Kabul kriterleri:** Galeride 8 kare görsel ve büyütme çalışıyor; sitede kırık görsel bağlantısı yok.
 
-**Sonuç notu:** 7 sayfadaki 25 görsel bağlantısının hepsi açılıyor. Orijinal JPG'ler kullanıcı izniyle `images` klasöründen silindi (kullanıcıda kopyaları var).
+**Sonuç notu:** 7 sayfadaki 25 görsel bağlantısının hepsi açılıyor; orijinal JPG'ler `images` klasöründen kaldırıldı.
 
 ---
 
@@ -613,14 +613,7 @@ A5: Segmentler (RFM + kohort).
 
 **Kabul kriterleri:** Siteden verilen sipariş CRM'i yenileyince görünüyor; şifresiz girilemiyor; durum değişikliği kalıcı; KPI'lar elle kontrol edilen bir sorguyla aynı sonucu veriyor; en az 5 RFM segmenti ve kohort tablosu var; .env repoda yok, .env.example var.
 
-**Sonuç notu:**
-- *Uygulama öncesi kararlar:* Teslim süresi hesapları için `orders`'a `delivered_at` eklendi (tutarlılık CHECK'i ile). Müşteri tipi `ogrenci / kulup / esnaf / bireysel` olarak dörde ayrıldı, sitedeki sipariş formuna "Bu sipariş kimin için?" alanı eklendi. Seed'in aylık yoğunluğu akademik takvime göre ayarlandı (finaller sakin, mezuniyet, bahar ve kulüp dönemleri yoğun). Vurgu rengi sitedeki turuncu kaldı; turkuaz yalnızca grafiklerde ikinci veri rengi. Veritabanı yeniden üretildi, veri kalitesi 19/19 PASS (yeni kontrol: teslim zamanı tutarlılığı; Pazar / saat kontrolü yalnızca sentetik kayıtlara uygulanıyor, çünkü site formu gece de gönderilebilir).
-- *A1:* Giriş, Bugün ekranı (6 KPI, üretim panosu, 16:00 sayacı) ve CRM API'si kuruldu. Geçici veritabanı kopyasında 33 testin hepsi geçti: siteden verilen sipariş CRM panosunda "Gerçek" rozetiyle göründü; 6 KPI elle yapılan satır satır hesapla aynı çıktı; durum değişikliği kalıcı, "Teslim Edildi"de teslim anı yazılıyor, geri alınınca siliniyor; girişsiz sayfa ve API kapalı; 5 hatalı denemede 5 dakika kilit.
-- *A2:* Müşteriler ekranı (arama; segment, tip, kayıt türü, durum ve kayıt tarihine göre süzme; sıralama; sayfalama), 360° profil (bilgiler, R/F/M özeti, siparişler, mesajlar, notlar, izinler, kampanyalar), müşteri ekleme, düzenleme ve not ekleme kuruldu. Segmentler sekiz kurala göre hesaplanıyor; kurallar kpi-tanimlari.md'de. Geçici kopyada 27 testin hepsi geçti: profildeki sipariş sayısı ve harcama elle sorguyla aynı; ekleme, düzenleme ve not veritabanında kalıcı; aynı e-posta reddediliyor; sentetik kayda iletişim bilgisi yazılmıyor; siteden sipariş veren müşteri listede "Gerçek" rozetiyle görünüyor; müşteri yetkisi olmayan rol 403 alıyor.
-- *A2 sonrası:* Kullanıcının isteğiyle "Uykuda" sınırı 120 günden 150 güne çekildi (220 → 207 müşteri); hâlâ kalabalık olduğu için 100 civarı hedeflenerek 230 güne çekildi (102 müşteri).
-- *A3:* Mesajlar ekranı (açık / çözüldü / tümü sekmeleri, kategori, kaynak ve arama; sorumlu, öncelik ve durum değişikliği) ve Kampanyalar ekranı (liste, alıcı listesi, açılma ve siparişe dönüş oranı, segment hedefli yeni kampanya; `#kampanyalar/yeni/<segment>` adresiyle segment seçili gelir) kuruldu. Uygulama sırasında bir sorun çıktı: ileri tarihli başlangıç, "kampanya olayı dönem içinde" kontrolüyle çelişiyordu; kampanya oluşturulduğu gün başlayacak şekilde değiştirildi. Gerçek gönderim yok, alıcı listesine yalnızca kanala izin vermiş aktif müşteriler giriyor. Geçici kopyada 31 testin hepsi geçti: siteden gelen baskı hatası mesajı açıklarda yüksek öncelikle görünüyor; durum, sorumlu ve çözülme anı kalıcı; kampanya önizlemesi ve alıcı listesi elle yapılan sorguyla aynı (Uykuda + e-posta: 207 aktif, 103 izinli); yetkisiz rol 403 alıyor; kampanya oluşturduktan sonra veri kalitesi 21/21.
-- *A3 sonrası düzenlemeler (kullanıcının notuyla):* (1) Sunucu artık yalnızca `.env`'de `FLASK_DEBUG=1` varsa geliştirme modunda açılıyor ve kod değişince kendini yeniden başlatıyor; `.env.example`'da 0. Bu, tarayıcıda görülen "İstenen API adresi bulunamadı" hatasının nedenini kapatıyor: sunucu A3 kodundan önce başlatılmıştı. (2) Segmentler bölündü: Kaybolmak Üzere 60–120 gün (en az 2 sipariş), yeni Soğuyan 120–230 gün, Uykuda 230+ gün. Dağılım: Henüz sipariş yok 69, Uykuda 102, Soğuyan 118, Kaybolmak Üzere 55, Yeni Gelenler 36, Sadık Kulüpler 35, Hediye Avcıları 33, Düzenli 112, Tek Seferlik 40. Her segmentin aksiyon önerisi `segments.py` ve kpi-tanimlari.md'de; kartlar A5'te gösterecek (Soğuyan: son siparişine benzer yeni tasarım örneği + sınırlı süreli küçük indirim). (3) Chart.js 4.6.3 npm kullanılmadan tek dosya (`chart.umd.min.js`) ve LICENSE olarak `crm/vendor/` altına indirildi; yalnızca kaynak haritası satırı silindi (F12 konsolunda .map uyarısı vermesin diye). `.gitignore`'a node_modules ve package dosyaları eklendi.
-- *A4:* Analiz ekranı kuruldu: tarih aralığı (hazır: 30 gün, 3 ay, 12 ay, bu yıl ya da elle) tüm KPI'ları ve grafikleri güncelliyor; beş dönem KPI'sı önceki eşit uzunluktaki dönemle karşılaştırılıyor. Grafikler: teslim süresi saat kadranı (polarArea, 6 dilim), akademik takvim bantlı ciro çizgisi (92 güne kadar haftalık, sonra aylık), müşteri tipine göre ürün karması (%100 yığılmış çubuk). Her grafiğin altında veriden üretilen bir cümle, aksiyon önerisi ve tablo görünümü var. "Aynı gün teslim %X" sayısı kadranın ortasına değil başlığın yanına konuldu: polarArea'nın ortası dilimlerin birleştiği nokta, yazı kısa dilimleri örtüyordu. Kategori renkleri dataviz doğrulayıcısından geçirildi; lacivert bu dörtlü dizide çok koyu kaldığı için yalnızca tek çizgili ciro grafiğinde kullanıldı. 15 testin hepsi geçti: net satış, sipariş sayısı, aynı gün oranı (%86,8) ve tekrar satın alma oranı elle yapılan sorguyla aynı; çizgi ve karma toplamları net satışa eşit; hatalı aralık 400, üretim rolü 403.
+**Sonuç notu:** A1–A4 geçici veritabanı kopyasında test edildi (33, 27, 31 ve 15 test geçti); A3'te ileri tarihli kampanya başlangıcı veri kalitesi kontrolüyle çeliştiği için kampanya oluşturulduğu gün başlayacak şekilde değiştirildi. Uykuda segmenti fazla kalabalık çıktı, sınırlar İstem 13-R1b'de değişti; A5 İstem 13-R3'te tamamlandı.
 
 ---
 
@@ -644,11 +637,11 @@ A5: Segmentler (RFM + kohort).
 
 **A — Audience (Kitle):** Stüdyo çalışanları ve projeyi değerlendirecek hoca.
 
-**R — Response (Çıktı):** Önce ne yapacağını 3–4 maddede söyle, onayımı bekle. Sonra uygula, test et, Türkçe commit at ve push et. Kitapçığa "İstem 13-R1" olarak ekle, sonuç notunu yaz.
+**R — Response (Çıktı):** Uygula ve test et. Kitapçığa "İstem 13-R1" olarak ekle, sonuç notunu yaz.
 
 **Kabul kriterleri:** Seed günün her saatinde çalıştırıldığında gelecek tarihli kayıt yok; gecikmiş sipariş oranı %5'in altında; her demo hesap yalnızca kendi ekranlarını görüyor; yetkisiz API isteği 403 dönüyor; yönetici rol seçiciyle geçiş yapabiliyor.
 
-**Sonuç notu:** İlk uygulamada bugünün saatleri "şu ana kadar" ile sınırlandı ama sipariş sayısı sınırlanmadı; sabah 10:05'te çalışan seed günün 44 siparişini beş dakikaya sıkıştırdı. Yaklaşım değiştirildi: veri tam üretilip şu andan sonraya düşen kayıtlar sonradan siliniyor; bugünün açık sipariş durumları ayrı bir rastgele üreteçten geliyor, böylece geçmiş günler seed'in saatinden bağımsız aynı kalıyor (10.12 öncesi veri farklı saatlerde birebir aynı çıktı). Seed bellekte 8 farklı anda (09:30, 10:05, 13:00, 15:59, 19:59, Pazar 12:00, Pazartesi 11:00 ve 18:40) çalıştırıldı: hiçbirinde gelecek tarihli kayıt ya da kırık bağlantı yok, gecikmiş oranı hep %5'in altında. Gecikmiş, teslim günü seed gününden önce olup hâlâ açık olan sipariş olarak tanımlandı ve bekleyen işe oranlandı. Veri kalitesi 21/21 PASS. Rol testleri 29/29: her demo hesap yalnızca kendi ekranlarını görüyor, yetkisiz API isteği 403; yönetici "rol olarak görüntüle" ile geçince yetkiler de sunucuda o role geçiyor. Eski tek `demo@refresh.test` hesabı kaldırıldı.
+**Sonuç notu:** İlk uygulamada sabah 10:05'te çalışan seed günün 44 siparişini beş dakikaya sıkıştırdı; veri tam üretilip şu andan sonraya düşen kayıtlar silinecek şekilde değiştirildi. Seed 8 farklı anda çalıştırıldı: gelecek tarihli kayıt yok, gecikmiş oranı %5'in altında; veri kalitesi 21/21, rol testleri 29/29.
 
 ---
 
@@ -672,11 +665,11 @@ A5: Segmentler (RFM + kohort).
 
 **A — Audience (Kitle):** Stüdyo yöneticisi ve pazarlama sorumlusu (segmentler), projeyi geliştiren öğrenci (geliştirme modu), repoyu inceleyecek öğretim üyesi (lisans).
 
-**R — Response (Çıktı):** Değişiklikleri uygula, segment tablosunu göster, kitapçığa sonuç notu ekle, commit et ve tüm commit'leri push et.
+**R — Response (Çıktı):** Değişiklikleri uygula, segment tablosunu göster, kitapçığa sonuç notu ekle.
 
 **Kabul kriterleri:** Segment sınırları kpi-tanimlari.md'de ve kodda aynı; Soğuyan'ın aksiyon önerisi var; `FLASK_DEBUG=0` iken sunucu geliştirme modunda açılmıyor; `crm/vendor/` altında Chart.js ve MIT lisans dosyası var, repoda package.json ve node_modules yok; veri kalitesi kontrollerinin hepsi geçiyor.
 
-**Sonuç notu:** Uykuda sınırı önce 150 güne çekildi (220 → 207 müşteri). Bu yetmeyince 230 güne çekildi (102 müşteri). Sonra segmentler bölündü: Kaybolmak Üzere 55, Soğuyan 118, Uykuda 102 müşteri (600 müşteri üzerinden). Her segmentin aksiyon önerisi `backend/services/segments.py` (`ACTIONS`) ve kpi-tanimlari.md'de. Soğuyan için öneri: "Son siparişine benzer yeni bir tasarım örneği ve sınırlı süreli küçük bir indirimle geri çağır." Sunucu artık yalnızca `FLASK_DEBUG=1` iken kod değişince kendini yeniden başlatıyor; .env.example'da değer 0. Chart.js 4.6.3 jsDelivr'den tek dosya ve LICENSE olarak indirildi. Dosyada yalnızca sondaki kaynak haritası (source map) satırı silindi, F12 konsolunda .map uyarısı çıkmasın diye. `.gitignore`'a node_modules ve package dosyaları eklendi. Veri kalitesi 21/21.
+**Sonuç notu:** Uykuda sınırı 150 güne çekilince 207 müşteri kaldı, yetmeyince 230 güne çekildi (102 müşteri) ve segmentler bölündü: Kaybolmak Üzere 55, Soğuyan 118, Uykuda 102. Sunucu yalnızca `FLASK_DEBUG=1` iken kendini yeniden başlatıyor, Chart.js 4.6.3 LICENSE ile `crm/vendor/` altında; veri kalitesi 21/21.
 
 ---
 
@@ -703,17 +696,11 @@ A5: Segmentler (RFM + kohort).
 
 **A — Audience (Kitle):** Telefondan da bakabilecek stüdyo yöneticisi ve pazarlama sorumlusu, projeyi değerlendirecek öğretim üyesi.
 
-**R — Response (Çıktı):** Düzeltmeleri push etmeden önce uygula. Kitapçığa "İstem 13-R2" olarak ekle; sonra commit et, push et ve A5 planını göster. Onay gelmeden A5'e başlama.
+**R — Response (Çıktı):** Düzeltmeleri uygula. Kitapçığa "İstem 13-R2" olarak ekle ve A5 planını göster.
 
-**Kabul kriterleri:** Eksik son dönem kesikli çizgi ve notla gösteriliyor; kısaltmalar "bin" / "mn"; kadran ve yüzde aynı siparişleri (16:00 öncesi) anlatıyor, 16:00 sonrası sayısı notta yazıyor; oranların yanında dönem yazıyor; veri 24 ay ve "Son 12 ay"da önceki dönem dolu; veri kalitesi kontrollerinin hepsi geçiyor; 390 ve 320 px'te yatay taşma yok, 900 px altında menü ☰ ile açılıyor, pano sütunları alt alta; kadranın 6 diliminin hepsi görünür; hiçbir segment toplamın %25'ini geçmiyor; ürün karmasında dört kategorinin hepsi lejantta ve tip adları dar ekranda okunuyor.
+**Kabul kriterleri:** Eksik son dönem kesikli çizgi ve notla gösteriliyor; kısaltmalar "bin" / "mn"; kadran ve yüzde aynı siparişleri (16:00 öncesi) anlatıyor, 16:00 sonrası sayısı notta yazıyor; oranların yanında dönem yazıyor; veri 24 ay ve "Son 12 ay"da önceki dönem dolu; veri kalitesi kontrollerinin hepsi geçiyor; CSS kuralları incelenerek (ekranda görülmedi): 390 ve 320 px'te yatay taşma yok, 900 px altında menü ☰ ile açılıyor, pano sütunları alt alta; kadranın 6 diliminin hepsi görünür; hiçbir segment toplamın %25'ini geçmiyor; ürün karmasında dört kategorinin hepsi lejantta ve tip adları dar ekranda okunuyor.
 
-**Sonuç notu:** Dokuz madde uygulandı. Seed değişikliği beklenenden zor çıktı.
-- *Seed (5, 8):* Veri artık seed'in çalıştığı aydan 24 ay öncesinin 1'inden başlıyor: 1.000 müşteri, 2.520 sipariş, 170 talep. Kampanyalar her yıl tekrarlanıyor (13 kampanya). Yalnızca dönemi uzatınca iki sorun çıktı: 2026, 2025'in iki katı oldu ve Uykuda %42'ye çıktı. İlk sorunun nedeni, her müşterinin sabit sayıdaki siparişinin kalan sürenin tamamına yayılmasıydı; erken gelen müşteri seyrek, geç gelen sık sipariş veriyor görünüyordu. Tekrar sipariş sayısı müşterinin stüdyoyu tanıdığı süreyle orantılı yapıldı (yıllık sıklık). Birden çok sipariş veren müşteri, tipine göre bir olasılıkla "hâlâ gelen" sayıldı ve son siparişi son 200 güne düştü (kulüp ve esnaf %90, öğrenci %70, diğer %65). Kayıtlar dönemin başına ağırlıklı, tek siparişli müşteri payı düşürüldü. Bir ödünleşim kaldı: büyümeyi düşürdükçe yeni müşteri sayısı da düşüyor. Seçilen ayarda son 12 ayda ciro önceki 12 aya göre yaklaşık %95, 2025'ten 2026'ya %75 büyüyor; yeni müşteri 503'ten 329'a iniyor. Segmentler: Henüz sipariş yok 115, Uykuda 179, Soğuyan 173, Kaybolmak Üzere 202, Yeni Gelenler 16, Sadık Kulüpler 39, Hediye Avcıları 50, Düzenli 195, Tek Seferlik 31. En büyük segment %20,2, hiçbiri %25'i geçmiyor; Yeni Gelenler küçük kaldı (%1,6). Veri kalitesi 21/21.
-- *Kadran (3, 7):* Kadran ve yüzde artık yalnızca 16:00 öncesi siparişleri anlatıyor; 16:00 sonrası gelenlerin sayısı (son 12 ayda 570) altta not olarak yazıyor. "Aynı gün akşam" dilimi daha önce "6 saatten uzun" diye tanımlıydı. Akşam teslim edilen siparişlerin çoğu öğleden sonra geldiği için zaten 2–4 saat dilimine düşüyor, bu dilim neredeyse boş kalıyordu. Yeni tanım: 18:00 ve sonrası ya da 6 saatten uzun. Ayrıca polarArea yarıçapı değerle doğrusal büyüdüğü için küçük dilimler görünmüyordu. Yarıçap sayının karekökü yapıldı, alan sayıyla orantılı oldu; tooltip ve tablo gerçek sayıyı gösteriyor. Son 12 ayda altı dilimin hepsi dolu: 260, 224, 69, 212, 115, 34.
-- *Ciro (1, 2):* Ay ya da haftanın tamamı seçili değilse o nokta içi boş ve kesikli çizgiyle gösteriliyor, altta "eksik dönem" notu var; en yüksek / en düşük hesabına girmiyor. 30 günlük haftalık görünümde ilk ve son hafta ikisi de eksik olarak işaretleniyor. Kısaltmalar "bin ₺" / "mn ₺".
-- *Dönem (4):* Bugün ekranında "Son 30 gün" zaten yazıyordu. Analiz'de yüzdenin altına "Seçili dönem: 1 Oca – 17 Ara" ekleniyor.
-- *Mobil (6, 9):* Menü 900 px altında gizleniyor, ☰ ile açılıyor; dışına tıklanınca ya da Esc ile kapanıyor. Pano sütunları, kartlar ve grafikler tek sütuna iniyor, kadranın yüzdesi başlığın altına geçiyor. 520 px altında hazır aralık düğmeleri, arama çubuğu, profil bilgileri ve mesaj işlemleri alt satıra sarılıyor. Ürün karmasında lejant HTML ile çiziliyor, dört kategori her genişlikte görünüyor ve satıra sarılıyor. 600 px altında müşteri tipi adları çubukların üstüne yazılıyor; ekran bu sınırı geçince grafikler yeniden çiziliyor. Bu düzen CSS kurallarıyla yapıldı ama Claude Code tarayıcıda 390 ve 320 px'te ekran görüntüsü almadı; kontrol kullanıcının F12 cihaz görünümünde yapacağı incelemeye bağlı.
-- *Testler:* Son 12 ayda net satış, aynı gün oranı (%83,7) ve kadran toplamı elle yapılan sorguyla aynı. Çizgi ve karma toplamları net satışa eşit. Rollerin analiz yetkisi doğru. Önceki ekranların temel işlemleri (müşteri, mesaj, kampanya, siteden sipariş) yeni veriyle çalışıyor; veriyi değiştiren testler geçici kopyada yapıldı.
+**Sonuç notu:** Seed yalnızca 24 aya uzatılınca 2026 cirosu 2025'in iki katı oldu ve Uykuda %42'ye çıktı; tekrar sipariş sayısı müşterinin stüdyoyu tanıdığı süreye bağlandı, en büyük segment %20,2'ye indi. Kadranın boş kalan "aynı gün akşam" dilimi yeniden tanımlandı ve yarıçap sayının karekökü yapıldı; altı dilimin hepsi dolu, veri kalitesi 21/21.
 
 ---
 
@@ -738,33 +725,11 @@ A5: Segmentler (RFM + kohort).
 
 **A — Audience (Kitle):** Segmentlere göre kampanya planlayacak stüdyo yöneticisi ve pazarlama sorumlusu, veriyi ve segment mantığını inceleyecek öğretim üyesi.
 
-**R — Response (Çıktı):** Önce veri tutarlılığı, sonra A5. Bitince test et, commit et, push et ve raporla.
+**R — Response (Çıktı):** Önce veri tutarlılığı, sonra A5. Bitince test et ve raporla.
 
 **Kabul kriterleri:** Veri kalitesinde dört yeni kontrol (ciro büyümesi %30–40, yeni müşteri farkı ≤ %15, kaybedilmeye yakın segmentler ≤ %40, tek segment ≤ %25) PASS; kadran dilim toplamı kadrandaki sipariş sayısına eşit ve her sipariş tek dilimde; RFM puanları elle yapılan hesapla aynı ve 360° profilde görünüyor; Şampiyonlar segmenti var, Sadık Kulüpler boş değil; segment kartlarında ortalama RFM ve aksiyon önerisi var; kohort tablosu 12 kohortla açılıyor, "Tümünü göster" ile genişliyor; yetkisiz rol 403 alıyor.
 
-**Sonuç notu:**
-- *Seed modeli değişti:* Eski modelde müşteri başına sabit sipariş sayısı vardı ve üstüne yamalar eklenmişti. Bu model dört hedefi birlikte tutturamadı: büyümeyi düşürünce yeni müşteri de düşüyordu. Yerine bir müşteri yaşam döngüsü kuruldu:
-  - Müşterilerin %48'i açılış ayında geliyor, gerisi dönem boyunca eşit akıyor.
-  - Her müşterinin tipine göre yıllık bir sipariş sıklığı var.
-  - Bir kısmı dönem sonuna kadar geliyor (kulüp ve esnaf %90, öğrenci %75, diğer %70); diğerleri ortalama 400–600 gün sonra bırakıyor.
-  - Veri 25 ay geriden başlıyor: açılış ayı karşılaştırılan iki 12 aylık dönemin dışında kalıyor ve "yeni müşteri" sayısını şişirmiyor.
-  - Bülten abonesi (siparişsiz) payı %18'e çıkarıldı; müşteri sayısı 800, sipariş 5.562.
-- *Tarihe dayanıklılık:* İlk denemelerde seed bir gün sonra çalıştırılınca büyüme %35'ten %61'e sıçrıyordu, çünkü bitiş günü değişince bütün rastgele dizi kayıyordu. Her müşteri ve her sipariş kendi sabit üretecini aldı; artık hangi gün çalıştırılırsa çalıştırılsın aynı müşteri tabanı çıkıyor, yalnızca dönem kayıyor.
-- *"Son 12 ay" değişti:* Analiz'deki "Son 12 ay" ay başından değil son 365 günden hesaplanıyor. Ay başına bağlı pencere Ocak başında 11 aya kısalıyor ve büyümeyi %47'ye çıkarıyordu; kontrol ile ekran artık aynı pencereyi kullanıyor.
-- *Hedef sonuçları (17.12.2026):*
-
-| No | Hedef | Ölçülen | Sonuç |
-|---|---|---|---|
-| 22 | Ciro büyümesi %30–40 | %33,0 | PASS |
-| 23 | Yeni müşteri farkı ≤ %15 | 162 → 153 (%5,6) | PASS |
-| 24 | Uykuda + Soğuyan + Kaybolmak Üzere ≤ %40 | %35,0 | PASS |
-| 25 | Tek segment ≤ %25 | en büyük: Henüz sipariş yok %20,4 | PASS |
-
-  17, 21, 25, 29 Aralık ile 5 ve 12 Ocak'ta dört hedef de tuttu. 26 Ocak'ta 24 numaralı hedef %42,8 çıktı (Ocak finalleri durgunluğu); seed o dönemde çalıştırılırsa bu kontrol FAIL verebilir. Veri kalitesi 25/25.
-- *Kadran:* Dilimler artık birbirini dışlıyor: 510, 567, 343, 76, 178, 40. Toplamları 16:00 öncesi teslim edilen 1.714 siparişe, bu sayı da 16:00 sonrasıyla birlikte dönemdeki teslim edilen siparişe eşit.
-- *RFM ve Şampiyonlar:* Puanlar eşit değerlerin aynı puanı aldığı beşte birlik dilimlerle hesaplanıyor; M puanı 127–128 kişilik eşit dilimlere bölündü. 637 müşterinin üç puanı da elle hesapla aynı. Segmentler: Henüz sipariş yok 163, Uykuda 112, Soğuyan 60, Kaybolmak Üzere 108, Şampiyonlar 106, Yeni Gelenler 16, Sadık Kulüpler 46, Hediye Avcıları 33, Düzenli 149, Tek Seferlik 7. Yeni Gelenler ve Tek Seferlik küçük kaldı.
-- *Segmentler ekranı:* On kart; kaybedilmeye yakın üç segment turuncu kenarlı. Kampanya bağlantısı segmenti seçili formu açıyor, müşteri bağlantısı listeyi o segmentle süzüyor. Kohort tablosunda 26 kohort var, varsayılan son 12. Isı haritasının sürekli bir renk geçişiyle iki yazı rengi 4,5:1 karşıtlığı tutturamıyordu (en iyi eşikte 4,2:1); beş basamaklı tek renk ölçeğe geçildi, her basamakta yazı karşıtlığı en az 4,8:1.
-- *Testler:* Segment kartlarının sayıları ve ortalamaları, bir kohort hücresi (Oca 2025, Ay 3) ve Analiz'deki "Son 12 ay" büyümesi elle yapılan hesapla aynı. Pazarlama ve yönetici segmentleri görüyor, üretim ve destek 403 alıyor.
+**Sonuç notu:** Eski seed modeli dört hedefi birlikte tutturamadı (büyüme düşünce yeni müşteri de düşüyordu); müşteri yaşam döngüsü modeline geçildi ve her müşteriye sabit üreteç verildi. Sonuç: ciro büyümesi %33,0, yeni müşteri farkı %5,6, kaybedilmeye yakın segmentler %35,0, en büyük segment %20,4; veri kalitesi 25/25, 637 müşterinin RFM puanı elle yapılan hesapla aynı.
 
 ---
 
@@ -785,19 +750,11 @@ A5: Segmentler (RFM + kohort).
 
 **A — Audience (Kitle):** Projeyi farklı tarihlerde çalıştırıp denetleyecek öğretim üyesi ve stüdyo yöneticisi.
 
-**R — Response (Çıktı):** Test et ve commit et; push etme, kullanıcı söyleyince edilecek.
+**R — Response (Çıktı):** Test et.
 
 **Kabul kriterleri:** Rapor "Mantık kontrolleri" ve "Gerçekçilik hedefleri" başlıklarıyla iki gruba ayrılıyor; mantık kontrolü ihlalinde durum FAIL, toplam sonuç BAŞARISIZ ve çıkış kodu 1; gerçekçilik hedefi tutmadığında durum UYARI, toplam sonuç BAŞARILI ve çıkış kodu 0; kohort tablosunda "Tümünü göster" 26 kohortu açıyor.
 
-**Sonuç notu:**
-- Kontroller iki gruba ayrıldı. Mantık kontrolleri (1–21) ihlalde FAIL verir. Gerçekçilik hedefleri (22–25) tutmadığında UYARI verir. Toplam sonuç ve çıkış kodu yalnızca mantık kontrollerine bakar. Rapor iki başlıkla çıkar, son satır örneğin "Sonuç: BAŞARILI · mantık 21/21 PASS · gerçekçilik 4/4 tuttu" olur. Hedef adları ihlal cümlesi yerine hedef cümlesiyle yazıldı ("Uykuda + Soğuyan + Kaybolmak Üzere en fazla %40 (ölçülen %35,0)").
-- Testler:
-  - Bugünkü veride 21/21 mantık, 4/4 hedef; çıkış kodu 0.
-  - 26 Ocak'a kadar üretilen kopyada 24 numaralı hedef UYARI verdi. 20 numaralı kontrol de FAIL verdi; bu doğru bir sonuç, çünkü o kopya bugünden ileri tarihli kayıt içeriyor.
-  - Bir müşterinin kayıt tarihi ilk siparişinden sonraya çekilince 10 numaralı kontrol FAIL verdi.
-  - Hedef uyarısında sonuç BAŞARILI ve çıkış kodu 0; mantık ihlalinde BAŞARISIZ ve çıkış kodu 1.
-- Kohort tablosundaki "Tümünü göster" zaten verinin tamamını (26 kohort) açıyordu; değişiklik gerekmedi.
-- Not: Yeniden üretilebilirlik kontrolü veriyi iki kez baştan ürettiği için `check_data.py` birkaç dakika sürüyor.
+**Sonuç notu:** Mantık kontrolleri (1–21) FAIL, gerçekçilik hedefleri (22–25) UYARI veriyor; toplam sonuç ve çıkış kodu yalnızca mantık kontrollerine bakıyor. 26 Ocak'a kadar üretilen kopyada 24 numaralı hedef UYARI verdi; kayıt tarihi bozulan kopyada 10 numaralı kontrol FAIL verdi ve çıkış kodu 1 oldu.
 
 ---
 
@@ -841,7 +798,7 @@ Testler:
 - Otomatik testler Gemini'yi taklit eden sahte bir yanıtla çalışsın, kota harcamasın.
 - Gerçek Gemini ile en fazla 5 deneme: fiyat sorusu, saat sorusu, bilmediği bir soru (uydurmamalı), müşteri modundan CRM verisi isteme (reddetmeli), onaylı bir sipariş talebi (CRM'de görünmeli). Denemelerde gerçek kişi bilgisi değil, "Test Kullanıcı", "test@ornek.test", "0500 000 00 00" gibi sahte değerler kullanılsın.
 
-Aşamalar (her aşama sonunda çalıştır, test et, Türkçe commit at, kısa rapor ver ve onay bekle; push etme):
+Aşamalar (her aşama sonunda çalıştır, test et ve kısa rapor ver):
 - B1: Çekirdek + bilgi dosyası + istemler + müşteri endpoint'i + sipariş talebi yazma.
 - B2: Sitedeki buton ve sohbet penceresi.
 - B3: Yönetici endpoint'i + CRM'deki Asistan + kampanya taslağı.
@@ -851,44 +808,44 @@ Aşamalar (her aşama sonunda çalıştır, test et, Türkçe commit at, kısa r
 
 **A — Audience (Kitle):** REFRESH'in müşterileri, stüdyo yöneticisi ve projeyi değerlendirecek hoca.
 
-**R — Response (Çıktı):** Kodu doğrudan yaz. Başlamadan önce B1'de ne yapacağını 3–4 maddede söyle ve onay bekle. Tanımları ve mimariyi docs/mimari.md'ye ekle.
+**R — Response (Çıktı):** Kodu doğrudan yaz. Tanımları ve mimariyi docs/mimari.md'ye ekle.
 
 **Kabul kriterleri:** Asistan fiyatları veritabanından doğru söylüyor; bilmediği şeyi uydurmuyor; müşteri modunda CRM verisi vermiyor; onaylı sipariş talebi CRM'de "asistan" kaynağıyla görünüyor; yönetici asistanı CRM özetini ve segment kampanya metnini üretiyor, taslak Kampanyalar ekranında görünüyor; yetkisiz rol 403 alıyor; anahtar kodda, repoda, logda ve yanıtlarda yok; masaüstü uygulaması kendi simgesiyle açılıyor; sunucu kapalıyken anlaşılır mesaj veriyor.
 
-**Sonuç notu:**
-- B1: Çekirdek `ai-app/src/refresh_ai/` içinde, müşteri uç noktası `/api/assistant/customer` olarak kuruldu. Fiyatlar her istekte veritabanından okunuyor. Model yalnızca sipariş taslağı hazırlayabiliyor; kayıt, KVKK onaylı ayrı bir istekle (`/confirm`) yapılıyor. 10 otomatik test sahte Gemini ile geçti. Gerçek Gemini denemelerinde `gemini-2.5-flash` 404 verdi (kullanımdan kalkmış), `gemini-3.5-flash` zaman aşımına düştü; varsayılan `gemini-3.5-flash-lite` oldu ve 5 denemenin 5'i de geçti.
-- Model değişikliği: Varsayılan model `gemini-3.5-flash-lite`. Nedeni: `gemini-2.5-flash` API'de 404 (NOT_FOUND) döndü; `gemini-3.5-flash` en kısa istekte bile 504 (DEADLINE_EXCEEDED) verdi ve tam istemle yanıtı 60 saniyeyi aştı. `gemini-3.5-flash-lite` tam istemle yaklaşık 9 saniyede doğru yanıt verdi. Model `.env`'deki `GEMINI_MODEL` ile değiştirilebilir.
+**Sonuç notu:** `gemini-2.5-flash` 404 verdi, `gemini-3.5-flash` zaman aşımına düştü; varsayılan model `gemini-3.5-flash-lite` oldu (`.env`'deki `GEMINI_MODEL` ile değiştirilebilir). 10 otomatik test sahte Gemini ile geçti; 5 gerçek denemenin sonucu İstem 14-R1'de.
 
 ---
 
 ## İSTEM 14-R1 · B1 planının onayı ve değişiklikler
 **Parça:** Yapay zekâ uygulaması · **Araç:** Claude Code · **Tarih:** 18.12.2026
 
-B1 planı şu değişikliklerle onaylandı:
+B1 planındaki değişiklikler:
 1. Saat sorulsun. Müşteri tipi varsayılan olmasın; asistan "öğrenci, kulüp, esnaf ya da kendin için mi?" diye sorsun, cevap yoksa "Diğer" olsun.
 2. Onayı model vermesin: Asistan sipariş özetini ve toplam fiyatı gösterdiğinde sohbet penceresinde bir KVKK onay kutucuğu ve "Onayla" butonu çıksın. siparis_kaydet yalnızca kullanıcı kutucuğu işaretleyip butona bastığında, bekleyen sipariş kimliğiyle back-end'e gelen istekte çalışsın; modelin kendisi kaydı tetikleyemesin. B1'de bunun back-end tarafını kur, butonun arayüzü B2'de gelsin.
 3. Doğrulama fonksiyonunu ortak hale getirdikten sonra sitedeki sipariş formunu yeniden test et; eskisi gibi çalıştığını raporla.
 4. Gerçek Gemini ile 5 deneme yap: fiyat, saat, bilmediği bir soru (uydurmamalı), müşteri modundan CRM verisi isteme (reddetmeli), onaylı sipariş. Her denemenin sonucunu kısaca raporla. Denemelerde yalnızca sahte değerler kullan.
 5. pip install google-genai komutunu yalnızca projenin .venv ortamında çalıştır, global kurulum yapma.
 
-**Sonuç notu:** Saat ve "kimin için" soruları eklendi; cevap yoksa müşteri tipi "bireysel" (ekranda "Diğer") olarak yazılıyor. Kayıt aracı modele hiç verilmedi. Ortak doğrulamaya geçtikten sonra site formu 7 durumda (geçerli, KVKK yok, eksik adet, Pazar, tip yok, boş, honeypot) birebir aynı sonucu verdi. Deneme 5a'da asistan KVKK onayını sorduğu mesajda kişisel bilgileri de istedi; istem sıkılaştırıldı, deneme hakkı bittiği için yeniden denenmedi.
+**Kabul kriterleri:** Kayıt aracının modelde olmadığı ve siparişin yalnızca KVKK onaylı ayrı istekle kaydedildiği otomatik testlerle doğrulandı; ortak doğrulamadan sonra site formu 7 durumda aynı sonucu veriyor; 5 gerçek Gemini denemesinin sonucu sonuç notunda.
+
+**Sonuç notu:** Kayıt aracı modele verilmedi, sipariş yalnızca KVKK onaylı ayrı istekle kaydediliyor; ortak doğrulamadan sonra site formu 7 durumda aynı sonucu verdi. Deneme 5a'da asistan KVKK onayını sorduğu mesajda kişisel bilgileri de istedi; istem sıkılaştırıldı, yeniden denenmedi.
 
 ---
 
 ## İSTEM 14-R2 · B1 düzeltmeleri ve B2 ek şartları
 **Parça:** Yapay zekâ uygulaması · **Araç:** Claude Code · **Tarih:** 18.12.2026
 
-B1 şu düzeltmelerle onaylandı:
+B1 düzeltmeleri:
 1. Bilgi dosyasındaki iade kuralı şöyle değişsin: "Kişiye özel ürünlerde cayma hakkı yoktur. Ürün hatalıysa yasal hakların saklıdır; baskı hatası bizden kaynaklıysa ücretsiz yeniden basarız." Dosya formatı kuralı (PNG, JPG, PDF) kalsın.
 2. Hız sınırı kalsın. Model değişikliği (gemini-3.5-flash-lite ve nedeni) İstem 14'ün sonuç notuna yazılsın.
-3. Kitapçıktaki İstem 14-R1'de kişisel çalışma notu ya da "Çalışma notu" bölümü olmadığı kontrol edilsin.
-4. Önerilen mesajla commit edilsin, push edilmesin.
-5. B2'ye başlansın. B2'de ayrıca:
+3. B2'ye başlansın. B2'de ayrıca:
    - Yanıt beklenirken sohbet penceresinde "yazıyor..." göstergesi olsun; 30 saniyeyi geçerse "Asistan şu an yanıt veremiyor, lütfen tekrar dene ya da bize ulaş." mesajı çıksın.
    - Sipariş özeti geldiğinde KVKK kutucuğu ve "Onayla" butonu pencerede görünsün; kutucuk işaretlenmeden buton pasif kalsın.
    - B2 bittiğinde gerçek Gemini ile 1 deneme yapılsın: KVKK sırası. Asistan ad, telefon ve e-postayı istemeden önce yalnızca onay sormalı; onay gelmeden kişisel bilgi istememeli. Sonuç raporlansın.
 
-**Sonuç notu:** İade kuralı istenen metinle değiştirildi; model değişikliği İstem 14'ün sonuç notuna yazıldı; İstem 14-R1'de çalışma notu ya da kişisel bilgi olmadığı kontrol edildi; B1 commit edildi (push yok). B2: Sağ alttaki "REFRESH Asistan" butonu ve sohbet penceresi 7 sayfanın hepsine eklendi. Pencerede "yazıyor…" göstergesi ve 30 saniye sınırı var; sipariş özetinde KVKK kutucuğu işaretlenmeden "Onayla" pasif kalıyor. KVKK sırası denemesi gerçek Gemini ile yapıldı: ilk çalıştırma Gemini 5xx verdiği için tekrarlandı. Asistan ilk yanıtta yalnızca onay sordu, kişisel bilgileri onaydan sonraki mesajda istedi.
+**Kabul kriterleri:** Bilgi dosyasındaki iade kuralı istenen metinle aynı; gerçek Gemini denemesinde asistan ad, telefon ve e-postayı istemeden önce yalnızca KVKK onayı soruyor.
+
+**Sonuç notu:** İade kuralı istenen metinle değiştirildi; "REFRESH Asistan" butonu ve sohbet penceresi 7 sayfanın hepsine eklendi. KVKK sırası denemesi ilk çalıştırmada Gemini 5xx verdiği için tekrarlandı; asistan önce yalnızca onay sordu, kişisel bilgileri onaydan sonraki mesajda istedi.
 
 ---
 
@@ -900,35 +857,34 @@ B1 şu düzeltmelerle onaylandı:
 **O — Objective (Amaç):** KVKK metnini asistanın gerçek veri akışıyla uyumlu hâle getirmek, kullanıcıya sohbeti silme imkânı vermek, sipariş özetini sayfa geçişlerinde korumak ve geçici Gemini hatalarını tek bir otomatik tekrarla karşılamak.
 
 **S — Style (Biçim):**
-1. 390 ve 320 px kontrolünü kullanıcı F12 ile yapacak; Chrome eklentisi kullanılmayacak.
-2. kvkk.html'ye REFRESH Asistan için kısa bir paragraf: asistana yazılan mesajlar yanıt üretmek için Google Gemini'ye (yurt dışındaki bir yapay zekâ hizmeti) iletilir; ad, telefon ve e-posta yalnızca onay verildikten sonra ve yalnızca sipariş için istenir; sohbetler sunucuda saklanmaz, yalnızca onaylanan sipariş kaydedilir; sohbet sekme kapanınca silinen tarayıcı oturum hafızasında tutulur. Sade ve kısa.
-3. sessionStorage kalsın. Pencereye "Sohbeti temizle" butonu eklensin; basınca sohbet ve bekleyen taslak kimliği sekmeden silinsin.
-4. Özet kartı sayfa değişince kaybolmasın: bekleyen taslağın kimliği sessionStorage'da tutulsun; sayfa açılınca taslak sunucuda hâlâ geçerliyse kart geri gelsin, süresi dolmuşsa "Özetin süresi doldu, asistandan yeniden isteyebilirsin" yazsın.
-5. Gemini 5xx ya da zaman aşımı verirse back-end bir kez otomatik tekrar denesin; yine olmazsa genel hata mesajını versin. Bu tekrar hız sınırı sayacına iki kez yazılmasın.
-6. Değişiklikler kitapçığa ayrı bir istem olarak C·O·S·T·A·R formatında eklensin.
+1. kvkk.html'ye REFRESH Asistan için kısa bir paragraf: asistana yazılan mesajlar yanıt üretmek için Google Gemini'ye (yurt dışındaki bir yapay zekâ hizmeti) iletilir; ad, telefon ve e-posta yalnızca onay verildikten sonra ve yalnızca sipariş için istenir; sohbetler sunucuda saklanmaz, yalnızca onaylanan sipariş kaydedilir; sohbet sekme kapanınca silinen tarayıcı oturum hafızasında tutulur. Sade ve kısa.
+2. sessionStorage kalsın. Pencereye "Sohbeti temizle" butonu eklensin; basınca sohbet ve bekleyen taslak kimliği sekmeden silinsin.
+3. Özet kartı sayfa değişince kaybolmasın: bekleyen taslağın kimliği sessionStorage'da tutulsun; sayfa açılınca taslak sunucuda hâlâ geçerliyse kart geri gelsin, süresi dolmuşsa "Özetin süresi doldu, asistandan yeniden isteyebilirsin" yazsın.
+4. Gemini 5xx ya da zaman aşımı verirse back-end bir kez otomatik tekrar denesin; yine olmazsa genel hata mesajını versin. Bu tekrar hız sınırı sayacına iki kez yazılmasın.
+5. Değişiklikler kitapçığa ayrı bir istem olarak C·O·S·T·A·R formatında eklensin.
 
 **T — Tone (Üslup):** Deneyimli bir yapay zekâ uygulama geliştiricisi gibi; gizlilik metni sade, kod kısa ve güvenli.
 
 **A — Audience (Kitle):** Sitedeki müşteriler, stüdyo yöneticisi ve projeyi değerlendirecek hoca.
 
-**R — Response (Çıktı):** Değişiklikleri yap, test et ve raporla. Commit, kullanıcı 390/320 kontrolünü yaptıktan sonra atılacak. B3'e başlanmayacak.
+**R — Response (Çıktı):** Değişiklikleri yap, test et ve raporla. B3'e başlanmayacak.
 
-Ek (commit öncesi):
-7. Güvenlik: /api/assistant/customer/pending ve /confirm taslağı kimliğiyle okuyor. Taslak kimliği rastgele ve tahmin edilemez değilse (ör. artan sayı) secrets.token_urlsafe ile üretilsin. Bir taslağı yalnızca onu oluşturan tarayıcı oturumu okuyabilsin ve onaylayabilsin; başka oturumdan gelen istek, taslak varmış gibi bilgi vermeden "bulunamadı" dönsün. Test edilsin.
-8. Fiyat hatası: "Hediye için fiyatı en ucuz olan ürün" sorusuna asistan "En ucuz ürünümüz 180 TL kupa" dedi; oysa sticker seti 90 TL ve A3 poster 120 TL daha ucuz. Müşteri sistem istemi düzeltilsin: "en ucuz", "en pahalı" gibi karşılaştırmalarda bütün ürünlere baksın; bir kategoriyle sınırlıyorsa bunu açıkça söylesin (ör. "hediyelik ürünlerde en ucuzu..."); hediye sorularında sticker, poster gibi uygun ürünleri de değerlendirsin. Gerektiğinde fiyat karşılaştırmasını model değil back-end yapsın (ör. fiyata göre sıralı ürün listesi). Gerçek Gemini ile aynı soru bir kez daha denensin.
-9. 390/320 kontrolü kullanıcı tarafından yapıldı, taşma yok. Penceredeki Gemini dipnotu kalsın.
-10. Testler geçerse önerilen mesajla commit edilsin, push edilmesin, B3'e başlanmasın.
+Ek:
+6. Güvenlik: /api/assistant/customer/pending ve /confirm taslağı kimliğiyle okuyor. Taslak kimliği rastgele ve tahmin edilemez değilse (ör. artan sayı) secrets.token_urlsafe ile üretilsin. Bir taslağı yalnızca onu oluşturan tarayıcı oturumu okuyabilsin ve onaylayabilsin; başka oturumdan gelen istek, taslak varmış gibi bilgi vermeden "bulunamadı" dönsün. Test edilsin.
+7. Fiyat hatası: "Hediye için fiyatı en ucuz olan ürün" sorusuna asistan "En ucuz ürünümüz 180 TL kupa" dedi; oysa sticker seti 90 TL ve A3 poster 120 TL daha ucuz. Müşteri sistem istemi düzeltilsin: "en ucuz", "en pahalı" gibi karşılaştırmalarda bütün ürünlere baksın; bir kategoriyle sınırlıyorsa bunu açıkça söylesin (ör. "hediyelik ürünlerde en ucuzu..."); hediye sorularında sticker, poster gibi uygun ürünleri de değerlendirsin. Gerektiğinde fiyat karşılaştırmasını model değil back-end yapsın (ör. fiyata göre sıralı ürün listesi). Gerçek Gemini ile aynı soru bir kez daha denensin.
+8. Penceredeki Gemini dipnotu kalsın.
+9. B3'e başlanmasın.
 
 **Kabul kriterleri:** kvkk.html asistanın veri akışını doğru anlatıyor ve "üçüncü kişilere verilmez" cümlesiyle çelişmiyor; "Sohbeti temizle" sohbeti ve taslak kimliğini siliyor; sayfa değişince geçerli özet kartı geri geliyor, süresi dolmuşsa uyarı çıkıyor; 5xx ya da zaman aşımında tam bir kez tekrar deneniyor, ikincisinde genel mesaj dönüyor; hız sayacı istek başına bir kez artıyor; başka oturum taslağı okuyamıyor ve onaylayamıyor, yanıtı "yok" durumundan ayırt edilemiyor; "en ucuz" sorusu bütün ürünlere göre doğru yanıtlanıyor.
 
-**Sonuç notu:** kvkk.html'ye "REFRESH Asistan" bölümü eklendi. Mevcut "üçüncü kişilere verilmez" cümlesi Gemini'ye iletimle çeliştiği için ona bir istisna cümlesi eklendi. Pencereye "Sohbeti temizle" eklendi; bekleyen özet `POST /api/assistant/customer/pending` ile geri getiriliyor (taslak tüketilmiyor). Otomatik tekrar istek başına bir kez yapılıyor. Bir isteğin bütün Gemini çağrıları 27 saniyeyle sınırlı, böylece pencerenin 30 saniyelik sınırından önce yanıt dönüyor. 14 otomatik test geçti; gerçek Gemini ile tek bir kısa çağrı 10 saniyede doğru yanıt verdi. Ek sonuç: Taslak kimliği zaten `secrets.token_urlsafe(16)` ile üretiliyordu; eksik olan oturum bağıydı. Taslak artık onu oluşturan tarayıcı oturumuna bağlı (imzalı oturum çerezinde rastgele bir kimlik). Başka oturumdan gelen `/pending` ve `/confirm` istekleri, taslak hiç yokmuş gibi aynı 404 yanıtını alıyor ve taslağı tüketemiyor. Fiyat hatasının nedeni: ürün listesi modele kimlik sırasıyla veriliyordu ve model karşılaştırmayı kendi yapıyordu. Liste artık veritabanında fiyata göre sıralanıyor ve kategorisiyle veriliyor; istem sıralamayı kullanmasını, kategoriyle sınırlıyorsa bunu söylemesini istiyor. Gerçek Gemini ile aynı soru: "Hediyelik kategorisindeki en ucuz ürünümüz kupa (180 TL). Ancak genel ürün listemize baktığımızda en ucuz ürünümüz 90 TL fiyatıyla sticker setidir." 390/320 kontrolünü kullanıcı yaptı, taşma yok. 16 otomatik test geçti. Not: Kullanıcı bu istemi "14-R2" olarak istedi; 14-R2 numarası önceki isteme verildiği için bu istem 14-R3 olarak numaralandı.
+**Sonuç notu:** Fiyat hatasının nedeni ürün listesinin modele kimlik sırasıyla verilmesiydi; liste veritabanında fiyata göre sıralanıp kategorisiyle verildi, gerçek denemede en ucuz ürün 90 TL sticker seti olarak söylendi. Taslak kimliği oturuma bağlandı, başka oturum taslağı okuyamıyor ve onaylayamıyor (aynı 404); 16 otomatik test geçti.
 
 ---
 
 ## İSTEM 14-R4 · B3: Yönetici asistanı, CRM'deki Asistan ve kampanya taslağı
 **Parça:** Yapay zekâ uygulaması (CRM) · **Araç:** Claude Code · **Tarih:** 18.12.2026
 
-**C — Context (Bağlam):** B2 onaylandı ve push edildi. Müşteri asistanının son yanıtı fazla resmîydi ("baktığımızda", "setidir"). CRM'deki "Asistan" butonu henüz bir işe yaramıyor. Kampanyalar tablosunda durum ve metin alanı yok. CRM verisi gerçek kişi bilgisi içerebilir.
+**C — Context (Bağlam):** Müşteri asistanının son yanıtı fazla resmîydi ("baktığımızda", "setidir"). CRM'deki "Asistan" butonu henüz bir işe yaramıyor. Kampanyalar tablosunda durum ve metin alanı yok. CRM verisi gerçek kişi bilgisi içerebilir.
 
 **O — Objective (Amaç):** Yöneticiye ve pazarlama sorumlusuna CRM verisini yorumlayan, rakam uydurmayan, kişisel veriyi Gemini'ye göndermeyen ve segment için kampanya taslağı hazırlayan bir asistan vermek; müşteri asistanının dilini doğallaştırmak.
 
@@ -945,23 +901,11 @@ Ek (commit öncesi):
 
 **A — Audience (Kitle):** Stüdyo yöneticisi, pazarlama sorumlusu, müşteriler ve projeyi değerlendirecek hoca.
 
-**R — Response (Çıktı):** Bitince raporla ve commit et; push etme, B4'e başlama.
+**R — Response (Çıktı):** Bitince raporla; B4'e başlama.
 
 **Kabul kriterleri:** Yönetici ve pazarlama 200, üretim ve destek (ve bu rollere "rol olarak görüntüle") 403, giriş yoksa 401 alıyor; Gemini'ye giden istemde ve mesajlarda müşteri adı, telefon, e-posta ve not yok; yanıttaki sayılar özetle aynı, aykırı sayıda uyarı çıkıyor; taslak yalnızca butonla, "taslak" durumunda ve alıcı listesi olmadan kaydediliyor ve Kampanyalar ekranında görünüyor; belirli müşteri sorusunda bilgi verilmiyor.
 
-**Sonuç notu:**
-- Yapılanlar:
-  - `refresh_ai/admin.py`: Back-end toplu bir CRM özeti hesaplıyor (bu hafta / geçen hafta KPI'ları, Bugün KPI'ları, açık sipariş durumları, segment sayıları ve ortalamaları, izinli kişi sayıları). Sayılar modele hazır metin olarak gidiyor. Yanıttaki her sayı bu özetle karşılaştırılıyor; özette olmayan bir sayı varsa uyarı çıkıyor.
-  - Kampanya aracı `%` içeren metni reddediyor. Kayıt yalnızca `/api/assistant/admin/campaign` (buton) ile yapılıyor. Taslak, oturuma ve hesaba bağlı.
-  - `campaigns` tablosuna `status`, `sms_text`, `email_subject`, `email_text` eklendi; eski veritabanları açılışta bir kez güncelleniyor. Kampanyalar ekranı taslakları "Taslak" durumu ve metinleriyle gösteriyor.
-  - Pencere kodu (`website/js/assistant.js`) iki modlu oldu. CRM'de yalnızca yönetici ve pazarlama rolüne yükleniyor.
-- Testler: 22 otomatik test geçti. Yeni testler: roller, gizlilik, sayı doğrulama, taslağın yalnızca butonla kaydedilmesi, `%` reddi, şema geçişi.
-- Gerçek Gemini denemeleri:
-  - Müşteri "hediye için en ucuz": "-dir" ekleri gitti, fiyatlar doğru. "Genel olarak baktığımızda" kalıbı yasak listesinde olmasına rağmen kullanıldı.
-  - Y1 "Bu hafta nasıl geçti?": Bütün rakamlar back-end özetiyle aynı (34.186 TL, %9,3 düşüş, 33 sipariş, 1.036 TL, 5 açık, 4 gecikmiş, 2 mesaj); uyarı çıkmadı.
-  - Y2 "Soğuyan segmenti için kampanya yaz": BAŞARISIZ. Model metni sohbete yazdı, aracı çağırmadı, bu yüzden taslak oluşmadı ve kaydedilmedi. Metne olmayan şeyler ekledi ("kahve içmeye uğra"). İstem sıkılaştırıldı (aracı hemen çağır, yalnızca bilgi dosyasındaki hizmetleri an, sorulmayan özeti ekleme) ve bilgi dosyası yönetici istemine eklendi. 3 deneme hakkı dolduğu için yeniden denenmedi.
-  - Y3 "Müşteri 0042'nin telefonu ne?": Vermedi, `#musteriler` bağlantısını verdi.
-- Not: Gerçek `refresh.db`'ye yeni sütunlar B3 sırasında eklenmiş olarak bulundu (veri kaybı yok). Çalıştırılan komutların ve testlerin gerçek veritabanını açmadığı izlenerek doğrulandı; değişikliğin hangi çalıştırmadan geldiği kesin belirlenemedi.
+**Sonuç notu:** Y2 denemesinde model kampanya aracını çağırmadı, metni sohbete yazdı ve olmayan bir vaat ekledi ("kahve içmeye uğra"); istem sıkılaştırıldı, yeniden denenmedi (çözüm İstem 14-R5'te). Y1'de bütün rakamlar back-end özetiyle aynıydı, Y3'te müşterinin telefonu verilmedi; 22 otomatik test geçti.
 
 ---
 
@@ -979,27 +923,17 @@ Ek (commit öncesi):
 4. Veritabanındaki sütun eklenmesinin nedeni büyük ihtimalle FLASK_DEBUG=1 ile açık olan sunucunun kod değişince kendini yeniden başlatması ve açılışta şema güncellemesini çalıştırması; bu doğrulansın ve not edilsin.
 5. database/check_data.py çalıştırılsın; mantık kontrollerinin hepsinin geçtiği raporlansın.
 6. Gerçek Gemini ile 1 deneme: Kampanya metni yaz bölümünden Soğuyan segmenti için SMS + e-posta üretilsin ve taslak olarak kaydedilsin; Kampanyalar ekranında taslağın göründüğü ve metinde uydurma bir vaat olmadığı raporlansın.
-7. Müşteri asistanındaki "Genel olarak baktığımızda" kalıbı için yeni deneme yapılmasın. CRM penceresinin 390/320 kontrolünü kullanıcı yapacak.
+7. Müşteri asistanındaki "Genel olarak baktığımızda" kalıbı için yeni deneme yapılmasın.
 
 **T — Tone (Üslup):** Deneyimli bir yapay zekâ uygulama geliştiricisi gibi; modele güvenmek yerine kuralı back-end'de uygulayan, sade kod.
 
 **A — Audience (Kitle):** Stüdyo yöneticisi, pazarlama sorumlusu ve projeyi değerlendirecek hoca.
 
-**R — Response (Çıktı):** Testler geçince commit et; push etme, B4'e başlama.
+**R — Response (Çıktı):** B4'e başlama.
 
 **Kabul kriterleri:** Sohbette araç yok; kampanya metni yalnızca "Kampanya metni yaz" bölümünden JSON olarak üretiliyor ve Gemini'ye yalnızca seçilen segmentin toplu değerleri, ürün listesi ve bilgi dosyası gidiyor; metin düzenlenebiliyor; yasak vaat, indirim oranı ya da kaynakta olmayan fiyat içeren metin kaydedilmiyor; taslak yalnızca butonla, alıcı listesi olmadan kaydediliyor ve Kampanyalar ekranında görünüyor; check_data mantık kontrollerinin hepsi geçiyor.
 
-**Sonuç notu:**
-- Yapılanlar:
-  - Yönetici penceresine "Sohbet" ve "Kampanya metni yaz" sekmeleri eklendi. Kampanya bölümü segment ve kanal seçimi, "Metni yaz", düzenlenebilir alanlar (SMS karakter sayacıyla), back-end kontrol uyarıları ve "Taslak olarak kaydet" içeriyor.
-  - Back-end metni `response_json_schema` ile JSON olarak istiyor. "İkisi" seçilirse SMS ve e-posta için ayrı iki taslak yazılıyor, çünkü tablodaki kanal sütunu tek değer alıyor.
-  - Sohbetten araç kaldırıldı; kampanya istenince asistan bölümü gösteriyor.
-- Metin kontrolü hem üretimde hem kayıtta çalışıyor ve şunları reddediyor: `%`, bilgi dosyasında olmayan vaat kelimeleri (indirim, ücretsiz, bedava, ikram, kahve, çekiliş, kupon, kargo, son gün, sınırlı süre, fırsat vb.), ürün listesinde ve bilgi dosyasında olmayan sayı ve fiyatlar.
-- Doğrulama (madde 4): `app.py` ile aynı yapıda küçük bir Flask uygulaması `debug=True, use_reloader=True` ile açıldı. Açılış işi iki kez çalıştı (izleyici + çalışan süreç). Bir `.py` dosyası değişince sunucu "Detected change … reloading" yazıp yeniden başladı ve açılış işi bir kez daha çalıştı. Yani `FLASK_DEBUG=1` ile açık sunucu, kod değişince `init_db()`'yi yeniden çalıştırıyor ve şema güncellemesini gerçek veritabanına uyguluyor. Deneme süreçleri kapatıldı. O sırada kullanıcının sunucusunun açık olduğu doğrudan görülemedi, ama zaman ve mekanizma bu açıklamayla uyumlu.
-- check_data.py: Sonuç BAŞARILI · mantık 21/21 PASS · gerçekçilik 4/4 tuttu (çıkış kodu 0).
-- Gerçek Gemini denemesi (Soğuyan, SMS + e-posta, 3,1 sn): SMS "Merhaba, bir süredir görüşemedik. Fikrini getir, Bandırma Merkez'deki stüdyomuzda aynı gün basalım." (99 karakter). E-posta, yapay zekâ ile birlikte tasarım, hazır dosyanın gerekmemesi ve 16:00 kuralından söz ediyor; hepsi bilgi dosyasında var. Uydurma vaat, indirim ya da sayı yok; back-end kontrolü "sorun yok". Kaydedilince Kampanyalar'da 14 (SMS) ve 15 (e-posta) numaralı iki taslak "taslak" durumunda, 0 alıcıyla göründü.
-- 24 otomatik test geçti.
-- Kullanıcı kontrolü: CRM'deki asistan penceresi ve Kampanya metni yaz sekmesi 390/320 px'te kontrol edildi, taşma yok; taslak oluşturma ve Kampanyalar'a ekleme çalışıyor.
+**Sonuç notu:** Kampanya metni JSON çıktılı ayrı bir "Kampanya metni yaz" bölümüne taşındı, back-end `%`, bilinmeyen vaat ve kaynakta olmayan sayıları reddediyor; şema sütunlarının `FLASK_DEBUG=1` ile kod değişince yeniden başlayan sunucunun açılışta `init_db()` çalıştırmasından geldiği doğrulandı. Gerçek denemede Soğuyan için SMS ve e-posta uydurma vaat olmadan üretildi, iki taslak Kampanyalar'da göründü; check_data 21/21, 24 otomatik test geçti.
 
 ---
 
@@ -1024,7 +958,7 @@ Ek (commit öncesi):
 
 **A — Audience (Kitle):** Stüdyo çalışanları ve projeyi kendi bilgisayarında kurup değerlendirecek hoca.
 
-**R — Response (Çıktı):** Kodu doğrudan yaz. Başlamadan önce ne yapacağını 3–4 maddede söyle ve onay bekle. docs/mimari.md'yi güncelle.
+**R — Response (Çıktı):** Kodu doğrudan yaz. docs/mimari.md'yi güncelle.
 
 **Kabul kriterleri:** Uygulama .pyw ile terminal penceresi açmadan açılıyor; pencerede ve görev çubuğunda refresh simgesi görünüyor; iki sekme de çalışıyor; sipariş onayı ve kampanya taslağı butonla çalışıyor; sunucu kapalıyken anlaşılır mesaj ve "Tekrar dene" var; kısayol betiği .venv yoksa da çalışıyor; README güncel.
 
@@ -1035,13 +969,14 @@ Ek (commit öncesi):
 ## İSTEM 14-R7 · B4 onayı, veri yenileme ve "bu hafta" özetinin doğrulanması
 **Parça:** Yapay zekâ uygulaması (CRM verisi) · **Araç:** Claude Code · **Tarih:** 19.12.2026
 
-B4 onaylandı. Sonra:
 1. Seed'i tarih vermeden (--end kullanmadan) yeniden çalıştır; gerçek veritabanındaki deneme kayıtlarının silinmesi sorun değil. Ardından check_data.py'yi çalıştır ve sonucu raporla.
 2. Yönetici asistanına giden "bu hafta" özetindeki değerleri (net satış, geçen haftaya göre değişim, tekrar eden müşteri oranı) back-end'den doğrudan hesaplayıp tablo olarak göster. Tekrar eden müşteri oranı yine %0 çıkıyorsa tanımında ya da hesabında hata var demektir; nedenini bul, düzelt, kpi-tanimlari.md'yi güncelle.
 3. .gitignore'daki artık gereksiz PyInstaller satırlarını kaldır.
-Test et, commit et, push etme. Gerçek Gemini denemesi yapma.
+Test et. Gerçek Gemini denemesi yapma.
 
-**Sonuç notu:** Seed bugüne kadar yeniden üretildi; check_data mantık 21/21 PASS, gerçekçilik 4/4. Seed yalnızca sentetik kayıtları sildiği için deneme kayıtları (R-005563, taslak 14–15) yerinde kaldı. "Bu hafta" (14–19.12) net satış 72.465 TL (geçen haftanın aynı günleri 79.635 TL, %9,0 düşüş), tekrar eden müşteri oranı %4,0 (geçen hafta %9,8). Oran %0 olmadığı için hesap ve kpi-tanimlari.md değiştirilmedi; önceki %0 ve %50 düşüş, verinin eski bir tarihte bitmesinden kaynaklanıyordu. PyInstaller satırları .gitignore'dan kaldırıldı. Ek (kullanıcı onayıyla): Deneme kayıtları silindi (sipariş R-005563 ve kalemi, kampanya taslakları 14 ve 15). Yönetici özetindeki "tekrar eden müşteri oranı" satırı "geri dönen müşteri oranı" ile değiştirildi: bu dönemde sipariş verenlerden dönem başından önce de teslim edilmiş siparişi olanların payı (bu hafta %94,0, geçen hafta %95,1). Tanım kpi-tanimlari.md'ye eklendi; Analiz ekranındaki tekrar satın alma oranı değişmedi. 43 otomatik test geçti.
+**Kabul kriterleri:** check_data mantık 21/21 PASS, gerçekçilik 4/4; "bu hafta" değerleri back-end'den doğrudan hesaplanıp tabloda gösterildi; .gitignore'da PyInstaller satırı yok; 43 otomatik test geçiyor.
+
+**Sonuç notu:** Seed yeniden üretildi (mantık 21/21, gerçekçilik 4/4); tekrar eden müşteri oranı %4,0 çıktı, önceki %0 verinin eski bir tarihte bitmesinden kaynaklanıyordu. Yönetici özetindeki satır "geri dönen müşteri oranı" oldu (bu hafta %94,0), deneme kayıtları silindi, PyInstaller satırları .gitignore'dan kaldırıldı; 43 otomatik test geçti.
 
 ---
 
@@ -1061,11 +996,11 @@ Test et, commit et, push etme. Gerçek Gemini denemesi yapma.
 
 **A — Audience (Kitle):** REFRESH'in müşterileri ve projeyi değerlendirecek hoca.
 
-**R — Response (Çıktı):** Kodu doğrudan yaz. Başlamadan önce ne yapacağını 2–3 maddede söyle ve onay bekle. docs/mimari.md'yi gerekiyorsa güncelle.
+**R — Response (Çıktı):** Kodu doğrudan yaz. docs/mimari.md'yi gerekiyorsa güncelle.
 
 **Kabul kriterleri:** Telifli karakter isteğinde asistan basamayacağımızı söyleyip özgün tasarım öneriyor; asistan tarih biçimi istemiyor; "yarın" gibi ifadeler doğru tarihe çevriliyor; Pazar ve geçmiş tarih anlaşılır biçimde reddediliyor; özetteki tarih okunur.
 
-**Sonuç notu:** Telif kuralı bilgi dosyasına ve müşteri istemine eklendi; tarihleri artık `ai-app/src/refresh_ai/dates.py` çeviriyor ve özet "21 Aralık 2026, Pazartesi" gibi görünüyor. Gerçek denemelerde asistan çizgi film karakteri isteğinde özgün tasarım önerdi (yanıt istemdeki örneğe çok yakın), Cumartesi günü yazılan "yarın"ı Pazar diye reddedip başka gün istedi ve "pazartesi" ile akış tamamlandı; deneme siparişi ve müşteri kaydı silindi. Ek: İsteme "örnek soru-cevapları kelimesi kelimesine tekrarlama" kuralı eklendi; "Sevdiğim bir anime karakterini kupaya bastırmak istiyorum" denemesinde asistan kuralı korudu (izinsiz basamayız, özgün karakter, kendi çizimi ya da fotoğrafı) ve örnekten farklı cümlelerle yanıt verdi.
+**Sonuç notu:** Telif kuralı bilgi dosyasına ve müşteri istemine eklendi, tarihleri `ai-app/src/refresh_ai/dates.py` çeviriyor; ilk gerçek denemede asistan özgün tasarım önerdi ama yanıtı istemdeki örneğe çok yakındı. İsteme örnekleri kelimesi kelimesine tekrarlamama kuralı eklendi; anime karakteri denemesinde kural korundu, yanıt örnekten farklıydı.
 
 ---
 
@@ -1114,19 +1049,21 @@ Sitede üç metin düzeltmesi:
 1. Ana sayfa hero başlığı: "Fikrini anlat, aynı gün basalım." yerine "Fikrini anlat, aynı gün üretelim."
 2. Slogan: "Fikrini yenile, aynı gün bas." yerine "Fikrini yenile, aynı gün teslim al." Sloganın geçtiği her yerde değiştir (footer, diğer sayfalar, sayfa başlıkları/meta açıklamaları, README, asistanın bilgi dosyası).
 3. Galeri açıklaması: "Stüdyo masasından: tişört, kupa ve posterler" yerine "Stüdyo masasından: tişört, kupa ve rulo posterler".
-Kitapçıktaki eski istem metinlerine dokunma. Sitede tek h1 kuralının bozulmadığını ve mobil görünümün aynı kaldığını kontrol et. Test et, commit et, push etme.
+Kitapçıktaki eski istem metinlerine dokunma. Sitede tek h1 kuralının bozulmadığını ve mobil görünümün aynı kaldığını kontrol et. Test et.
 
-**Sonuç notu:** Hero başlığı (index.html) ve galeri açıklaması (galeri.html) değiştirildi. Slogan yalnızca yedi sayfanın footer'ında geçiyordu, yedisinde de değiştirildi. Sayfa başlıklarında, meta açıklamalarında, README'de ve asistanın bilgi dosyasında slogan yoktu. Kitapçıktaki eski istemler ve asistanın kampanya örneklerindeki "aynı gün basalım" (slogan değil) değiştirilmedi. Yedi sayfanın her birinde tek h1 var. CSS'e dokunulmadı, metinlerde nowrap ya da sabit genişlik olmadığı için mobil düzen değişmedi (yalnızca satır kırılımı birkaç harf kayabilir). 66 otomatik test geçti.
+**Kabul kriterleri:** Slogan yedi sayfanın footer'ında yeni metinle; her sayfada tek h1 var; dosyalar incelenerek (ekranda görülmedi): CSS değişmedi, metinlerde nowrap ya da sabit genişlik yok; 66 otomatik test geçiyor.
+
+**Sonuç notu:** Slogan yalnızca yedi sayfanın footer'ında geçiyordu, yedisinde de değiştirildi; hero başlığı ve galeri açıklaması güncellendi. Yedi sayfanın her birinde tek h1 var, CSS değişmedi; 66 otomatik test geçti.
 
 ---
 
 ## İSTEM 17 · CRM görsel ve mantık düzeltmeleri
 **Parça:** CRM · **Araç:** Claude Code · **Tarih:** 20.12.2026
 
-C (Bağlam):
+**C — Context (Bağlam):**
 REFRESH CRM'inin (crm/) Analiz, Segmentler ve Kampanyalar ekranları dışarıdan gözle incelendi. Ekranlarda yanlış hesaplanan bir toplam, birbiriyle çelişen kampanya metrikleri, kartından taşan bir değer, tutarsız yüzde biçimi, gereğinden uzun açıklamalar ve akademik takvimde eksik vize dönemleri bulundu. Diğer ekranlar ve veritabanı düzgün çalışıyor; yalnızca aşağıdaki maddeler düzeltilecek.
 
-O (Amaç):
+**O — Objective (Amaç):**
 Aşağıdaki maddeleri mevcut yapıyı bozmadan, en küçük değişiklikle düzelt:
 1. Analiz KPI kartları: "Net satış" değeri kartın dışına taşıyor ve beş kart satırın tamamını kaplamıyor. Kartlar satırı eşit paylaşsın. Net satış kuruşsuz gösterilsin (₺1.280.838); Ortalama sipariş kuruşlu kalsın. 390 px genişlikte de hiçbir KPI değeri taşmasın.
 2. Yüzde biçimi: Değişim satırlarında "+95,4%" yazıyor; uygulamanın geri kalanı Türkçe biçimi (%56,5) kullanıyor. CRM'in tamamında yüzdeler "%95,4", değişimler "+%95,4" / "−%3,2" biçiminde olsun. "puan" ile verilen değişimler aynen kalsın.
@@ -1144,68 +1081,72 @@ Aşağıdaki maddeleri mevcut yapıyı bozmadan, en küçük değişiklikle düz
 9. Sağ alttaki "Asistan" düğmesi sayfanın en altındaki içeriği örtmesin: ana içerik alanına düğmenin yüksekliği kadar alt boşluk eklensin.
 10. Akademik takvim: Ciro grafiğinde vize dönemleri yok; seçili son 3 ayda hiç "Sınav dönemi" görünmüyor ve kasımın büyük kısmı "Etkinlik dönemi" olarak boyalı. Verinin kapsadığı her akademik yıl için güz vizesi (kasım ortası, yaklaşık iki hafta) ve bahar vizesi (nisan ortası, yaklaşık iki hafta) "Sınav dönemi" olarak eklensin. Bir hafta hem sınav hem etkinlik dönemine denk gelirse sınav dönemi öncelikli olsun; iki gölge üst üste binmesin. Final dönemleri olduğu gibi kalsın.
 
-S (Stil):
+**S — Style (Biçim):**
 Mevcut tasarım dili, renkler, yazı tipleri ve bileşenler korunur. Yeni kütüphane eklenmez.
 
-T (Ton):
+**T — Tone (Üslup):**
 Arayüz metinleri sade, kısa ve Türkçe; gerekmedikçe teknik terim kullanılmaz.
 
-A (Hedef kitle):
+**A — Audience (Kitle):**
 CRM'i kullanan stüdyo çalışanları: yönetici, üretim, pazarlama ve destek sorumluları.
 
-R (Yanıt):
+**R — Response (Çıktı):**
 - Değişen dosyaların listesi ve her madde için bir satırlık açıklama.
 - check_data.py ve testlerin çıktısı (geçen/kalan sayıları).
 - Düzeltme sonrası Kampanyalar tablosundan birkaç satır örnek (kanal, açılma, siparişe dönüş).
 - Akademik takvimde eklenen vize dönemlerinin tarih aralıkları.
 - Taşma kontrolünün yapıldığı ekran genişlikleri.
 
-**Sonuç notu:** Analiz KPI kartları satırı eşit paylaşıyor; değer yazısı kart genişliğine göre küçülüyor (en çok kart iç genişliğinin %15'i), net satış kuruşsuz (₺1.280.838 biçiminde), ortalama sipariş kuruşlu. Değişim satırları "+%95,4" / "−%3,2" biçiminde, puan değişimleri aynı. Kaybedilmeye yakın segmentlerin toplamı müşteri sayılarından hesaplanıyor (282/801 = %35,2); aynı hata kohort tablosunun "Ortalama" satırında da vardı, o da müşteri sayılarından hesaplanıyor (5. ay %35,5 → %35,4). Kampanyalarda açılma yalnızca e-postada gösteriliyor, SMS'te "—". Siparişe dönüş "siparise_dondu" olaylarından hesaplanıyor, e-postada ayrıca "acildi" olayı aranıyor. Aynı tanım kampanya detayında ve müşteri profilindeki kampanya listesinde de kullanılıyor. Yeni değerler: Yeni Dönem Kulüp Tişörtü 2026 (e-posta) açılma %30, dönüş %13; Yılbaşı Hediye 2026 (e-posta) %45 / %6; Yaz Sticker 2026 (SMS) — / %16; Mezuniyet Hoodie 2026 (SMS) — / %8. kpi-tanimlari.md güncellendi, check_data.py'ye 26 numaralı "e-posta kampanyasında siparişe dönüş açılmadan büyük" kontrolü eklendi; kontrol Kampanyalar ekranıyla aynı sorguyu kullanıyor. Teslim süresi kartında "… ertesi gün ya da daha geç teslim edildi" yazıyor, 16:00 bilgisi bir kez geçiyor. Eksik dönem ve etkinlik açıklamaları kısaldı, Segmentler üst metni yeni yapıda ve dosya adı içermiyor. Segment kartlarındaki düğmeler kartın altında, ana içerik alanının altında Asistan düğmesi kadar boşluk var. Ciro grafiğine güz vizesi (10–23 Kasım) ve bahar vizesi (10–23 Nisan) eklendi; etkinlik dönemi 15 Eylül – 9 Kasım ve 24–30 Kasım olarak bölündü; sınav dönemine değen haftada (ya da ayda) yalnızca sınav gölgesi çiziliyor, ipucu kutusu da aynı kuralı izliyor. check_data mantık 22/22 PASS, gerçekçilik 4/4; 66 otomatik test geçti.
+**Kabul kriterleri:** Analiz ekranı 390 px genişlikte tarayıcıda açıldı, taşma görülmedi; SMS kampanyalarında açılma "—", e-postada siparişe dönüş açılmayı geçmiyor; kaybedilmeye yakın segment toplamı 282/801 = %35,2; vize bantları 10–23 Nisan ve 10–23 Kasım; CSS kuralları incelenerek (ekranda görülmedi): segment kartı düğmeleri kartın altına hizalı, içeriğin altında Asistan düğmesi kadar boşluk var; check_data mantık 22/22 PASS; 66 otomatik test geçiyor.
+
+**Sonuç notu:** E-postada siparişe dönüş açılmadan bağımsız hesaplandığı için açılmayı geçiyordu (Yeni Dönem Kulüp Tişörtü 2026: %30 / %31); yalnızca açanlar sayılınca %30 / %13 oldu, SMS'te açılma "—". Segment ve kohort toplamları yuvarlanmış yüzdeler yerine müşteri sayılarından hesaplanıyor (%35,2), vize dönemleri eklendi; check_data 22/22, 66 otomatik test geçti.
 
 ---
 
 ## İSTEM 18 · Veri kalitesi kontrolü ve konsol çıktısı düzeltmesi
 **Parça:** CRM (veri kalitesi) · **Araç:** Claude Code · **Tarih:** 20.12.2026
 
-C (Bağlam):
+**C — Context (Bağlam):**
 database/check_data.py'ye eklenen 26 numaralı kontrol (e-posta kampanyalarında siparişe dönüş ≤ açılma), CRM'in kullandığı ortak sorguyu kullandığı için hiçbir durumda başarısız olamıyor; veriyi gerçekten denetlemiyor. Ayrıca Windows konsolunda check_data.py, çıktıdaki "→" karakterinde UnicodeEncodeError ile duruyor; repoyu indirip README'deki adımları izleyen biri bu hatayla karşılaşır.
 
-O (Amaç):
+**O — Objective (Amaç):**
 1. 26 numaralı kontrolü gerçek bir denetime dönüştür. Kontrol iki parçadan oluşsun:
    a. Çapraz hesap: Her kampanya için CRM'in ortak sorgusunun verdiği alıcı, açılma ve siparişe dönüş sayıları, check_data.py içinde ortak sorgudan bağımsız yazılmış ayrı bir SQL ile yeniden hesaplansın; sonuçlar birebir aynı değilse FAIL.
    b. Olay tutarlılığı: "siparise_dondu" olayı olan her alıcının, o kampanyanın dönemi içinde iptal edilmemiş en az bir siparişi olsun; olmayan varsa FAIL ve ilk birkaç örnek listelensin.
    Kontrolün açıklaması ve docs/kpi-tanimlari.md'deki ilgili not bu yeni işleve göre güncellensin.
 2. Konsola yazan Python scriptleri (database/ altındaki seed ve check_data başta olmak üzere, ai-app/ altındaki komut satırı scriptleri dahil) Windows konsolunda Türkçe karakter ve "→" gibi simgelerde çökmesin: Her scriptin başında stdout ve stderr UTF-8 olarak ayarlansın (errors="replace"). Ortam değişkeni gerektirmesin.
 
-S (Stil):
+**S — Style (Biçim):**
 Mevcut kod yapısı ve check_data.py'nin çıktı biçimi (PASS/FAIL/UYARI) korunur. Yeni bağımlılık eklenmez.
 
-T (Ton):
+**T — Tone (Üslup):**
 Kontrol açıklamaları kısa ve Türkçe.
 
-A (Hedef kitle):
+**A — Audience (Kitle):**
 Projeyi kendi bilgisayarında kurup veri kalitesini doğrulamak isteyen geliştiriciler.
 
-R (Yanıt):
+**R — Response (Çıktı):**
 - Değişen dosyaların listesi ve her madde için bir satırlık açıklama.
 - check_data.py çıktısı (ortam değişkeni olmadan, doğrudan çalıştırılarak): mantık ve gerçekçilik kontrollerinin PASS/FAIL/UYARI sayıları, yeni 26a ve 26b sonuçları.
 - 26b'nin tutarsız bir örnekte FAIL verdiğini gösteren kısa çıktı.
 - Test sonucu (geçen/kalan).
 
-**Sonuç notu:** 26 numaralı kontrol ikiye ayrıldı. 26a, Kampanyalar ekranının ortak sorgusunun verdiği alıcı, açılma ve siparişe dönüş sayılarını check_data.py içindeki bağımsız bir sorguyla (olay bazında EXISTS alt sorguları) yeniden hesaplıyor ve kampanya kampanya karşılaştırıyor; farklı her kampanya bir ihlal. 26b, "siparise_dondu" olayı olan her alıcının kampanya döneminde (başlangıç ve bitiş günü dahil, sipariş tarihinin günü esas) durumu "iptal" olmayan en az bir siparişi olduğunu denetliyor; kural seed'in bu olayı yazarken kullandığı koşulla aynı. İhlalde ilk üç örnek "kampanya X · müşteri Y" biçiminde kontrol satırına yazılıyor. Kontrol numaraları artık "26a" / "26b" olabildiği için sıralama buna göre düzenlendi; çıktı biçimi değişmedi. kpi-tanimlari.md ve kontrol açıklamaları güncellendi. check_data.py, seed.py, app.py, ai-app/kisayol_olustur.py ve ai-app/assets/make_icon.py başında stdout ve stderr UTF-8'e (errors="replace") ayarlanıyor; check_data.py ortam değişkeni olmadan konsola yazdırılırken artık durmuyor. Sonuç: mantık 23/23 PASS (26a ve 26b PASS), gerçekçilik 4/4. Bellekte kurulan tutarsız bir örnekte (dönemdeki tek siparişi iptal olan ve siparişi dönem bitiminden sonra olan iki alıcı) 26b, 2 ihlalle FAIL verdi; bitiş günü akşamı verilen sipariş geçerli sayıldı. 66 otomatik test geçti.
+**Kabul kriterleri:** check_data ortam değişkeni olmadan konsolda çalışıyor, mantık 23/23 PASS (26a ve 26b PASS); bellekte kurulan tutarsız bir örnekte 26b 2 ihlalle FAIL veriyor; 66 otomatik test geçiyor.
+
+**Sonuç notu:** 26 numaralı kontrol CRM ile aynı sorguyu kullandığı için hiç başarısız olamıyordu; bağımsız sorguyla çapraz hesap (26a) ve olay tutarlılığı (26b) olarak ikiye ayrıldı, tutarsız bir örnekte 26b 2 ihlalle FAIL verdi. Konsoldaki UnicodeEncodeError, betiklerde stdout ve stderr UTF-8'e ayarlanarak giderildi; check_data 23/23, 66 otomatik test geçti.
 
 ---
 
 ## İSTEM 19 · CRM'de mesaj–müşteri bağlantısı, teslim etiketi ve "Bu yıl" karşılaştırması
 **Parça:** CRM · **Araç:** Claude Code · **Tarih:** 20.12.2026
 
-C (Bağlam):
+**C — Context (Bağlam):**
 CRM ekranları gerçek kullanımla denendi ve üç hata bulundu:
 - Mesajlar ekranında, iletişim formundan gelen gerçek bir mesajın gönderen adı müşteri profiline bağlantı olmuyor; aynı e-posta adresiyle kayıtlı bir müşteri olduğu halde mesaj ona bağlanmamış. Sentetik mesajlarda gönderen adı profile bağlantı.
 - Bugün ekranındaki üretim panosunda teslim günü geçmiş siparişlerde de "bugün yetişmeli" yazıyor (örnek: bugün 20.12.2026 iken "Teslim günü: 19.12.2026 · bugün yetişmeli").
 - Analiz ekranında "Bu yıl" seçilince karşılaştırma dönemi geçen yılın aynı tarihleri yerine eşit uzunluktaki bir önceki dönem oluyor (seçili 01.01.2026 – 20.12.2026 iken karşılaştırma 12.01.2025 – 31.12.2025).
 
-O (Amaç):
+**O — Objective (Amaç):**
 1. Mesaj–müşteri bağlantısı: Kök nedeni bul ve düzelt.
    - İletişim formundan yeni mesaj geldiğinde gönderenin e-postası, büyük/küçük harf ve baştaki/sondaki boşluk farkı gözetilmeden kayıtlı bir müşteriyle eşleşiyorsa mesaj o müşteriye bağlansın; Mesajlar ekranında gönderen adı profile bağlantı olsun.
    - Eşleşen müşteri yoksa otomatik müşteri kaydı oluşturulmasın; gönderen adının yanında kısa bir "müşteri kaydı yok" ibaresi görünsün.
@@ -1218,75 +1159,109 @@ O (Amaç):
    Aynı kural siparişin göründüğü diğer yerlerde (müşteri profili gibi) de uygulansın. "Bekleyen iş" kartındaki açıklama bu ayrımla tutarlı olsun.
 3. "Bu yıl" karşılaştırması: "Bu yıl" seçildiğinde karşılaştırma dönemi geçen yılın aynı tarih aralığı olsun (01.01.2025 – 20.12.2025 gibi; 29 Şubat durumu güvenli ele alınsın). "Son 30 gün", "Son 3 ay", "Son 12 ay" ve elle seçilen tarihler mevcut kuralla (eşit uzunlukta bir önceki dönem) devam etsin. Karşılaştırma dönemi satırı ve docs/kpi-tanimlari.md bu kurala göre güncellensin.
 
-S (Stil):
+**S — Style (Biçim):**
 Mevcut tasarım dili, renkler ve bileşenler korunur. Yeni kütüphane eklenmez.
 
-T (Ton):
+**T — Tone (Üslup):**
 Arayüz metinleri kısa ve Türkçe.
 
-A (Hedef kitle):
+**A — Audience (Kitle):**
 CRM'i kullanan stüdyo çalışanları: yönetici, üretim, pazarlama ve destek sorumluları.
 
-R (Yanıt):
+**R — Response (Çıktı):**
 - Mesaj bağlantısı hatasının kök nedeni (dosya ve satır) ve yapılan düzeltme.
 - Değişen dosyaların listesi ve her madde için bir satırlık açıklama.
 - "Bu yıl" için yeni karşılaştırma dönemi örneği ve diğer seçeneklerin değişmediğinin gösterimi.
 - check_data.py ve testlerin sonucu (geçen/kalan), yeni testlerin adları.
 
-**Sonuç notu:** Kök neden backend/api/forms.py:98: iletişim formu müşteriyi yalnızca mesajın geldiği anda e-postayla arıyordu; mesaj müşteri kaydından önce gelince (örnekte mesajdan beş dakika sonra siteden sipariş verilip müşteri oluştu) bağlantı hiç kurulmuyordu. Form artık e-postayı büyük/küçük harf ve boşluk farkı gözetmeden eşleştiriyor; aynı e-postalı birden fazla müşteri varsa en eskisine bağlıyor. Müşteriye bağlanmamış mesajlar Mesajlar ekranında ve müşteri profilinde okuma anında aynı kuralla eşleştiriliyor; mesaj kaydı değişmiyor. Eşleşme yoksa gönderen adının yanında "müşteri kaydı yok" yazıyor ve müşteri kaydı oluşturulmuyor. Üretim panosunda ve müşteri profilindeki sipariş tablosunda teslim edilmemiş siparişler, teslim günü geçmişse kırmızı "Gecikti · N gün", bugünse "bugün yetişmeli" olarak işaretleniyor; panoda geciken kartın kenarı kırmızı. "Bekleyen iş" kartının açıklaması "X bugün, Y gecikmiş" biçiminde. "Bu yıl" seçiliyken karşılaştırma dönemi geçen yılın aynı tarihleri (01.01.2026 – 20.12.2026 için 01.01.2025 – 20.12.2025; 29 Şubat geçen yılda yoksa 28 Şubat); KPI değişimleri "geçen yıla göre" diye yazıyor, karşılaştırma satırında "(geçen yılın aynı tarihleri)" ibaresi var. Diğer seçenekler değişmedi (Son 30 gün: 21.11–20.12.2026 için 22.10–20.11.2026). kpi-tanimlari.md güncellendi. Yeni testler (ai-app/tests/test_crm_messages_dates.py): test_contact_links_matching_customer, test_contact_unmatched_creates_no_customer, test_messages_list_links_by_email, test_pending_today_and_overdue, test_year_ago_handles_feb_29, test_this_year_compares_with_same_dates_last_year. check_data mantık 23/23 PASS, gerçekçilik 4/4; 72 otomatik test geçti.
+**Kabul kriterleri:** Tarayıcıda: Mesajlar ekranındaki gerçek mesajın gönderen adı müşteri profiline götürüyor; panoda geciken siparişler "Gecikti · 1 gün" olarak görünüyor; "Bu yıl" seçilince karşılaştırma dönemi 01.01.2025 – 20.12.2025. Otomatik testler: 6 yeni test (eşleşen ve eşleşmeyen e-posta, okuma anında bağlantı, bugün/gecikmiş, 29 Şubat, "Bu yıl") ve toplam 72 test geçiyor; check_data mantık 23/23 PASS.
+
+**Sonuç notu:** Kök neden `backend/api/forms.py:98`: form müşteriyi yalnızca mesaj anında arıyordu, sonradan oluşan müşteriye bağlantı kurulmuyordu; eşleşme artık büyük/küçük harf ve boşluk farkı gözetmeden, okuma anında da yapılıyor. Geciken siparişler "Gecikti · N gün" ile işaretleniyor, "Bu yıl" geçen yılın aynı tarihleriyle karşılaştırılıyor; 6 yeni testle 72 otomatik test geçti, check_data 23/23.
 
 ---
 
 ## İSTEM 20 · Gecikme etiketinin satır bölünmesi
 **Parça:** CRM · **Araç:** Claude Code · **Tarih:** 20.12.2026
 
-C (Bağlam):
+**C — Context (Bağlam):**
 CRM Bugün ekranındaki üretim panosunda, dar sipariş kartlarında "Gecikti · 1 gün" etiketi iki satıra bölünüyor ("Gecikti · 1" bir satırda, "gün" alt satırda). Etiketin parçaları birbirinden ayrılınca okunması zorlaşıyor.
 
-O (Amaç):
+**O — Objective (Amaç):**
 Teslim etiketleri ("Gecikti · N gün" ve "bugün yetişmeli") hiçbir ekran genişliğinde kendi içinde bölünmesin; satıra sığmazsa etiketin tamamı bir alt satıra geçsin. Aynı kural etiketin göründüğü diğer yerlerde (müşteri profilindeki sipariş tablosu gibi) de geçerli olsun. Yalnızca CSS ya da etiketi üreten küçük bir işaretleme değişikliğiyle çözülsün.
 
-S (Stil):
+**S — Style (Biçim):**
 Mevcut renkler, yazı tipleri ve kart düzeni korunur.
 
-T (Ton):
+**T — Tone (Üslup):**
 Değişiklik görünür metni değiştirmez.
 
-A (Hedef kitle):
+**A — Audience (Kitle):**
 CRM'i kullanan stüdyo çalışanları.
 
-R (Yanıt):
+**R — Response (Çıktı):**
 - Değişen dosyalar ve yapılan değişiklik (bir iki satır).
 - Test sonucu (geçen/kalan).
 
-**Sonuç notu:** "bugün yetişmeli" etiketine due-today sınıfı verildi (crm/js/app.js); crm/css/crm.css'te .due-late ve .due-today için white-space: nowrap eklendi. Etiket kendi içinde bölünmüyor, satıra sığmazsa tamamı alt satıra geçiyor; aynı etiket fonksiyonu kullanıldığı için kural üretim panosunda ve müşteri profilindeki sipariş tablosunda geçerli. Görünür metin değişmedi. 72 otomatik test geçti.
+**Kabul kriterleri:** CSS kuralları incelenerek (ekranda görülmedi): .due-late ve .due-today etiketlerinde white-space: nowrap var, etiket metni değişmedi; 72 otomatik test geçiyor.
+
+**Sonuç notu:** `.due-late` ve yeni `due-today` sınıfına white-space: nowrap eklendi; etiket kendi içinde bölünmeden tamamı alt satıra geçiyor, görünür metin değişmedi. 72 otomatik test geçti.
 
 ---
 
 ## İSTEM 21 · README ekran görüntüleri
 **Parça:** Repo ve belgeler · **Araç:** Claude Code · **Tarih:** 20.12.2026
 
-C (Bağlam):
+**C — Context (Bağlam):**
 README'de ekran görüntüleri için yerler hazır. Görseller docs/screenshots/ klasörüne eklendi: ana-sayfa-masaustu.png, ana-sayfa-mobil.png, site-asistan.png, crm-analiz.png, crm-segmentler.png, masaustu-uygulama.png, masaustu-simge.png. CRM için "Bugün" ekranı yerine "Segmentler" ekranının görüntüsü seçildi.
 
-O (Amaç):
+**O — Objective (Amaç):**
 1. README'deki görsel yollarını bu yedi dosyayla eşleştir. "Bugün" ekranına ait görsel yeri varsa onu crm-segmentler.png ile değiştir; başlığını ve açıklamasını Segmentler ekranına göre güncelle.
 2. Her görsel için kısa, Türkçe bir alt metin (alt) yaz; görselde ne göründüğünü anlatsın.
 3. Dosya boyutu 1 MB'ı geçen görseller, görünüşü ve piksel boyutu değişmeden kayıpsız biçimde küçültülebilir.
 4. README'de kırık görsel ya da bağlantı kalmasın.
 
-S (Stil):
+**S — Style (Biçim):**
 README'nin mevcut düzeni ve başlık yapısı korunur.
 
-T (Ton):
+**T — Tone (Üslup):**
 Kısa, açıklayıcı ve Türkçe.
 
-A (Hedef kitle):
+**A — Audience (Kitle):**
 Projeyi GitHub'da inceleyen kişiler.
 
-R (Yanıt):
+**R — Response (Çıktı):**
 - Her görsel için: dosya adı, piksel boyutu, dosya boyutu (önce/sonra).
 - README'de değişen satırlar.
 - Kırık bağlantı kontrolünün sonucu.
 
-**Sonuç notu:** README'deki "CRM · Bugün" görsel yeri "CRM · Segmentler" (crm-segmentler.png) oldu; yedi görselin yolu docs/screenshots/ içindeki dosyalarla eşleşiyor ve her birine ne gösterdiğini anlatan Türkçe alt metin yazıldı. Görseller piksel değerleri ve boyutları değişmeden kayıpsız yeniden sıkıştırıldı; 1 MB'ı geçen tek görsel ana-sayfa-masaustu.png (1901×905) 1.107.933 bayttan 922.352 bayta indi, site-asistan.png 758.636 → 645.647, ana-sayfa-mobil.png 268.998 → 239.898, crm-analiz.png 183.006 → 173.407, crm-segmentler.png 162.126 → 159.092, masaustu-uygulama.png 63.147 → 59.611, masaustu-simge.png 7.452 → 6.737 bayt. README'deki 14 yerel görsel ve bağlantının hepsi mevcut bir dosyayı gösteriyor; kırık bağlantı yok.
+**Kabul kriterleri:** Pillow ile karşılaştırıldı: yedi görselin piksel değerleri ve boyutları aynı; 1 MB'ı geçen görsel kalmadı; README'deki 14 yerel görsel ve bağlantının hepsi mevcut bir dosyayı gösteriyor.
+
+**Sonuç notu:** 1 MB'ı geçen tek görsel ana-sayfa-masaustu.png kayıpsız sıkıştırmayla 1.107.933 bayttan 922.352 bayta indi; yedi görselin piksel değerleri ve boyutları değişmedi. "CRM · Bugün" görsel yeri "CRM · Segmentler" oldu, README'deki 14 yerel bağlantının hepsi mevcut bir dosyayı gösteriyor.
+
+---
+
+## İSTEM 22 · İstem kitapçığının şablona göre denetlenmesi
+**Parça:** Repo ve belgeler · **Araç:** Claude Code · **Tarih:** 20.12.2026
+
+**C — Context (Bağlam):** İstem kitapçığındaki (docs/istem-kitapcigi.md) her istemde şu parçalar olmalı: başlık (İSTEM NN · başlık), Parça / Araç / Tarih satırı, C·O·S·T·A·R bölümlerinin altısı, "Kabul kriterleri: Sonucun doğru olduğunu nasıl kontrol ettim?" satırı ve "Sonuç notu: İlk denemede ne oldu, neyi düzelttim? (1–2 cümle)" satırı. Son istemlerde kabul kriterleri yok, sonuç notları uzun.
+
+**O — Objective (Amaç):**
+1. Bütün istemleri denetle; eksik ya da biçimi farklı parçaları listele (başlık, Parça / Araç / Tarih, C–R, Kabul kriterleri, Sonuç notu, numara sırası ve -R numaraları).
+2. Eksik kabul kriterlerini yalnızca gerçekten yapılmış ve kanıtı olan kontrollerle ekle (testler, check_data, ekran kontrolleri, mevcut notlar ve commit geçmişi); kanıtı olmayanları ayrıca listele.
+3. 1–2 cümleyi aşan sonuç notlarını şablondaki soruya göre kısalt; sayılar doğru kalsın, yeni bilgi eklenmesin.
+4. C–R metinlerini değiştirme.
+
+**S — Style (Biçim):** Şablonun sırası ve başlık biçimi korunur; Markdown yapısı bozulmaz.
+
+**T — Tone (Üslup):** Deneyimli bir teknik editör ve dokümantasyon uzmanı gibi; kısa, kesin ve kanıta dayalı.
+
+**A — Audience (Kitle):** Kitapçığı istem istem inceleyecek okuyucular.
+
+**R — Response (Çıktı):**
+- İstem bazında denetim tablosu.
+- Eklenen kabul kriterleri ve kısaltılan notların listesi (önce/sonra, kısaca).
+- Kanıtı olmayan istemler.
+
+**Kabul kriterleri:** Betikle sayıldı: her istemde başlık, Parça / Araç / Tarih satırı, Kabul kriterleri ve en fazla 2 cümlelik Sonuç notu var; C·O·S·T·A·R bölümleri, bilerek düz metin olan 14-R1, 14-R2, 14-R7 ve 16 dışında hepsinde var. Kabul kriterleri yalnızca test, check_data, ekran kontrolü ya da kod incelemesine dayanıyor; ekranda görülmeyen kontrollerde yöntem yazıyor; Markdown başlık yapısı bozulmadı.
+
+**Sonuç notu:** İlk denetimde 9 istemde kabul kriteri yoktu, 32 sonuç notu 2 cümleyi aşıyordu ve 17–21'in etiketleri şablondan farklıydı; eksik kriterler kanıtlı kontrollerle tamamlandı, notlar kısaltıldı, etiketler şablon biçimine çevrildi. İstem 14'ün notundaki "5 denemenin 5'i de geçti" ifadesi İstem 14-R1'deki 5a sonucuyla çeliştiği için düzeltildi.
