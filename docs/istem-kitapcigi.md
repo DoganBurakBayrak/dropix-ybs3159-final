@@ -1260,3 +1260,33 @@ R (Yanıt):
 - Test sonucu (geçen/kalan).
 
 **Sonuç notu:** "bugün yetişmeli" etiketine due-today sınıfı verildi (crm/js/app.js); crm/css/crm.css'te .due-late ve .due-today için white-space: nowrap eklendi. Etiket kendi içinde bölünmüyor, satıra sığmazsa tamamı alt satıra geçiyor; aynı etiket fonksiyonu kullanıldığı için kural üretim panosunda ve müşteri profilindeki sipariş tablosunda geçerli. Görünür metin değişmedi. 72 otomatik test geçti.
+
+---
+
+## İSTEM 21 · README ekran görüntüleri
+**Parça:** Repo ve belgeler · **Araç:** Claude Code · **Tarih:** 20.12.2026
+
+C (Bağlam):
+README'de ekran görüntüleri için yerler hazır. Görseller docs/screenshots/ klasörüne eklendi: ana-sayfa-masaustu.png, ana-sayfa-mobil.png, site-asistan.png, crm-analiz.png, crm-segmentler.png, masaustu-uygulama.png, masaustu-simge.png. CRM için "Bugün" ekranı yerine "Segmentler" ekranının görüntüsü seçildi.
+
+O (Amaç):
+1. README'deki görsel yollarını bu yedi dosyayla eşleştir. "Bugün" ekranına ait görsel yeri varsa onu crm-segmentler.png ile değiştir; başlığını ve açıklamasını Segmentler ekranına göre güncelle.
+2. Her görsel için kısa, Türkçe bir alt metin (alt) yaz; görselde ne göründüğünü anlatsın.
+3. Dosya boyutu 1 MB'ı geçen görseller, görünüşü ve piksel boyutu değişmeden kayıpsız biçimde küçültülebilir.
+4. README'de kırık görsel ya da bağlantı kalmasın.
+
+S (Stil):
+README'nin mevcut düzeni ve başlık yapısı korunur.
+
+T (Ton):
+Kısa, açıklayıcı ve Türkçe.
+
+A (Hedef kitle):
+Projeyi GitHub'da inceleyen kişiler.
+
+R (Yanıt):
+- Her görsel için: dosya adı, piksel boyutu, dosya boyutu (önce/sonra).
+- README'de değişen satırlar.
+- Kırık bağlantı kontrolünün sonucu.
+
+**Sonuç notu:** README'deki "CRM · Bugün" görsel yeri "CRM · Segmentler" (crm-segmentler.png) oldu; yedi görselin yolu docs/screenshots/ içindeki dosyalarla eşleşiyor ve her birine ne gösterdiğini anlatan Türkçe alt metin yazıldı. Görseller piksel değerleri ve boyutları değişmeden kayıpsız yeniden sıkıştırıldı; 1 MB'ı geçen tek görsel ana-sayfa-masaustu.png (1901×905) 1.107.933 bayttan 922.352 bayta indi, site-asistan.png 758.636 → 645.647, ana-sayfa-mobil.png 268.998 → 239.898, crm-analiz.png 183.006 → 173.407, crm-segmentler.png 162.126 → 159.092, masaustu-uygulama.png 63.147 → 59.611, masaustu-simge.png 7.452 → 6.737 bayt. README'deki 14 yerel görsel ve bağlantının hepsi mevcut bir dosyayı gösteriyor; kırık bağlantı yok.

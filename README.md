@@ -23,25 +23,25 @@ Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan so
 ## Ekran görüntüleri
 
 ### Ana sayfa (masaüstü)
-![Ana sayfa, masaüstü görünümü](docs/screenshots/ana-sayfa-masaustu.png)
+![Masaüstünde REFRESH ana sayfası: solda "Fikrini anlat, aynı gün üretelim." başlığı, Sipariş Ver ve Ürünleri Gör düğmeleri; sağda baskı makinesi, tişört, kupa ve rulo posterlerin olduğu stüdyo görseli](docs/screenshots/ana-sayfa-masaustu.png)
 
 ### Ana sayfa (mobil)
-![Ana sayfa, mobil görünüm](docs/screenshots/ana-sayfa-mobil.png)
+![Telefonda REFRESH ana sayfası: menü düğmesi, hero başlığı, iki düğme ve sağ altta REFRESH Asistan düğmesi](docs/screenshots/ana-sayfa-mobil.png)
 
-### CRM · Bugün
-![CRM Bugün ekranı](docs/screenshots/crm-bugun.png)
+### CRM · Segmentler
+![CRM Segmentler ekranı: 801 müşterinin dağıldığı on RFM segmenti; her kartta müşteri sayısı, kural, ortalama harcama, R, F ve M puanları, öneri, Kampanya başlat ve Müşterileri gör düğmeleri; kaybedilmeye yakın üç segment turuncu kenarlı](docs/screenshots/crm-segmentler.png)
 
 ### CRM · Analiz
-![CRM Analiz ekranı](docs/screenshots/crm-analiz.png)
+![CRM Analiz ekranı, son 12 ay: net satış, teslim edilen sipariş, ortalama sipariş, yeni müşteri ve tekrar satın alma kartları; teslim süresi kadranı ve akademik takvim bantlı aylık ciro grafiği](docs/screenshots/crm-analiz.png)
 
 ### Sitedeki REFRESH Asistan
-![Sitedeki REFRESH Asistan penceresi](docs/screenshots/site-asistan.png)
+![Ana sayfanın sağında açık REFRESH Asistan sohbet penceresi: kupanın fiyatını soran kullanıcıya asistan 180 TL diye yanıt veriyor](docs/screenshots/site-asistan.png)
 
 ### Masaüstü uygulaması
-![REFRESH Asistan masaüstü uygulaması](docs/screenshots/masaustu-uygulama.png)
+![REFRESH Asistan masaüstü uygulaması, Müşteri sekmesi: sticker seti siparişi için adet, gün ve saati soran sohbet; sonunda kişisel veri onayı sorusu](docs/screenshots/masaustu-uygulama.png)
 
 ### Masaüstü simgesi
-![Masaüstündeki REFRESH Asistan simgesi](docs/screenshots/masaustu-simge.png)
+![Windows masaüstündeki REFRESH Asistan kısayolu: turuncu F5 tuşu simgesi](docs/screenshots/masaustu-simge.png)
 
 ## Kullanılan teknolojiler
 
