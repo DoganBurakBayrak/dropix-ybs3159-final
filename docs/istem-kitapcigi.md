@@ -1104,3 +1104,16 @@ Test et, commit et, push etme. Gerçek Gemini denemesi yapma.
 **Kabul kriterleri:** README'de ad, logo ve tanım; yerel bağlantılar; ekran görüntüsü yerleri; teknolojiler ve nedenleri; çalıştırma adımları; demo hesaplar ve ekip bölümü var; projede olmayan bir özellik anlatılmıyor.
 
 **Sonuç notu:** README; logo ve tanım, parçalar, yerel bağlantılar, yedi ekran görüntüsü yeri, teknolojiler ve nedenleri, 8 adımlı kurulum, demo hesaplar, asistan, proje yapısı, kütüphane tablosu (Flask ve python-dotenv eklendi) ve ekip bölümleriyle yeniden yazıldı. Yazılanlar kodla karşılaştırıldı; ayrı bir "Siparişler" ekranı olmadığı için sipariş durumunun Bugün ekranındaki üretim panosundan değiştirildiği yazıldı.
+
+---
+
+## İSTEM 16 · Sitede üç metin düzeltmesi
+**Parça:** Web sitesi · **Araç:** Claude Code · **Tarih:** 20.12.2026
+
+Sitede üç metin düzeltmesi:
+1. Ana sayfa hero başlığı: "Fikrini anlat, aynı gün basalım." yerine "Fikrini anlat, aynı gün üretelim."
+2. Slogan: "Fikrini yenile, aynı gün bas." yerine "Fikrini yenile, aynı gün teslim al." Sloganın geçtiği her yerde değiştir (footer, diğer sayfalar, sayfa başlıkları/meta açıklamaları, README, asistanın bilgi dosyası).
+3. Galeri açıklaması: "Stüdyo masasından: tişört, kupa ve posterler" yerine "Stüdyo masasından: tişört, kupa ve rulo posterler".
+Kitapçıktaki eski istem metinlerine dokunma. Sitede tek h1 kuralının bozulmadığını ve mobil görünümün aynı kaldığını kontrol et. Test et, commit et, push etme.
+
+**Sonuç notu:** Hero başlığı (index.html) ve galeri açıklaması (galeri.html) değiştirildi. Slogan yalnızca yedi sayfanın footer'ında geçiyordu, yedisinde de değiştirildi. Sayfa başlıklarında, meta açıklamalarında, README'de ve asistanın bilgi dosyasında slogan yoktu. Kitapçıktaki eski istemler ve asistanın kampanya örneklerindeki "aynı gün basalım" (slogan değil) değiştirilmedi. Yedi sayfanın her birinde tek h1 var. CSS'e dokunulmadı, metinlerde nowrap ya da sabit genişlik olmadığı için mobil düzen değişmedi (yalnızca satır kırılımı birkaç harf kayabilir). 66 otomatik test geçti.
