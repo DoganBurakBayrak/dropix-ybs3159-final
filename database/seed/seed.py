@@ -1,4 +1,4 @@
-"""REFRESH · sentetik CRM verisi üretici.
+"""Dropix · sentetik CRM verisi üretici.
 
 Kullanım:
     python database/seed/seed.py                  # veri şu ana kadar üretilir (önerilen)
@@ -35,10 +35,10 @@ DEFAULT_END = date(2026, 12, 14)
 # CRM demo hesapları (rol başına bir tane): README'de "yalnızca demo hesaplar" olarak yazılıdır
 DEMO_PASSWORD = "demo1234"
 DEMO_ACCOUNTS = {
-    "yonetici@refresh.test": "yonetici",
-    "uretim@refresh.test": "uretim",
-    "pazarlama@refresh.test": "pazarlama",
-    "destek@refresh.test": "destek",
+    "yonetici@dropix.test": "yonetici",
+    "uretim@dropix.test": "uretim",
+    "pazarlama@dropix.test": "pazarlama",
+    "destek@dropix.test": "destek",
 }
 
 N_CUSTOMERS = 800
@@ -612,7 +612,6 @@ def profile(conn):
 
 def seed_admin(conn):
     """CRM demo hesapları (yalnızca demo; şifreler veritabanında hash olarak durur)."""
-    conn.execute("DELETE FROM admin_users WHERE email = 'demo@refresh.test'")   # eski tek hesap
     for email, role in DEMO_ACCOUNTS.items():
         conn.execute(
             "INSERT INTO admin_users (email, password_hash, role) VALUES (?, ?, ?)"
@@ -622,7 +621,7 @@ def seed_admin(conn):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="REFRESH sentetik veri üretici")
+    parser = argparse.ArgumentParser(description="Dropix sentetik veri üretici")
     parser.add_argument("--end", type=date.fromisoformat, default=None,
                         help="Geçmiş bir bitiş günü (YYYY-MM-DD); verilmezse veri şu ana kadar üretilir")
     args = parser.parse_args()

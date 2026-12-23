@@ -1,7 +1,7 @@
-"""REFRESH Asistan otomatik testleri. Gemini sahte istemciyle taklit edilir: kota harcanmaz, ağa çıkılmaz.
+"""Dropix Asistan otomatik testleri. Gemini sahte istemciyle taklit edilir: kota harcanmaz, ağa çıkılmaz.
 
 Çalıştırma (proje kökünden): python -m unittest discover -s ai-app/tests -v
-Testler şemadan kurulan geçici bir veritabanında çalışır; database/refresh.db'ye dokunmaz.
+Testler şemadan kurulan geçici bir veritabanında çalışır; database/dropix.db'ye dokunmaz.
 """
 import os
 import sys
@@ -90,7 +90,7 @@ class CustomerAssistantTests(unittest.TestCase):
 
     def test_gemini_error_is_generic_and_not_logged(self):
         use_fake(RuntimeError(f"quota exceeded key={SECRET}"))
-        with self.assertLogs("refresh_ai", level="WARNING") as logs:
+        with self.assertLogs("dropix_ai", level="WARNING") as logs:
             r = self.ask()
         self.assertEqual(r.status_code, 503)
         self.assertEqual(r.get_json()["error"], llm.FALLBACK)

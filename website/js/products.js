@@ -1,4 +1,4 @@
-/* REFRESH · Ürün detayı: karttaki "Detay" düğmesi tek bir <dialog> içinde ürünün ayrıntısını açar. */
+/* Dropix · Ürün detayı: karttaki "Detay" düğmesi tek bir <dialog> içinde ürünün ayrıntısını açar. */
 (function () {
   "use strict";
   var dialog = document.getElementById("urun-detay");

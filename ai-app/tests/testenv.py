@@ -1,6 +1,6 @@
 """Testlerin ortak kurulumu: geçici veritabanı, sahte Gemini istemcisi, yardımcılar.
 
-Bu modül ilk içe aktarıldığında database/refresh.db yerine şemadan kurulan geçici bir veritabanı kullanılır.
+Bu modül ilk içe aktarıldığında database/dropix.db yerine şemadan kurulan geçici bir veritabanı kullanılır.
 """
 import os
 import sqlite3
@@ -26,7 +26,7 @@ mailer.notify_studio = lambda *a, **k: None   # testte e-posta gönderilmez
 
 from app import app  # noqa: E402
 from backend.api import assistant as assistant_api  # noqa: E402
-from refresh_ai import customer, llm  # noqa: E402
+from dropix_ai import customer, llm  # noqa: E402
 
 SECRET = "GIZLI-ANAHTAR-DENEME-123"
 

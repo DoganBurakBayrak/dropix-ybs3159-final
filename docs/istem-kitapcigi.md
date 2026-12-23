@@ -1,4 +1,4 @@
-# REFRESH · İstem Kitapçığı (YBS3159 Final)
+# Dropix · İstem Kitapçığı (YBS3159 Final)
 
 Bu belgede projede kullanılan bütün CO-STAR istemleri kullanıldıkları sırayla yer alır.
 Düzeltilen istemler ayrı numarayla kaydedilir (ör. İstem 07-R1).
@@ -1269,3 +1269,45 @@ Kitapçığı istem istem inceleyecek okuyucular.
 **Kabul kriterleri:** Betikle sayıldı: her istemde başlık, Parça / Araç / Tarih satırı, Kabul kriterleri ve en fazla 2 cümlelik Sonuç notu var; C·O·S·T·A·R bölümleri, bilerek düz metin olan 14-R1, 14-R2, 14-R7 ve 16 dışında hepsinde var. Kabul kriterleri yalnızca test, check_data, ekran kontrolü ya da kod incelemesine dayanıyor; ekranda görülmeyen kontrollerde yöntem yazıyor; Markdown başlık yapısı bozulmadı.
 
 **Sonuç notu:** İlk denetimde 9 istemde kabul kriteri yoktu, 32 sonuç notu 2 cümleyi aşıyordu ve 17–21'in etiketleri şablondan farklıydı; eksik kriterler kanıtlı kontrollerle tamamlandı, notlar kısaltıldı, etiketler şablon biçimine çevrildi ve İstem 14'ün notundaki "5 denemenin 5'i de geçti" çelişkisi düzeltildi. Ayrıca bazı istemlerin C–R bölümlerinden ürünü etkilemeyen iş akışı talimatları (commit, push gibi) çıkarıldı.
+
+---
+
+## İSTEM 23 · Marka adının ve logonun Dropix olarak yenilenmesi
+**Parça:** Site, CRM, yapay zekâ uygulaması ve belgeler · **Araç:** Claude Code · **Tarih:** 23.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+Start-up'ın adı REFRESH'ten Dropix'e değişti. Dropix, "drop" (damla, bırakmak) ve "pixel" kelimelerinden türedi: müşteri fikrini bırakır, stüdyo onu dijital tasarıma ve baskıya dönüştürür. Eski logodaki F5 tuşunun yerini, sol yarısı mürekkep damlası, sağ yarısı piksel olan yeni bir simge alıyor. Site, CRM, asistan, masaüstü uygulaması ve belgeler hâlâ eski adı ve logoyu kullanıyor. İş modeli, ürünler, fiyatlar ve renkler aynı.
+
+**O — Objective (Amaç):**
+1. Logo: Aşağıdaki simgeyi temel alarak website/assets/brand/ altında yeni logoyu oluştur: simge ve yanında küçük harfle "dropix" yazısı. Şu sürümler olsun: açık zemin, koyu zemin (pikseller beyaz), yalnızca simge ve 32 px ve altı için daha az ve daha büyük kareli sade sürüm. Şekil ve oranlar korunur, renkler projenin mevcut turuncu ve lacivert token'larından alınır.
+   ```svg
+   <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M60 10 C42 38 26 54 26 74 A34 34 0 0 0 60 108 Z" fill="#ff6b2c"/><g fill="#1b2a4e"><rect x="63" y="28" width="12" height="12"/><rect x="63" y="43" width="12" height="12"/><rect x="63" y="58" width="12" height="12"/><rect x="63" y="73" width="12" height="12"/><rect x="63" y="88" width="12" height="12"/><rect x="78" y="58" width="12" height="12"/><rect x="78" y="73" width="12" height="12"/><rect x="78" y="88" width="9" height="9"/><rect x="94" y="66" width="8" height="8"/><rect x="82" y="44" width="7" height="7"/></g></svg>
+   ```
+2. Logoyu site üst menüsünde, footer'da, favicon'da, CRM'de, giriş ekranında, README'de ve masaüstü uygulamasında kullan. Masaüstü simgesini (.ico) 16–256 px boyutlarında yeniden üret. Kullanılmayan eski logo ve F5 parçalarını kaldır.
+3. Ad: Kullanıcının gördüğü her yerde Dropix yazsın: sayfa başlıkları ve açıklamaları, metinler, alt metinler, CRM, asistanın adı ve yanıtları, bilgi dosyası, istem dosyaları, mail konusu ve gönderen adı, masaüstü penceresi ve kısayol adı, README ve docs.
+4. Eski ada bağlı söz oyunlarını (F5, yenilemek) Dropix'in anlamına göre yeniden yaz. Footer sloganı: "Fikrini bırak, aynı gün teslim al." Hero başlığı "Fikrini anlat, aynı gün üretelim." aynı kalsın.
+5. Kod: Adında "refresh" geçen marka kaynaklı dosya, paket ve modülleri dropix olarak yeniden adlandır, bütün bağlantıları güncelle. "Yenileme" anlamındaki refresh fonksiyon, olay ve değişkenlerine dokunma.
+6. Demo hesapların alan adı @dropix.test olsun; seed, testler ve README aynı değerleri kullansın.
+7. docs/istem-kitapcigi.md'deki önceki istemler yazıldıkları adla kalsın.
+
+**S — Style (Biçim):**
+Mevcut tasarım dili, renkler, yazı tipleri ve sayfa düzeni korunur. Logo düz renkli SVG olur; gölge, geçiş ve yeni kütüphane kullanılmaz.
+
+**T — Tone (Üslup):**
+Deneyimli bir marka tasarımcısı ve full stack geliştirici gibi davran. Arayüz metinleri kısa, samimi ve Türkçe olsun.
+
+**A — Audience (Kitle):**
+Bandırma'daki öğrenciler, kulüpler ve esnaf; CRM'i kullanan stüdyo çalışanları.
+
+**R — Response (Çıktı):**
+- Yeni logo dosyaları ve kullanıldıkları yerler.
+- Değişen ve yeniden adlandırılan dosyaların listesi.
+- Yeniden yazılan metinler (önce/sonra).
+- Eski adın kaldığı yerler ve nedeni.
+- İçinde eski ad, logo ya da F5 görünen görsellerin listesi.
+- check_data.py ve testlerin sonucu.
+
+**Kabul kriterleri:** 72 otomatik test geçti; check_data.py mantık 23/23, gerçekçilik 4/4. Büyük/küçük harf duyarsız aramada eski ad yalnızca önceki istem kayıtlarında ve Chart.js'in kendi kodunda kaldı. Yeni logo ve .ico boyutları çizdirilen önizlemede görüldü; site, CRM ve masaüstü penceresi ekranda açılarak kontrol edilmedi.
+
+**Sonuç notu:** Ad ve logo site, CRM, asistan, masaüstü uygulaması ve belgelerde Dropix oldu; lacivert pikseller koyu zeminde kaybolduğu için .ico ve favicon'a beyaz zemin eklendi. README ekran görüntüleri henüz eski adı ve logoyu gösteriyor.

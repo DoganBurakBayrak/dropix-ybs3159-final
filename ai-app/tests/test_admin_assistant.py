@@ -10,14 +10,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from testenv import app, assistant_api, count, db, llm, resp, use_fake  # noqa: E402
 
-from refresh_ai import admin as admin_ai  # noqa: E402
+from dropix_ai import admin as admin_ai  # noqa: E402
 
 PEOPLE = [("Müşteri 9001", "m9001@ornek.test", "0500 000 90 01"),
           ("Müşteri 9002", "m9002@ornek.test", "0500 000 90 02"),
           ("Müşteri 9003", "m9003@ornek.test", "0500 000 90 03")]
 NOTE = "GIZLI-NOT-annemin-dogum-gunu"
 
-GEMINI_JSON = {"sms": "Merhaba, bir süredir görüşemedik. Fikrini getir, REFRESH'te birlikte tasarlayıp aynı gün basalım.",
+GEMINI_JSON = {"sms": "Merhaba, bir süredir görüşemedik. Fikrini getir, Dropix'te birlikte tasarlayıp aynı gün basalım.",
                "email_konu": "Fikrin hâlâ aklında mı?",
                "email_metin": "Merhaba, bir süredir görüşemedik. Aklındaki fikri stüdyoya getir, yapay zekâ ile "
                               "birlikte tasarlayalım. Kupa 180 TL, tişört baskı 350 TL. 16:00'ya kadar gelirsen aynı gün hazır."}
@@ -45,7 +45,7 @@ def setUpModule():
 
 def login(client, role, view_as=None, admin_id=1):
     with client.session_transaction() as s:
-        s["admin_id"], s["admin_role"], s["admin_email"] = admin_id, role, f"{role}@refresh.test"
+        s["admin_id"], s["admin_role"], s["admin_email"] = admin_id, role, f"{role}@dropix.test"
         if view_as:
             s["view_as"] = view_as
 
@@ -107,7 +107,7 @@ class AdminAssistantTests(unittest.TestCase):
             for value in (name, email, phone, phone.replace(" ", "")):
                 self.assertNotIn(value, sent)
         self.assertNotIn(NOTE, sent)
-        self.assertNotIn("@", sent.replace("@refresh.test", ""))
+        self.assertNotIn("@", sent.replace("@dropix.test", ""))
 
     # ---------- Rakamlar ----------
     def test_numbers_are_checked_against_snapshot(self):

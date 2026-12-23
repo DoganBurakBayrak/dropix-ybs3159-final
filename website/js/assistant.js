@@ -1,16 +1,16 @@
-/* REFRESH Asistan penceresi: sitede müşteri modu, CRM'de yönetici modu (window.REFRESH_ASSISTANT = { mode: "admin" }).
+/* Dropix Asistan penceresi: sitede müşteri modu, CRM'de yönetici modu (window.DROPIX_ASSISTANT = { mode: "admin" }).
    Sohbet sunucuda saklanmaz; yalnızca bu sekmede (sessionStorage) tutulur, sekme kapanınca silinir.
    Bekleyen sipariş özetinin yalnızca kimliği saklanır; özet sayfa açılınca sunucudan geri istenir. */
 (function () {
   "use strict";
 
-  var ADMIN = (window.REFRESH_ASSISTANT || {}).mode === "admin";
+  var ADMIN = (window.DROPIX_ASSISTANT || {}).mode === "admin";
   var API = ADMIN ? "/api/assistant/admin" : "/api/assistant/customer";
-  var STORE = ADMIN ? "refresh-assistant-admin" : "refresh-assistant";
-  var TITLE = ADMIN ? "REFRESH Asistan · Yönetici" : "REFRESH Asistan";
+  var STORE = ADMIN ? "dropix-assistant-admin" : "dropix-assistant";
+  var TITLE = ADMIN ? "Dropix Asistan · Yönetici" : "Dropix Asistan";
   var GREETING = ADMIN
     ? "Merhaba. \"Bu hafta nasıl geçti?\" diye sorabilir ya da bir segment için kampanya metni isteyebilirsin."
-    : "Merhaba, ben REFRESH Asistan. Ürünler, fiyatlar, çalışma saatleri ya da sipariş için yazabilirsin.";
+    : "Merhaba, ben Dropix Asistan. Ürünler, fiyatlar, çalışma saatleri ya da sipariş için yazabilirsin.";
   var NOTE = ADMIN
     ? "Google Gemini'ye yalnızca toplu CRM değerleri gider; müşteri adı, telefonu ve e-postası gönderilmez. Sohbet kaydedilmez."
     : "Yazdıkların yanıt üretmek için Google Gemini'ye iletilir. Sohbet kaydedilmez. ";
@@ -48,9 +48,9 @@
 
   // ---------- Arayüz ----------
   // CRM'de sağ alttaki mevcut "Asistan" butonu kullanılır
-  var fab = ADMIN ? document.getElementById("assistant") : el("button", { type: "button", class: "btn btn--primary ast-fab" }, "REFRESH Asistan");
+  var fab = ADMIN ? document.getElementById("assistant") : el("button", { type: "button", class: "btn btn--primary ast-fab" }, "Dropix Asistan");
   if (!fab) return;
-  fab.setAttribute("aria-label", ADMIN ? "Yönetici asistanını aç" : "REFRESH Asistan'ı aç");
+  fab.setAttribute("aria-label", ADMIN ? "Yönetici asistanını aç" : "Dropix Asistan'ı aç");
   fab.setAttribute("aria-expanded", "false");
   fab.setAttribute("aria-controls", "ast-panel");
   var panel = el("section", { id: "ast-panel", class: "ast-panel", role: "dialog", "aria-labelledby": "ast-title", hidden: "" });

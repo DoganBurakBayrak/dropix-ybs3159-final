@@ -1,4 +1,4 @@
-/* REFRESH CRM · Analiz: dönem KPI'ları, teslim süresi (polarArea), ciro ve akademik takvim, ürün karması */
+/* Dropix CRM · Analiz: dönem KPI'ları, teslim süresi (polarArea), ciro ve akademik takvim, ürün karması */
 (function () {
   "use strict";
   var CRM = window.CRM;

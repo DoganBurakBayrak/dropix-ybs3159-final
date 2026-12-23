@@ -1,4 +1,4 @@
-/* REFRESH · Form gönderimi ve tarayıcı tarafı kontrol.
+/* Dropix · Form gönderimi ve tarayıcı tarafı kontrol.
    Her <form data-endpoint="/api/..."> için çalışır. Asıl kontrol sunucuda da yapılır. */
 (function () {
   "use strict";

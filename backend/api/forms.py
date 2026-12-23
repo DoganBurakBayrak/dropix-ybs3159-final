@@ -110,7 +110,7 @@ def create_contact():
 
     ticket_no = f"T-{ticket_id:06d}"
     notify_studio(
-        f"Yeni mesaj {ticket_no}: {CONTACT_TOPICS[topic]}",
+        f"Dropix · Yeni mesaj {ticket_no}: {CONTACT_TOPICS[topic]}",
         f"Mesaj no: {ticket_no}\nAd: {name}\nE-posta: {email}\nKonu: {CONTACT_TOPICS[topic]}\n\n{message}\n",
         reply_to=email,
     )

@@ -1,4 +1,4 @@
-"""Sipariş talebi: doğrulama ve kayıt. Site formu ve REFRESH Asistan aynı kuralları kullanır."""
+"""Sipariş talebi: doğrulama ve kayıt. Site formu ve Dropix Asistan aynı kuralları kullanır."""
 from backend.services import mailer, validation as v
 
 CUSTOMER_TYPES = ("ogrenci", "kulup", "esnaf", "bireysel")  # bireysel = ekranda "Diğer"
@@ -87,14 +87,14 @@ def save_order(conn, order, channel):
 
 
 def order_no(order_id):
-    return f"R-{order_id:06d}"
+    return f"D-{order_id:06d}"
 
 
 def notify_new_order(no, order, channel_label="Site formu"):
     """Stüdyoya e-posta (yalnızca .env'de mail bilgisi varsa gönderilir)."""
     o = order
     mailer.notify_studio(
-        f"Yeni sipariş {no}: {o['product_name']} x{o['quantity']}",
+        f"Dropix · Yeni sipariş {no}: {o['product_name']} x{o['quantity']}",
         f"Sipariş no: {no}\nKaynak: {channel_label}\nAd: {o['name']}\nTelefon: {o['phone']}\nE-posta: {o['email']}\n"
         f"Ürün: {o['product_name']} x{o['quantity']} (tahmini {o['total_kurus'] // 100} TL)\n"
         f"Tarih / saat: {o['date']} {o['time']}\nFikir notu: {o['note'] or '-'}\n",

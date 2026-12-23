@@ -1,4 +1,4 @@
-# REFRESH Asistan · CO-STAR istemleri
+# Dropix Asistan · CO-STAR istemleri
 
 Asistan için kullanılan istemlerin kopyası (kaynak: docs/istem-kitapcigi.md).
 

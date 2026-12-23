@@ -8,6 +8,7 @@ import os
 import smtplib
 import threading
 from email.message import EmailMessage
+from email.utils import formataddr
 
 log = logging.getLogger(__name__)
 
@@ -19,7 +20,7 @@ def mail_enabled():
 def _send(subject, body, reply_to):
     user = os.getenv("GMAIL_USER")
     msg = EmailMessage()
-    msg["From"] = user
+    msg["From"] = formataddr(("Dropix", user))
     msg["To"] = user
     msg["Subject"] = subject
     if reply_to:

@@ -1,4 +1,4 @@
-/* REFRESH CRM · Mesajlar: iletişim formu, mağaza ve asistan talepleri; sorumlu, öncelik, durum */
+/* Dropix CRM · Mesajlar: iletişim formu, mağaza ve asistan talepleri; sorumlu, öncelik, durum */
 (function () {
   "use strict";
   var CRM = window.CRM;

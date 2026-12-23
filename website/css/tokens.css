@@ -1,4 +1,4 @@
-/* REFRESH · Tasarım token'ları (site ve CRM bu tek dosyayı kullanır)
+/* Dropix · Tasarım token'ları (site ve CRM bu tek dosyayı kullanır)
    Kontrast kuralları (WCAG, hesaplandı):
    - Turuncu zeminde yalnızca SİYAH yazı (6,79:1). Beyaz zeminde turuncu yazı YOK (2,84:1).
    - Turuncu yazı / çizgi yalnızca lacivert (4,95:1) ya da siyah (6,79:1) zeminde.
@@ -13,7 +13,7 @@
   --color-white: #FFFFFF;
   --color-navy: #1A2B4C;
   --color-gray: #F3F4F6;
-  --color-accent: #FF6B2C;      /* F5 tuşu turuncusu */
+  --color-accent: #FF6B2C;      /* logodaki damlanın turuncusu */
 
   /* Durum renkleri (yalnızca form ve CRM mesajları için) */
   --color-error: #B42318;       /* beyazda 6,57:1 */
@@ -66,7 +66,7 @@
   /* Gölgeler (sade) */
   --shadow-sm: 0 1px 2px rgb(14 14 16 / 0.08);
   --shadow-md: 0 6px 20px rgb(14 14 16 / 0.10);
-  /* F5 tuşu hissi: alttan kalın, sert gölge */
+  /* Düğme gölgesi: alttan kalın, sert */
   --shadow-key: 0 4px 0 var(--color-black);
 
   /* Yerleşim */

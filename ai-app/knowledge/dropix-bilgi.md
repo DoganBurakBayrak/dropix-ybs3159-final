@@ -1,10 +1,10 @@
-# REFRESH bilgi dosyası
+# Dropix bilgi dosyası
 
 Asistan yalnızca bu dosyadaki bilgilere ve veritabanından gelen ürün listesine dayanır.
 Ürün adları ve fiyatlar burada yazmaz; her istekte veritabanından okunur.
 
 ## Ne yapıyoruz
-- REFRESH, Bandırma Merkez'de yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
+- Dropix, Bandırma Merkez'de yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
 - Müşteri fikrini anlatır; stüdyoda yapay zekâ araçlarıyla birlikte tasarlarız, aynı gün basarız.
 - Hazır tasarım dosyası gerekmez. Dosyan varsa onu da basabiliriz.
 - Eski ve yıpranmış fotoğrafları restore edip basıyoruz.
@@ -24,7 +24,7 @@ Asistan yalnızca bu dosyadaki bilgilere ve veritabanından gelen ürün listesi
 - Teslim stüdyodan yapılır. Kargo ya da adrese teslim hakkında bilgi yok.
 
 ## Sipariş nasıl ilerler
-- Sipariş talebi sitedeki formdan ya da REFRESH Asistan'dan bırakılır.
+- Sipariş talebi sitedeki formdan ya da Dropix Asistan'dan bırakılır.
 - Talep önce "beklemede" olur. Stüdyo kesin fiyatı ve teslim saatini telefonla arayıp onaylar.
 - Seçilen gün ve saatte stüdyoya gelinir; fikir birlikte tasarıma çevrilip basılır.
 - Kulüp toplu tişörtü en az 10 adetle verilir; fiyatı adet başınadır.

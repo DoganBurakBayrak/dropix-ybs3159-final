@@ -1,4 +1,4 @@
-/* REFRESH CRM · Segmentler: RFM tabanlı segment kartları ve aylık kohort (tekrar gelme) tablosu */
+/* Dropix CRM · Segmentler: RFM tabanlı segment kartları ve aylık kohort (tekrar gelme) tablosu */
 (function () {
   "use strict";
   var CRM = window.CRM;

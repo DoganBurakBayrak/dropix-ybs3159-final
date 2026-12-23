@@ -1,8 +1,11 @@
 <p align="center">
-  <img src="website/assets/brand/logo.svg" alt="REFRESH logosu" width="320">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/assets/brand/logo-dark.svg">
+    <img src="website/assets/brand/logo.svg" alt="Dropix logosu" width="320">
+  </picture>
 </p>
 
-# REFRESH · YBS3159 Final Projesi
+# Dropix · YBS3159 Final Projesi
 
 Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
 
@@ -10,7 +13,7 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
 
 - **Web sitesi:** Altı sayfa ve KVKK metni. Sipariş / tasarım randevusu, Bize Ulaşın ve bülten formları sunucuya kaydedilir.
 - **CRM (`/admin`):** Yalnızca giriş yapan demo hesaplar açabilir. Bugün (KPI'lar ve sipariş durumlarının değiştirildiği üretim panosu), Analiz, Müşteriler ve 360° profil, Segmentler (RFM, kohort), Mesajlar ve Kampanyalar.
-- **REFRESH Asistan:** Gemini ile çalışan asistan. Sitede müşteri asistanı, CRM'de yönetici asistanı ve ikisini birlikte içeren bir masaüstü uygulaması.
+- **Dropix Asistan:** Gemini ile çalışan asistan. Sitede müşteri asistanı, CRM'de yönetici asistanı ve ikisini birlikte içeren bir masaüstü uygulaması.
 - Üç parça da aynı SQLite veritabanını kullanır: siteden ya da asistandan gelen sipariş, CRM'i yenileyince görünür.
 
 ## Bağlantılar
@@ -23,10 +26,10 @@ Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan so
 ## Ekran görüntüleri
 
 ### Ana sayfa (masaüstü)
-![Masaüstünde REFRESH ana sayfası: solda "Fikrini anlat, aynı gün üretelim." başlığı, Sipariş Ver ve Ürünleri Gör düğmeleri; sağda baskı makinesi, tişört, kupa ve rulo posterlerin olduğu stüdyo görseli](docs/screenshots/ana-sayfa-masaustu.png)
+![Masaüstünde Dropix ana sayfası: solda "Fikrini anlat, aynı gün üretelim." başlığı, Sipariş Ver ve Ürünleri Gör düğmeleri; sağda baskı makinesi, tişört, kupa ve rulo posterlerin olduğu stüdyo görseli](docs/screenshots/ana-sayfa-masaustu.png)
 
 ### Ana sayfa (mobil)
-![Telefonda REFRESH ana sayfası: menü düğmesi, hero başlığı, iki düğme ve sağ altta REFRESH Asistan düğmesi](docs/screenshots/ana-sayfa-mobil.png)
+![Telefonda Dropix ana sayfası: menü düğmesi, hero başlığı, iki düğme ve sağ altta Dropix Asistan düğmesi](docs/screenshots/ana-sayfa-mobil.png)
 
 ### CRM · Segmentler
 ![CRM Segmentler ekranı: 801 müşterinin dağıldığı on RFM segmenti; her kartta müşteri sayısı, kural, ortalama harcama, R, F ve M puanları, öneri, Kampanya başlat ve Müşterileri gör düğmeleri; kaybedilmeye yakın üç segment turuncu kenarlı](docs/screenshots/crm-segmentler.png)
@@ -34,14 +37,14 @@ Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan so
 ### CRM · Analiz
 ![CRM Analiz ekranı, son 12 ay: net satış, teslim edilen sipariş, ortalama sipariş, yeni müşteri ve tekrar satın alma kartları; teslim süresi kadranı ve akademik takvim bantlı aylık ciro grafiği](docs/screenshots/crm-analiz.png)
 
-### Sitedeki REFRESH Asistan
-![Ana sayfanın sağında açık REFRESH Asistan sohbet penceresi: kupanın fiyatını soran kullanıcıya asistan 180 TL diye yanıt veriyor](docs/screenshots/site-asistan.png)
+### Sitedeki Dropix Asistan
+![Ana sayfanın sağında açık Dropix Asistan sohbet penceresi: kupanın fiyatını soran kullanıcıya asistan 180 TL diye yanıt veriyor](docs/screenshots/site-asistan.png)
 
 ### Masaüstü uygulaması
-![REFRESH Asistan masaüstü uygulaması, Müşteri sekmesi: sticker seti siparişi için adet, gün ve saati soran sohbet; sonunda kişisel veri onayı sorusu](docs/screenshots/masaustu-uygulama.png)
+![Dropix Asistan masaüstü uygulaması, Müşteri sekmesi: sticker seti siparişi için adet, gün ve saati soran sohbet; sonunda kişisel veri onayı sorusu](docs/screenshots/masaustu-uygulama.png)
 
 ### Masaüstü simgesi
-![Windows masaüstündeki REFRESH Asistan kısayolu: turuncu F5 tuşu simgesi](docs/screenshots/masaustu-simge.png)
+![Windows masaüstündeki Dropix Asistan kısayolu: yarısı turuncu damla, yarısı lacivert piksel simge](docs/screenshots/masaustu-simge.png)
 
 ## Kullanılan teknolojiler
 
@@ -76,7 +79,7 @@ Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan so
    python database/check_data.py
    ```
    Seed, betiğin çalıştığı ana kadar 25 aylık veri üretir: 800 kurgusal müşteri, "Müşteri 0001" biçiminde, `is_synthetic = 1`. Siteden gelen kayıtlara dokunmaz ve CRM demo hesaplarını da oluşturur. Geçmiş bir günde bitirmek için: `python database/seed/seed.py --end 2026-12-14`.
-   Veri kalitesi kontrolü 21 mantık kontrolünü (PASS / FAIL) ve 4 gerçekçilik hedefini (tutmazsa yalnızca UYARI) çalıştırır. Birkaç dakika sürebilir; kontrol verinin bellekteki kopyasında yapılır, `refresh.db` değişmez.
+   Veri kalitesi kontrolü 21 mantık kontrolünü (PASS / FAIL) ve 4 gerçekçilik hedefini (tutmazsa yalnızca UYARI) çalıştırır. Birkaç dakika sürebilir; kontrol verinin bellekteki kopyasında yapılır, `dropix.db` değişmez.
 7. **Sunucuyu başlatın:**
    ```
    python app.py
@@ -86,7 +89,7 @@ Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan so
    ```
    python ai-app/kisayol_olustur.py
    ```
-   Betik masaüstüne refresh simgeli "REFRESH Asistan" kısayolunu koyar. Uygulama sunucuya bağlandığı için önce 7. adımdaki sunucu açık olmalıdır. Sunucu kapalıysa pencerede "Önce sunucuyu başlatın: python app.py" mesajı ve "Tekrar dene" butonu görünür.
+   Betik masaüstüne dropix simgeli "Dropix Asistan" kısayolunu koyar. Uygulama sunucuya bağlandığı için önce 7. adımdaki sunucu açık olmalıdır. Sunucu kapalıysa pencerede "Önce sunucuyu başlatın: python app.py" mesajı ve "Tekrar dene" butonu görünür.
 
 Otomatik testler (Gemini taklit edilir, kota harcanmaz, geçici veritabanında çalışır):
 ```
@@ -99,28 +102,28 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 
 | Rol | E-posta | Gördüğü ekranlar |
 |---|---|---|
-| Stüdyo yöneticisi | `yonetici@refresh.test` | Hepsi; üst bardan "Rol olarak görüntüle" ile diğer rollere geçebilir |
-| Üretim sorumlusu | `uretim@refresh.test` | Bugün (KPI'lar, üretim panosu, sipariş durumları) |
-| Pazarlama sorumlusu | `pazarlama@refresh.test` | Analiz, Segmentler, Kampanyalar |
-| Müşteri hizmetleri | `destek@refresh.test` | Müşteriler, Mesajlar |
+| Stüdyo yöneticisi | `yonetici@dropix.test` | Hepsi; üst bardan "Rol olarak görüntüle" ile diğer rollere geçebilir |
+| Üretim sorumlusu | `uretim@dropix.test` | Bugün (KPI'lar, üretim panosu, sipariş durumları) |
+| Pazarlama sorumlusu | `pazarlama@dropix.test` | Analiz, Segmentler, Kampanyalar |
+| Müşteri hizmetleri | `destek@dropix.test` | Müşteriler, Mesajlar |
 
-## REFRESH Asistan
+## Dropix Asistan
 
-Çekirdek `ai-app/src/refresh_ai/` içinde; Gemini yalnızca sunucudan çağrılır. Ayrıntılar: [`docs/mimari.md`](docs/mimari.md).
+Çekirdek `ai-app/src/dropix_ai/` içinde; Gemini yalnızca sunucudan çağrılır. Ayrıntılar: [`docs/mimari.md`](docs/mimari.md).
 
-- **Müşteri asistanı** (sitenin her sayfasında sağ alttaki "REFRESH Asistan"): Ürün, fiyat, saat ve teslim sorularını bilgi dosyası (`ai-app/knowledge/`) ve veritabanındaki ürün listesiyle yanıtlar. Bilmediği bir şeyde "Bunu bilmiyorum, en doğrusu bize ulaşman." der. Fikri dinleyip ürün ve tasarım yönü önerir, sipariş özetini hazırlar.
+- **Müşteri asistanı** (sitenin her sayfasında sağ alttaki "Dropix Asistan"): Ürün, fiyat, saat ve teslim sorularını bilgi dosyası (`ai-app/knowledge/`) ve veritabanındaki ürün listesiyle yanıtlar. Bilmediği bir şeyde "Bunu bilmiyorum, en doğrusu bize ulaşman." der. Fikri dinleyip ürün ve tasarım yönü önerir, sipariş özetini hazırlar.
 - **Sipariş kaydı:** Asistan siparişi kendisi kaydetmez. Özeti ve toplamı gösterir; kayıt ancak kullanıcı KVKK kutucuğunu işaretleyip "Onayla"ya basınca yapılır ve sipariş CRM'e düşer.
 - **Yönetici asistanı** (CRM'de sağ alttaki "Asistan"; yalnızca yönetici ve pazarlama rolü): CRM'in toplu değerlerini yorumlar. "Kampanya metni yaz" bölümünde seçilen segment için SMS ve e-posta metni hazırlar; metin düzenlenebilir ve yalnızca "Taslak olarak kaydet" butonuyla Kampanyalar ekranına taslak olarak yazılır (gönderim yapılmaz).
 - Model `.env`'deki `GEMINI_MODEL` ile değiştirilebilir; boşsa `gemini-3.5-flash-lite`.
 
 ### Masaüstü uygulaması
 
-REFRESH Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinter uygulaması olarak da çalışır. `.exe` paketi yoktur: sunucu zaten Python gerektirdiği için `.pyw` başlatıcısı ve masaüstü kısayolu kullanılır. `.pyw` uzantısı sayesinde terminal penceresi açılmaz. Kısayolsuz açmak için: `pythonw ai-app/src/refresh_asistan.pyw`.
+Dropix Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinter uygulaması olarak da çalışır. `.exe` paketi yoktur: sunucu zaten Python gerektirdiği için `.pyw` başlatıcısı ve masaüstü kısayolu kullanılır. `.pyw` uzantısı sayesinde terminal penceresi açılmaz. Kısayolsuz açmak için: `pythonw ai-app/src/dropix_asistan.pyw`.
 
 - **Müşteri** sekmesi sitedeki asistanla aynıdır: sipariş özeti gelince KVKK kutucuğu ve "Onayla" butonu çıkar, kutucuk işaretlenmeden buton pasiftir.
 - **Yönetici** sekmesinde CRM demo hesabıyla (yönetici ya da pazarlama) giriş yapılır; "Sohbet" ve "Kampanya metni yaz" bölümleri vardır.
 - Oturum yalnızca uygulama açıkken bellekte tutulur, şifre diske yazılmaz.
-- Simge: `ai-app/assets/refresh.ico` (16, 32, 48, 256 px); `python ai-app/assets/make_icon.py` ile yeniden üretilebilir.
+- Simge: `ai-app/assets/dropix.ico` (16, 24, 32, 48, 64, 128, 256 px); `python ai-app/assets/make_icon.py` ile yeniden üretilebilir.
 
 ## Proje yapısı
 
@@ -130,7 +133,7 @@ REFRESH Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinte
 | `backend/` | Flask API (`api/`: formlar, CRM, asistan uç noktaları) ve servisler (`services/`: doğrulama, sipariş, e-posta, segmentler) |
 | `crm/` | CRM paneli (`/admin`): sayfalar, `js/` ekran modülleri, `vendor/` Chart.js |
 | `database/` | `schema.sql`, `seed/seed.py` (sabit seed'li sentetik veri), `check_data.py` (veri kalitesi), [`er-diagram.md`](database/er-diagram.md) |
-| `ai-app/` | `src/` (asistan çekirdeği `refresh_ai/`, masaüstü uygulaması `refresh_desktop/`), `knowledge/` (bilgi dosyası), `prompts/` (sistem istemleri ve CO-STAR istemleri), `assets/` (simge), `tests/` |
+| `ai-app/` | `src/` (asistan çekirdeği `dropix_ai/`, masaüstü uygulaması `dropix_desktop/`), `knowledge/` (bilgi dosyası), `prompts/` (sistem istemleri ve CO-STAR istemleri), `assets/` (simge), `tests/` |
 | `docs/` | [`istem-kitapcigi.md`](docs/istem-kitapcigi.md) (bütün CO-STAR istemleri), [`kpi-tanimlari.md`](docs/kpi-tanimlari.md), [`mimari.md`](docs/mimari.md), `screenshots/` |
 | `app.py` | Sunucu: site `/`, CRM `/admin`, API `/api` |
 

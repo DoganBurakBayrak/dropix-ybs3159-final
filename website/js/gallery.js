@@ -1,4 +1,4 @@
-/* REFRESH · Galeri: görsele tıklayınca büyütülmüş görünüm; önceki/sonraki, ok tuşları, Esc ile kapanır. */
+/* Dropix · Galeri: görsele tıklayınca büyütülmüş görünüm; önceki/sonraki, ok tuşları, Esc ile kapanır. */
 (function () {
   "use strict";
   var dialog = document.getElementById("galeri-buyuk");

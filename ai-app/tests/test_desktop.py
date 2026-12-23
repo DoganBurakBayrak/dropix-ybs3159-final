@@ -22,8 +22,8 @@ from werkzeug.serving import make_server  # noqa: E402
 
 AI_APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(AI_APP / "src"))
-from refresh_desktop import client as client_mod  # noqa: E402
-from refresh_desktop.client import GENERIC, SERVER_DOWN, Client, ServerDown  # noqa: E402
+from dropix_desktop import client as client_mod  # noqa: E402
+from dropix_desktop.client import GENERIC, SERVER_DOWN, Client, ServerDown  # noqa: E402
 
 
 class FakeHandler(BaseHTTPRequestHandler):
@@ -228,7 +228,7 @@ class ShortcutScriptTests(unittest.TestCase):
         self.assertIn("pythonw bulunamadı", out.call_args[0][0])
 
     def test_no_hard_coded_paths(self):
-        for f in (AI_APP / "kisayol_olustur.py", AI_APP / "src" / "refresh_asistan.pyw",
+        for f in (AI_APP / "kisayol_olustur.py", AI_APP / "src" / "dropix_asistan.pyw",
                   Path(client_mod.__file__), Path(client_mod.__file__).with_name("app.py")):
             text = f.read_text(encoding="utf-8")
             for bad in (":\\", "Users\\", "Users/", "\\Masaüstü", "/Masaüstü", "OneDrive\\", "OneDrive/"):

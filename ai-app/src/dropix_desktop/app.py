@@ -1,6 +1,6 @@
-"""REFRESH Asistan masaüstü uygulaması (Tkinter, yalnızca standart kütüphane).
+"""Dropix Asistan masaüstü uygulaması (Tkinter, yalnızca standart kütüphane).
 
-Başlatıcı: ai-app/src/refresh_asistan.pyw. Uygulama Flask sunucusuna bağlanır; Gemini yalnızca sunucuda çağrılır.
+Başlatıcı: ai-app/src/dropix_asistan.pyw. Uygulama Flask sunucusuna bağlanır; Gemini yalnızca sunucuda çağrılır.
 Ağ istekleri arka plan iş parçacığında çalışır, sonuç kuyrukla arayüze döner (pencere donmaz).
 """
 import ctypes
@@ -14,9 +14,9 @@ from tkinter import messagebox, ttk
 
 from .client import GENERIC, SERVER_DOWN, Client, ServerDown
 
-APP_ID = "Refresh.Asistan"   # Windows görev çubuğunda Python yerine kendi simgemiz görünsün
-ICON = Path(__file__).resolve().parents[2] / "assets" / "refresh.ico"
-TITLE = "REFRESH Asistan"
+APP_ID = "Dropix.Asistan"   # Windows görev çubuğunda Python yerine kendi simgemiz görünsün
+ICON = Path(__file__).resolve().parents[2] / "assets" / "dropix.ico"
+TITLE = "Dropix Asistan"
 
 # Marka renkleri (website/css/tokens.css)
 BLACK, WHITE, NAVY, GRAY, ACCENT = "#0E0E10", "#FFFFFF", "#1A2B4C", "#F3F4F6", "#FF6B2C"
@@ -24,7 +24,7 @@ ERROR, SUCCESS, MUTED = "#B42318", "#067647", "#4B5563"
 HEAD = "Bahnschrift"
 BODY = "Segoe UI"
 
-DEMO_EMAIL = "yonetici@refresh.test"
+DEMO_EMAIL = "yonetici@dropix.test"
 EXPIRED = "Özetin süresi doldu, asistandan yeniden isteyebilirsin."
 ORDER_LABELS = [("product", "Ürün"), ("quantity", "Adet"), ("unit_price", "Birim fiyat"), ("total", "Toplam"),
                 ("date", "Tarih"), ("time", "Saat"), ("note", "Fikir notu"), ("name", "Ad"),
@@ -445,6 +445,24 @@ class AdminTab(ttk.Frame):
         self.app.run(self.client.logout, lambda j: None)
 
 
+# Logo simgesi, website/assets/brand/icon.svg ile aynı 120×120 koordinatlar; kareler: (x, y, kenar)
+LOGO_PIXELS = [(63, 28, 12), (63, 43, 12), (63, 58, 12), (63, 73, 12), (63, 88, 12), (78, 58, 12), (78, 73, 12), (78, 88, 9), (94, 66, 8), (82, 44, 7)]
+
+
+def draw_logo(parent, size):
+    """Koyu zemin sürümü: turuncu yarım damla, beyaz pikseller."""
+    k = size / 120
+    curve = [(60 * (1 - t) ** 3 + 126 * (1 - t) ** 2 * t + 78 * (1 - t) * t ** 2 + 26 * t ** 3,
+              10 * (1 - t) ** 3 + 114 * (1 - t) ** 2 * t + 162 * (1 - t) * t ** 2 + 74 * t ** 3)
+             for t in (i / 20 for i in range(21))]
+    arc = [(60 - (34 ** 2 - d * d) ** 0.5, 74 + d) for d in range(0, 35, 2)]
+    canvas = tk.Canvas(parent, width=size, height=size, bg=NAVY, highlightthickness=0)
+    canvas.create_polygon([v * k for p in curve + arc for v in p], fill=ACCENT, outline="")
+    for x, y, s in LOGO_PIXELS:
+        canvas.create_rectangle(x * k, y * k, (x + s) * k, (y + s) * k, fill=WHITE, outline="")
+    return canvas
+
+
 class App:
     def __init__(self, root):
         self.root, self.jobs = root, queue.Queue()
@@ -464,9 +482,8 @@ class App:
         self.dev_banner = tk.Label(root, text="GELİŞTİRME MODU AÇIK", bg=ERROR, fg=WHITE,
                                    font=(BODY, 11, "bold"), pady=6)
         header = tk.Frame(root, bg=NAVY, padx=16, pady=10)
-        tk.Label(header, text="refresh", bg=NAVY, fg=WHITE, font=(HEAD, 20, "bold")).pack(side="left")
-        tk.Label(header, text=" F5 ", bg=ACCENT, fg=BLACK, font=(HEAD, 11, "bold"),
-                 highlightthickness=2, highlightbackground=BLACK).pack(side="left", padx=(6, 12), pady=(4, 0))
+        draw_logo(header, int(38 * scale)).pack(side="left", padx=(0, 4))
+        tk.Label(header, text="dropix", bg=NAVY, fg=WHITE, font=(HEAD, 20, "bold")).pack(side="left", padx=(0, 12))
         tk.Label(header, text="Asistan", bg=NAVY, fg=WHITE, font=(BODY, 13)).pack(side="left", pady=(4, 0))
         header.pack(fill="x")
         self.header = header

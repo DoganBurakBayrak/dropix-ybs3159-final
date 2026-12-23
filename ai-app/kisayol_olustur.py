@@ -1,4 +1,4 @@
-"""Windows masaüstüne "REFRESH Asistan" kısayolunu refresh.ico simgesiyle oluşturur.
+"""Windows masaüstüne "Dropix Asistan" kısayolunu dropix.ico simgesiyle oluşturur.
 
 Çalıştırma (proje kökünden): python ai-app/kisayol_olustur.py
 Ek paket gerekmez; kısayolu Windows'un kendi aracı (PowerShell) oluşturur. Yollar çalışırken bulunur.
@@ -14,9 +14,9 @@ for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding="utf-8", errors="rep
 
 AI_APP = Path(__file__).resolve().parent
 ROOT = AI_APP.parent
-LAUNCHER = AI_APP / "src" / "refresh_asistan.pyw"
-ICON = AI_APP / "assets" / "refresh.ico"
-NAME = "REFRESH Asistan"
+LAUNCHER = AI_APP / "src" / "dropix_asistan.pyw"
+ICON = AI_APP / "assets" / "dropix.ico"
+NAME = "Dropix Asistan"
 
 # Masaüstü klasörünü Windows'a sorar (OneDrive'a taşınmış masaüstünde de doğru yer)
 PS = """
@@ -48,7 +48,7 @@ def main():
         print("Bu betik yalnızca Windows'ta çalışır.")
         return 1
     if not LAUNCHER.is_file() or not ICON.is_file():
-        print("Uygulama dosyaları eksik: ai-app/src/refresh_asistan.pyw ve ai-app/assets/refresh.ico olmalı.")
+        print("Uygulama dosyaları eksik: ai-app/src/dropix_asistan.pyw ve ai-app/assets/dropix.ico olmalı.")
         return 1
     pythonw, source = find_pythonw()
     if not pythonw:

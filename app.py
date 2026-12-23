@@ -1,4 +1,4 @@
-"""REFRESH · tek komutla çalışan sunucu.
+"""Dropix · tek komutla çalışan sunucu.
 
 Site /, CRM /admin, API /api altında sunulur.
 Çalıştırma: python app.py

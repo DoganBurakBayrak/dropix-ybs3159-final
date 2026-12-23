@@ -1,29 +1,29 @@
-# REFRESH · Mimari
+# Dropix · Mimari
 
 Tek Flask sunucusu (`app.py`) siteyi `/`, CRM'i `/admin`, API'yi `/api` altında sunar.
-Site, CRM ve asistan aynı SQLite veritabanını (`database/refresh.db`) kullanır.
+Site, CRM ve asistan aynı SQLite veritabanını (`database/dropix.db`) kullanır.
 
-## REFRESH Asistan
+## Dropix Asistan
 
 ### Bileşenler
 
 | Yer | Görev |
 |---|---|
-| `ai-app/src/refresh_ai/llm.py` | Gemini çağrısı, araç döngüsü, geçmişi son 10 mesaja kırpma, hata yönetimi |
-| `ai-app/src/refresh_ai/customer.py` | Müşteri asistanı: sistem istemini kurar, sipariş taslağı aracı, onaylı kayıt |
-| `ai-app/src/refresh_ai/admin.py` | Yönetici asistanı: toplu CRM özeti (sohbet), sayı doğrulama, kampanya metni üretimi (JSON), metin kontrolü ve taslak kaydı |
-| `ai-app/src/refresh_ai/drafts.py` | Onay bekleyen sipariş taslakları (bellekte, 30 dk, oturuma bağlı) |
-| `ai-app/knowledge/refresh-bilgi.md` | Saatler, 16:00 kuralı, teslim, dosya formatları, iade, SSS (fiyat yok) |
+| `ai-app/src/dropix_ai/llm.py` | Gemini çağrısı, araç döngüsü, geçmişi son 10 mesaja kırpma, hata yönetimi |
+| `ai-app/src/dropix_ai/customer.py` | Müşteri asistanı: sistem istemini kurar, sipariş taslağı aracı, onaylı kayıt |
+| `ai-app/src/dropix_ai/admin.py` | Yönetici asistanı: toplu CRM özeti (sohbet), sayı doğrulama, kampanya metni üretimi (JSON), metin kontrolü ve taslak kaydı |
+| `ai-app/src/dropix_ai/drafts.py` | Onay bekleyen sipariş taslakları (bellekte, 30 dk, oturuma bağlı) |
+| `ai-app/knowledge/dropix-bilgi.md` | Saatler, 16:00 kuralı, teslim, dosya formatları, iade, SSS (fiyat yok) |
 | `ai-app/prompts/` | Sistem istemleri ve asistan için kullanılan CO-STAR istemlerinin kopyası |
 | `backend/api/assistant.py` | `/api/assistant` uç noktaları (Flask blueprint) |
 | `backend/services/orders.py` | Sipariş doğrulama ve kayıt; site formu ile asistan aynı fonksiyonu kullanır |
 | `ai-app/tests/test_assistant.py` | Sahte Gemini istemcisiyle otomatik testler |
 | `website/js/assistant.js`, `website/css/assistant.css` | Sohbet penceresi: sitede müşteri modu (tüm sayfalarda), CRM'de yönetici modu |
-| `ai-app/src/refresh_asistan.pyw` | Masaüstü başlatıcısı (pythonw, terminal penceresi yok) |
-| `ai-app/src/refresh_desktop/client.py` | Masaüstü uygulamasının sunucu istemcisi (urllib, çerez yalnızca bellekte) |
-| `ai-app/src/refresh_desktop/app.py` | Tkinter arayüzü: Müşteri ve Yönetici sekmeleri |
-| `ai-app/assets/refresh.ico`, `make_icon.py` | F5 tuşu simgesi (16/32/48/256 px) ve onu standart kütüphaneyle çizen üretici |
-| `ai-app/kisayol_olustur.py` | Masaüstüne "REFRESH Asistan" kısayolunu PowerShell ile oluşturur |
+| `ai-app/src/dropix_asistan.pyw` | Masaüstü başlatıcısı (pythonw, terminal penceresi yok) |
+| `ai-app/src/dropix_desktop/client.py` | Masaüstü uygulamasının sunucu istemcisi (urllib, çerez yalnızca bellekte) |
+| `ai-app/src/dropix_desktop/app.py` | Tkinter arayüzü: Müşteri ve Yönetici sekmeleri |
+| `ai-app/assets/dropix.ico`, `make_icon.py` | Damla ve piksel simgesi, beyaz zeminli (16/24/32/48/64/128/256 px) ve onu standart kütüphaneyle çizen üretici |
+| `ai-app/kisayol_olustur.py` | Masaüstüne "Dropix Asistan" kısayolunu PowerShell ile oluşturur |
 | `ai-app/tests/test_desktop.py` | Masaüstü istemcisi (sahte sunucu, gerçek Flask + sahte Gemini) ve kısayol betiği testleri |
 
 ### Uç noktalar
@@ -45,7 +45,7 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/refresh.db`) kullan�
 
 1. Her istekte sistem istemi yeniden kurulur: müşteri istemi + bugünün tarihi + **veritabanından okunan ürün listesi ve fiyatlar** + bilgi dosyası. Ürün listesi veritabanında fiyata göre sıralanır ve kategorisiyle verilir; "en ucuz / en pahalı" karşılaştırmasını model hesaplamaz, sıralamayı kullanır.
 2. Geçmiş istemciden gelir; sunucu son 10 mesajı alır, her mesajı 1000 karakterle sınırlar. Sohbet veritabanına yazılmaz.
-3. Modelin tek aracı `siparis_taslagi_hazirla`'dır. Model tarihi müşterinin kendi ifadesiyle verir ("yarın", "cuma", "haftaya pazartesi", "22 Aralık"); `ai-app/src/refresh_ai/dates.py` bunu bugünün tarihine göre gerçek tarihe çevirir. Gün adı bugünden sonraki ilk o gündür (bugün cumaysa "cuma" gelecek haftanın cuması); yılsız bir tarih son 31 gün içinde geçmişse geçmiş tarih sayılır, daha eskiyse gelecek yıl. Çevrilemeyen ifadede araç modele "tarih anlaşılamadı, yeniden sor" döndürür; tarih hatalarında anlaşılan tarih de ("20 Aralık 2026, Pazar") modele gider. Ardından araç site formunun doğrulamasını (`validate_order`) çalıştırır:
+3. Modelin tek aracı `siparis_taslagi_hazirla`'dır. Model tarihi müşterinin kendi ifadesiyle verir ("yarın", "cuma", "haftaya pazartesi", "22 Aralık"); `ai-app/src/dropix_ai/dates.py` bunu bugünün tarihine göre gerçek tarihe çevirir. Gün adı bugünden sonraki ilk o gündür (bugün cumaysa "cuma" gelecek haftanın cuması); yılsız bir tarih son 31 gün içinde geçmişse geçmiş tarih sayılır, daha eskiyse gelecek yıl. Çevrilemeyen ifadede araç modele "tarih anlaşılamadı, yeniden sor" döndürür; tarih hatalarında anlaşılan tarih de ("20 Aralık 2026, Pazar") modele gider. Ardından araç site formunun doğrulamasını (`validate_order`) çalıştırır:
    - hata varsa hataları modele döndürür, model eksik bilgiyi yeniden sorar;
    - geçerliyse toplamı veritabanı fiyatıyla hesaplar, taslağı **yalnızca bellekte** 30 dakika saklar ve yanıta `pending_order` (kimlik + özet) ekler. Özetteki tarih okunur biçimdedir ("22 Aralık 2026, Salı"); kayıtta ISO tarih kullanılır.
 4. Model kayıt yapamaz; kayıt aracı modele hiç verilmez. Kayıt, kullanıcının KVKK kutucuğunu işaretleyip Onayla'ya basmasıyla gelen `confirm` isteğinde yapılır. Doğrulama bu anda yeniden çalışır (KVKK dahil). Sipariş `sales_channel = 'asistan'`, `order_status = 'beklemede'`, `is_synthetic = 0` olarak yazılır. Taslak kimliği tek kullanımlıktır.
@@ -83,8 +83,8 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/refresh.db`) kullan�
 - Masaüstü uygulaması Flask sunucusunun bir istemcisidir. Siteyle aynı `/api/assistant` ve `/api/admin/login` uç noktalarını kullanır, veritabanına ya da Gemini'ye doğrudan bağlanmaz. Adres `http://127.0.0.1:5000`; `PORT` ortam değişkeniyle değişir.
 - Müşteri ve Yönetici sekmesinin her birinin ayrı istemcisi ve ayrı çerez kabı (`CookieJar`) vardır. Yönetici girişi sunucu oturumunu sıfırladığı için ortak çerez, müşterinin bekleyen sipariş özetini silerdi. Çerezler yalnızca bellektedir; uygulama kapanınca silinir. Şifre kutusu giriş isteği gönderilirken temizlenir.
 - Ağ istekleri arka plan iş parçacığında çalışır, sonuç kuyrukla arayüze döner; Gemini beklenirken pencere donmaz. İstek sınırı 35 sn (sunucu Gemini çağrılarını 27 sn ile sınırlar).
-- Hata mesajları: sunucu kapalıysa "Önce sunucuyu başlatın: python app.py" ve "Tekrar dene". Sunucunun kendi Türkçe mesajları yalnızca 4xx ve 503'te gösterilir; diğer hatalarda, zaman aşımında ve beklenmeyen durumlarda yalnızca genel mesaj çıkar. Dosya yolu, iz (traceback) ya da adres gösterilmez. Pencere başlığı sabittir: "REFRESH Asistan".
-- Uygulama Windows'ta kendi uygulama kimliğini (AppUserModelID `Refresh.Asistan`) tanımlar. Böylece görev çubuğunda Python simgesi yerine `refresh.ico` görünür.
+- Hata mesajları: sunucu kapalıysa "Önce sunucuyu başlatın: python app.py" ve "Tekrar dene". Sunucunun kendi Türkçe mesajları yalnızca 4xx ve 503'te gösterilir; diğer hatalarda, zaman aşımında ve beklenmeyen durumlarda yalnızca genel mesaj çıkar. Dosya yolu, iz (traceback) ya da adres gösterilmez. Pencere başlığı sabittir: "Dropix Asistan".
+- Uygulama Windows'ta kendi uygulama kimliğini (AppUserModelID `Dropix.Asistan`) tanımlar. Böylece görev çubuğunda Python simgesi yerine `dropix.ico` görünür.
 - Kısayol betiği masaüstü klasörünü Windows'a sorar (OneDrive'a taşınmış masaüstünde de doğru yer) ve yolları PowerShell'e ortam değişkeniyle verir; betikte sabit yol yoktur. Oluşan `.lnk` repoya girmez (`.gitignore`).
 
 ### Gizlilik ve hata yönetimi

@@ -1,4 +1,4 @@
-# REFRESH CRM · KPI Tanımları
+# Dropix CRM · KPI Tanımları
 
 Bütün göstergeler veritabanındaki kayıtlardan anlık hesaplanır; hiçbir KPI tabloda
 hazır değer olarak saklanmaz. Siteden gelen gerçek kayıtlar (`is_synthetic = 0`) ve
@@ -48,7 +48,7 @@ sentetik kayıtlar (`is_synthetic = 1`) hesaplara birlikte girer.
 | Yeni müşteri | İlk geçerli siparişi dönem içinde olan benzersiz müşteri sayısı | Kayıt tarihi değil, ilk geçerli sipariş tarihi esas alınır. |
 | Ortalama sipariş tutarı | Net satış ÷ geçerli sipariş sayısı | Payda 0 ise "—" gösterilir. |
 | Tekrar satın alma oranı | Pay: dönemde 2 veya daha fazla geçerli siparişi olan müşteri sayısı. Payda: dönemde en az 1 geçerli siparişi olan müşteri sayısı | Yüzde olarak gösterilir; payda 0 ise "—". Uzun dönemler için anlamlıdır; tek haftada bir müşterinin iki sipariş vermesi nadir olduğundan haftalık değer düşük çıkar. |
-| Geri dönen müşteri oranı | Pay: dönemde en az 1 geçerli siparişi olan ve dönem başından önce de geçerli siparişi bulunan müşteri sayısı. Payda: dönemde en az 1 geçerli siparişi olan müşteri sayısı | Yüzde olarak gösterilir; payda 0 ise "—". Yalnızca yönetici asistanının haftalık özetinde kullanılır (`returning_rate`, `ai-app/src/refresh_ai/admin.py`). Analiz ekranında tekrar satın alma oranı gösterilir. |
+| Geri dönen müşteri oranı | Pay: dönemde en az 1 geçerli siparişi olan ve dönem başından önce de geçerli siparişi bulunan müşteri sayısı. Payda: dönemde en az 1 geçerli siparişi olan müşteri sayısı | Yüzde olarak gösterilir; payda 0 ise "—". Yalnızca yönetici asistanının haftalık özetinde kullanılır (`returning_rate`, `ai-app/src/dropix_ai/admin.py`). Analiz ekranında tekrar satın alma oranı gösterilir. |
 | Açık mesaj / talep | `tickets.status` değeri `acik` veya `islemde` olan kayıt sayısı | Dönemden bağımsız, anlık durum. |
 | Pasif müşteri | Son geçerli siparişinin üzerinden 120 günden fazla geçmiş müşteri | "Kaybedildi" değil, "pasifleşme riski" olarak etiketlenir. |
 

@@ -13,7 +13,7 @@ from backend.api.crm_analytics import _year_ago  # noqa: E402
 
 def login(client):
     with client.session_transaction() as s:
-        s["admin_id"], s["admin_role"], s["admin_email"] = 1, "yonetici", "yonetici@refresh.test"
+        s["admin_id"], s["admin_role"], s["admin_email"] = 1, "yonetici", "yonetici@dropix.test"
 
 
 def execute(sql, *args):

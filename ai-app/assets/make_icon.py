@@ -1,64 +1,51 @@
-"""refresh.ico üretici: sitedeki 3D F5 tuşunu (logo.svg) yalnızca standart kütüphaneyle çizer.
+"""dropix.ico üretici: damla ve piksel simgesini (icon.svg, favicon.svg) yalnızca standart kütüphaneyle çizer.
 
-Renkler website/css/tokens.css'ten: turuncu --color-accent, koyu kenar ve gölge --color-black.
-İçinde 16, 32, 48 (BMP) ve 256 px (PNG) boyutları var. Çalıştırma: python ai-app/assets/make_icon.py
+Renkler website/css/tokens.css'ten. Zemin beyaz ve yuvarlatılmış: lacivert kareler koyu görev çubuğunda da görünür.
+32 px ve altında sade sürüm (az ve büyük kare) kullanılır. 256 px PNG, diğer boyutlar BMP olarak saklanır.
+Çalıştırma: python ai-app/assets/make_icon.py
 """
-import math
 import struct
 import sys
 import zlib
+from functools import lru_cache
 from pathlib import Path
 
 for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding="utf-8", errors="replace") if hasattr(_s, "reconfigure") else None  # Windows konsolunda Türkçe karakter ve simgeler çökmesin
 
 ORANGE = (0xFF, 0x6B, 0x2C)   # --color-accent
-DARK = (0x0E, 0x0E, 0x10)     # --color-black
-SIZES = (16, 32, 48, 256)
-OUT = Path(__file__).resolve().parent / "refresh.ico"
+NAVY = (0x1A, 0x2B, 0x4C)     # --color-navy
+WHITE = (0xFF, 0xFF, 0xFF)    # --color-white
+SIZES = (16, 24, 32, 48, 64, 128, 256)
+OUT = Path(__file__).resolve().parent / "dropix.ico"
 
-# Çizim 0–1 koordinatlarında: tuşun üst yüzü, altında 0.12 aşağı kaymış koyu gölge (3D görünüm)
-FACE = (0.06, 0.08, 0.94, 0.80)
-SHADOW = (0.06, 0.20, 0.94, 0.92)
-RADIUS = 0.18
-TOP, MID, BOT = 0.27, 0.43, 0.61                 # F5 yazısının satır çizgileri
-F_LINES = [((0.25, TOP), (0.25, BOT)), ((0.25, TOP), (0.43, TOP)), ((0.25, MID), (0.40, MID))]
-FIVE_LINES = [((0.56, TOP), (0.76, TOP)), ((0.56, TOP), (0.56, MID)),
-              ((0.56, MID), (0.67, MID)), ((0.55, BOT), (0.67, BOT))]
-ARC = (0.67, (MID + BOT) / 2, (BOT - MID) / 2)   # 5'in göbeği: sağ yarım çember
+# SVG'lerle aynı 120×120 koordinatlar. Kareler: (x, y, kenar)
+PIXELS = [(63, 28, 12), (63, 43, 12), (63, 58, 12), (63, 73, 12), (63, 88, 12), (78, 58, 12), (78, 73, 12), (78, 88, 9), (94, 66, 8), (82, 44, 7)]
+PIXELS_SIMPLE = [(64, 40, 20), (64, 64, 20), (64, 88, 20), (88, 64, 14)]
+PLATE_RADIUS = 24
 
 
-def in_round_rect(x, y, box, r, inset=0.0):
-    x0, y0, x1, y1 = box[0] + inset, box[1] + inset, box[2] - inset, box[3] - inset
-    r = max(r - inset, 0)
-    dx = max(x0 + r - x, 0, x - (x1 - r))
-    dy = max(y0 + r - y, 0, y - (y1 - r))
-    return x0 <= x <= x1 and y0 <= y <= y1 and dx * dx + dy * dy <= r * r
-
-
-def seg_dist(x, y, a, b):
-    (ax, ay), (bx, by) = a, b
-    vx, vy = bx - ax, by - ay
-    t = max(0, min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)))
-    return math.hypot(x - ax - t * vx, y - ay - t * vy)
-
-
-def in_glyph(x, y, half):
-    if any(seg_dist(x, y, a, b) <= half for a, b in F_LINES + FIVE_LINES):
-        return True
-    cx, cy, r = ARC
-    return x >= cx and abs(math.hypot(x - cx, y - cy) - r) <= half
+@lru_cache(maxsize=None)
+def drop_left(y):
+    """Damlanın y yüksekliğindeki sol sınırı: üstte Bézier eğrisi, altta 34 birimlik çember."""
+    if y >= 74:
+        return 60 - max(34 ** 2 - (y - 74) ** 2, 0) ** 0.5
+    lo, hi = 0.0, 1.0
+    for _ in range(25):   # eğride y sürekli arttığı için ikiye bölerek aranır
+        t = (lo + hi) / 2
+        cy = 10 * (1 - t) ** 3 + 114 * (1 - t) ** 2 * t + 162 * (1 - t) * t ** 2 + 74 * t ** 3
+        lo, hi = (t, hi) if cy < y else (lo, t)
+    return 60 * (1 - t) ** 3 + 126 * (1 - t) ** 2 * t + 78 * (1 - t) * t ** 2 + 26 * t ** 3
 
 
 def color_at(x, y, size):
-    stroke = max(0.045, 1.0 / size)      # küçük boyutta kenar en az 1 piksel
-    half = max(0.05, 0.7 / size)         # yazı kalınlığının yarısı
-    if in_glyph(x, y, half) and in_round_rect(x, y, FACE, RADIUS):
-        return DARK
-    if in_round_rect(x, y, FACE, RADIUS, stroke):
+    x, y = x * 120, y * 120
+    if 10 <= y <= 108 and drop_left(y) <= x <= 60:
         return ORANGE
-    if in_round_rect(x, y, FACE, RADIUS) or in_round_rect(x, y, SHADOW, RADIUS):
-        return DARK
-    return None
+    if any(px <= x <= px + s and py <= y <= py + s for px, py, s in (PIXELS_SIMPLE if size <= 32 else PIXELS)):
+        return NAVY
+    dx = max(PLATE_RADIUS - x, 0, x - (120 - PLATE_RADIUS))
+    dy = max(PLATE_RADIUS - y, 0, y - (120 - PLATE_RADIUS))
+    return WHITE if dx * dx + dy * dy <= PLATE_RADIUS ** 2 else None
 
 
 def render(size):
@@ -104,7 +91,7 @@ def main():
         out += struct.pack("<BBBBHHII", s % 256, s % 256, 0, 0, 1, 32, len(img), offset)
         offset += len(img)
     OUT.write_bytes(out + b"".join(images))
-    print("refresh.ico oluşturuldu:", ", ".join(f"{s} px" for s in SIZES))
+    print("dropix.ico oluşturuldu:", ", ".join(f"{s} px" for s in SIZES))
 
 
 if __name__ == "__main__":

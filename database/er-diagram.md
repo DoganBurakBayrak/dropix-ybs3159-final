@@ -1,4 +1,4 @@
-# REFRESH · Varlık-İlişki (ER) Diyagramı
+# Dropix · Varlık-İlişki (ER) Diyagramı
 
 Kaynak şema: [`schema.sql`](schema.sql). Web sitesi, CRM ve yapay zekâ asistanı bu tek veritabanını kullanır.
 

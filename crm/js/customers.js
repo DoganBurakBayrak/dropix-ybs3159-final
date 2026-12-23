@@ -1,4 +1,4 @@
-/* REFRESH CRM · Müşteriler: liste (arama, filtre, sıralama, sayfalama), 360° profil, ekleme / düzenleme, not */
+/* Dropix CRM · Müşteriler: liste (arama, filtre, sıralama, sayfalama), 360° profil, ekleme / düzenleme, not */
 (function () {
   "use strict";
   var CRM = window.CRM;

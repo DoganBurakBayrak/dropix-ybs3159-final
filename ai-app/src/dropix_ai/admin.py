@@ -13,8 +13,8 @@ from backend.api.crm_analytics import period_kpis
 from backend.api.crm_campaigns import TARGETS, audience
 from backend.db import get_connection
 from backend.services.segments import RULES, SEGMENTS, customer_metrics
-from refresh_ai import llm
-from refresh_ai.customer import DAYS, KNOWLEDGE, product_list
+from dropix_ai import llm
+from dropix_ai.customer import DAYS, KNOWLEDGE, product_list
 
 AI_DIR = Path(__file__).resolve().parents[2]
 PROMPT = AI_DIR / "prompts" / "yonetici-sistem-istemi.md"

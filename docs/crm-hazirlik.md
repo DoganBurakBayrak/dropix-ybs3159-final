@@ -1,4 +1,4 @@
-# REFRESH CRM · Hazırlık ve Uyarlanmış CO-STAR İstemleri (Taslak)
+# Dropix CRM · Hazırlık ve Uyarlanmış CO-STAR İstemleri (Taslak)
 
 > Kaynak: Hocanın "Hafta 11 Case Study: Kendi Start-up'ın İçin CRM" belgesindeki
 > MOLO istemleri 01–07, REFRESH'e ve bizim teknik kararlarımıza uyarlandı.

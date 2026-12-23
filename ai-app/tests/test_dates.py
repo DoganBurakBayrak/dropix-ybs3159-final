@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from testenv import ORDER_ARGS, _day, app, assistant_api, llm, resp, use_fake  # noqa: E402
 
-from refresh_ai import customer, dates  # noqa: E402
+from dropix_ai import customer, dates  # noqa: E402
 
 FRI = date(2026, 12, 18)   # Cuma
 WED = date(2026, 12, 16)   # Çarşamba

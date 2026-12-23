@@ -1,4 +1,4 @@
-/* REFRESH CRM · Bugün ekranı: 6 KPI kartı, 16:00 kesim sayacı ve üretim panosu */
+/* Dropix CRM · Bugün ekranı: 6 KPI kartı, 16:00 kesim sayacı ve üretim panosu */
 (function () {
   "use strict";
   var CRM = window.CRM;

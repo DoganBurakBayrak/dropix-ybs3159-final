@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="t">
+  <title id="t">Dropix</title>
+  <path d="M60 10 C42 38 26 54 26 74 A34 34 0 0 0 60 108 Z" fill="#FF6B2C"/>
+  <g fill="#1A2B4C"><rect x="63" y="28" width="12" height="12"/><rect x="63" y="43" width="12" height="12"/><rect x="63" y="58" width="12" height="12"/><rect x="63" y="73" width="12" height="12"/><rect x="63" y="88" width="12" height="12"/><rect x="78" y="58" width="12" height="12"/><rect x="78" y="73" width="12" height="12"/><rect x="78" y="88" width="9" height="9"/><rect x="94" y="66" width="8" height="8"/><rect x="82" y="44" width="7" height="7"/></g>
+</svg>

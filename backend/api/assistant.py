@@ -1,4 +1,4 @@
-"""REFRESH Asistan uç noktaları (/api/assistant). Çekirdek ai-app/src/refresh_ai içinde."""
+"""Dropix Asistan uç noktaları (/api/assistant). Çekirdek ai-app/src/dropix_ai içinde."""
 import secrets
 import sys
 import time
@@ -8,7 +8,7 @@ from flask import Blueprint, jsonify, request, session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ai-app" / "src"))
 from backend.api.admin import ROLES, effective_role, is_logged_in  # noqa: E402
-from refresh_ai import admin as admin_ai, customer, llm  # noqa: E402
+from dropix_ai import admin as admin_ai, customer, llm  # noqa: E402
 
 bp = Blueprint("assistant", __name__, url_prefix="/api/assistant")
 

@@ -1,4 +1,4 @@
-/* REFRESH CRM · ortak yardımcılar, menü ve ekran yönlendirme (#bugun, #musteriler ...) */
+/* Dropix CRM · ortak yardımcılar, menü ve ekran yönlendirme (#bugun, #musteriler ...) */
 (function () {
   "use strict";
 
@@ -56,7 +56,7 @@
       return p[2] + "." + p[1] + "." + p[0];
     },
     time: function (iso) { return iso ? iso.slice(11, 16) : ""; },
-    orderNo: function (id) { return "R-" + String(id).padStart(6, "0"); },
+    orderNo: function (id) { return "D-" + String(id).padStart(6, "0"); },
     // Teslim edilmemiş siparişte teslim gününe göre durum: {late: gün} geçmiş, {today: true} bugün, null ileri / kapalı
     due: function (o, today) {
       if (!o.due_date || !today || o.order_status === "teslim_edildi" || o.order_status === "iptal") return null;
@@ -94,7 +94,7 @@
       return;
     }
     document.getElementById("view-title").textContent = TITLES[name];
-    document.title = TITLES[name] + " · REFRESH CRM";
+    document.title = TITLES[name] + " · Dropix CRM";
     document.querySelectorAll(".nav a").forEach(function (a) {
       if (a.getAttribute("href") === "#" + name) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -171,7 +171,7 @@
   // Yönetici asistanı yalnızca yönetici ve pazarlama rolüne yüklenir (sunucu da diğer rollere 403 döner)
   function loadAssistant() {
     if (["yonetici", "pazarlama"].indexOf(CRM.role) === -1) return;
-    window.REFRESH_ASSISTANT = { mode: "admin" };
+    window.DROPIX_ASSISTANT = { mode: "admin" };
     var s = document.createElement("script");
     s.src = "/js/assistant.js";
     document.body.appendChild(s);

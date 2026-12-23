@@ -1,4 +1,4 @@
-/* REFRESH CRM · Kampanyalar: liste, alıcı listesi, segment hedefli yeni kampanya
+/* Dropix CRM · Kampanyalar: liste, alıcı listesi, segment hedefli yeni kampanya
    #kampanyalar · #kampanyalar/<id> · #kampanyalar/yeni · #kampanyalar/yeni/<segment> (segment kartından) */
 (function () {
   "use strict";
@@ -69,7 +69,7 @@
   function texts(k) {
     if (!k.sms_text && !k.email_text) return "";
     return '<section class="panel campaign-texts" style="margin-top:var(--space-4)"><h3>Kampanya metni</h3>' +
-      (k.status === "taslak" ? '<p class="field__hint">Taslak: REFRESH Asistan hazırladı, alıcı listesi oluşturulmadı. Gerçek e-posta ya da SMS gönderilmez.</p>' : "") +
+      (k.status === "taslak" ? '<p class="field__hint">Taslak: Dropix Asistan hazırladı, alıcı listesi oluşturulmadı. Gerçek e-posta ya da SMS gönderilmez.</p>' : "") +
       (k.sms_text ? "<h4>SMS</h4><p>" + CRM.esc(k.sms_text) + "</p>" : "") +
       (k.email_text ? "<h4>E-posta: " + CRM.esc(k.email_subject || "") + '</h4><p class="campaign-texts__body">' + CRM.esc(k.email_text) + "</p>" : "") +
       "</section>";

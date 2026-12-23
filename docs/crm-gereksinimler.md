@@ -1,6 +1,6 @@
-# REFRESH CRM · Gereksinimler
+# Dropix CRM · Gereksinimler
 
-REFRESH CRM, stüdyo yöneticisinin sabah açıp "dün ne oldu, bugün ne teslim edilecek,
+Dropix CRM, stüdyo yöneticisinin sabah açıp "dün ne oldu, bugün ne teslim edilecek,
 kimle ilgilenmeliyim?" sorularına cevap bulduğu paneldir. Web sitesiyle aynı SQLite
 veritabanını kullanır ve `/admin` altında çalışır. KPI formülleri: `kpi-tanimlari.md`.
 

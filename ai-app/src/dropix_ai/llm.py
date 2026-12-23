@@ -3,7 +3,7 @@ import logging
 import os
 import time
 
-log = logging.getLogger("refresh_ai")
+log = logging.getLogger("dropix_ai")
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 MAX_HISTORY = 10          # modele giden en fazla mesaj

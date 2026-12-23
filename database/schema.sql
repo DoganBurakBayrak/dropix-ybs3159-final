@@ -1,4 +1,4 @@
--- REFRESH · Ortak veritabanı şeması (SQLite)
+-- Dropix · Ortak veritabanı şeması (SQLite)
 -- Web sitesi, CRM ve yapay zekâ asistanı bu şemayı paylaşır.
 -- Her açılışta güvenle yeniden uygulanabilir (IF NOT EXISTS / INSERT OR IGNORE).
 -- Kurallar: tarihler ISO 8601 metin ("YYYY-MM-DD" ya da "YYYY-MM-DD HH:MM:SS"),

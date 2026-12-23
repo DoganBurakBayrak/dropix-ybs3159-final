@@ -10,11 +10,11 @@ from google.genai import types
 
 from backend.db import get_connection
 from backend.services.orders import notify_new_order, order_no, save_order, validate_order
-from refresh_ai import dates, llm
-from refresh_ai.drafts import DraftStore
+from dropix_ai import dates, llm
+from dropix_ai.drafts import DraftStore
 
 AI_DIR = Path(__file__).resolve().parents[2]
-KNOWLEDGE = AI_DIR / "knowledge" / "refresh-bilgi.md"
+KNOWLEDGE = AI_DIR / "knowledge" / "dropix-bilgi.md"
 PROMPT = AI_DIR / "prompts" / "musteri-sistem-istemi.md"
 DAYS = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
 
@@ -172,5 +172,5 @@ def confirm_order(pending_id, kvkk, owner):
     finally:
         conn.close()
     no = order_no(order_id)
-    notify_new_order(no, order, "REFRESH Asistan")
+    notify_new_order(no, order, "Dropix Asistan")
     return True, {"order_no": no, "total": _tl(order["total_kurus"])}

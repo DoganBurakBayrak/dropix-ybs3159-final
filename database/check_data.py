@@ -1,4 +1,4 @@
-"""REFRESH · veri kalitesi denetimi.
+"""Dropix · veri kalitesi denetimi.
 
 Kullanım: python database/check_data.py
 Her kontrol PASS / FAIL ve ihlal sayısıyla yazdırılır; FAIL varsa çıkış kodu 1 olur.
