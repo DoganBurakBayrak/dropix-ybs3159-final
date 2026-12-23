@@ -117,10 +117,14 @@ button, input, select, textarea { font: inherit; }
 .kpi__label { margin: 0; font-size: var(--text-sm); color: var(--color-muted); font-weight: 600; }
 .kpi__value { margin: var(--space-1) 0; font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: 700; color: var(--color-navy); }
 .kpi__hint { margin: 0; font-size: var(--text-sm); color: var(--color-muted); }
-/* Analiz: kartlar satırı eşit paylaşır; değer kart genişliğine göre küçülür, kartın dışına taşmaz */
+/* Analiz ve Bugün: kartlar satırı eşit paylaşır; değer kart genişliğine göre küçülür, kartın dışına taşmaz */
 .kpis--fit { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); }
 .kpis--fit .kpi { min-width: 0; container-type: inline-size; }
 .kpis--fit .kpi__value { font-size: min(var(--text-2xl), 15cqi); white-space: nowrap; }
+/* Bugün: 6 kart telefonda 2, orta ekranda 3, geniş ekranda 6 sütun; satır hep dolu kalır */
+.kpis--fit.kpis--six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1500px) { .kpis--fit.kpis--six { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .kpis--fit.kpis--six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Rozetler ---------- */
 .badge {

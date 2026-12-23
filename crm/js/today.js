@@ -30,7 +30,7 @@
   }
 
   function kpis(k) {
-    return '<section class="kpis" aria-label="Günün göstergeleri">' +
+    return '<section class="kpis kpis--fit kpis--six" aria-label="Günün göstergeleri">' +
       kpiCard("Bugünkü sipariş", CRM.number(k.today_orders), "İptaller hariç") +
       kpiCard("Bugünkü ciro", CRM.money(k.today_revenue_kurus), "Bugün teslim edilenler") +
       kpiCard("Bekleyen iş", CRM.number(k.pending), CRM.number(k.pending_today) + " bugün, " + CRM.number(k.pending_overdue) + " gecikmiş") +

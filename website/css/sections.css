@@ -223,3 +223,61 @@
 .gallery__item .media {
   display: block;
 }
+
+/* Sıkça sorulan sorular: yerel details/summary, JavaScript gerekmez */
+#sss,
+.product {
+  scroll-margin-top: var(--header-height);   /* yapışkan menü başlığı örtmesin */
+}
+.faq {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 48rem;
+}
+.faq__item {
+  min-width: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-navy);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  cursor: pointer;
+  list-style: none;
+}
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+.faq__item summary::after {
+  content: "+";
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.faq__item[open] summary::after {
+  content: "−";
+}
+.faq__item p {
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-5);
+}
+.faq__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.faq__more p {
+  margin: 0;
+  font-weight: 600;
+}

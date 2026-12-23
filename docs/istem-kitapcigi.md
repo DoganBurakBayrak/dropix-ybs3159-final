@@ -1311,3 +1311,43 @@ Bandırma'daki öğrenciler, kulüpler ve esnaf; CRM'i kullanan stüdyo çalış
 **Kabul kriterleri:** 72 otomatik test geçti; check_data.py mantık 23/23, gerçekçilik 4/4. Büyük/küçük harf duyarsız aramada eski ad yalnızca önceki istem kayıtlarında ve Chart.js'in kendi kodunda kaldı. Yeni logo ve .ico boyutları çizdirilen önizlemede görüldü; site, CRM ve masaüstü penceresi ekranda açılarak kontrol edilmedi.
 
 **Sonuç notu:** Ad ve logo site, CRM, asistan, masaüstü uygulaması ve belgelerde Dropix oldu; lacivert pikseller koyu zeminde kaybolduğu için .ico ve favicon'a beyaz zemin eklendi. README ekran görüntüleri henüz eski adı ve logoyu gösteriyor.
+
+---
+
+## İSTEM 24 · Sıkça Sorulan Sorular bölümü ve marka düzeltmeleri
+**Parça:** Web sitesi ve CRM · **Araç:** Claude Code · **Tarih:** 23.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+Dropix sitesinde ziyaretçilerin teslim, ödeme, tasarım ve iade gibi konularda en çok sorduğu soruları toplu yanıtlayan bir bölüm yok; bilgiler sayfalara ve asistanın bilgi dosyasına dağılmış durumda. Ayrıca marka yenilemesinden sonra bazı görsel pürüzler kaldı: tarayıcı sekmesinde eski simge görünebiliyor, ana sayfa hero görselinde beyaz geçiş geniş ekranda belirgin bir dikey çizgiyle bitiyor, CRM Bugün ekranındaki KPI kartları satırı doldurmuyor.
+
+**O — Objective (Amaç):**
+1. Ana sayfaya, footer'dan önce "Sıkça sorulan sorular" bölümü ekle (id="sss"). 8 soru, açılır kapanır biçimde olsun: aynı gün teslim ve 16:00 kuralı, çalışma günleri ve saatleri, tasarımı olmayan müşteri, kendi dosyasını getirme, toplu ve kulüp siparişi, telifli karakter ve logolar, iade ve hatalı baskı, sipariş verme ve teslim alma.
+2. Yanıtlar yalnızca ai-app/knowledge/dropix-bilgi.md ve ürün kataloğundaki bilgilere dayansın; yeni kural, fiyat ya da vaat eklenmesin. Bilgi dosyasında karşılığı olmayan soru yerine, karşılığı olan başka bir soru seçilsin.
+3. Bölümün altında "Sorunun yanıtı yok mu?" satırı ile asistanı açan bir düğme ve İletişim sayfasına bağlantı olsun. Footer'a 7 sayfada "SSS" bağlantısı eklensin.
+4. Bölüm klavyeyle kullanılabilsin, JavaScript kapalıyken de açılsın, 390 ve 320 px genişlikte taşmasın.
+5. Sekme simgesi: favicon bağlantılarına sürüm parametresi ekle ki tarayıcılar yeni simgeyi yüklesin.
+6. Hero görseli: Beyaz geçiş her ekran genişliğinde yumuşak bitsin, dikey çizgi görünmesin. Başlık ve metnin okunabilirliği korunsun.
+7. CRM Bugün ekranındaki KPI kartları satırı eşit paylaşsın; değerler kartın dışına taşmasın.
+8. Site sayfa başlığında, footer'da ve README'nin ilk satırında tanım "Dropix Baskı Stüdyosu" olsun; logo "dropix" kalsın. README'nin başında bunun bir ders projesi olduğu tek cümleyle yazsın.
+9. Logo yazısı, yazı tipi bulunmayan cihazlarda da çizim alanından taşmasın.
+10. SSS'deki teslim saati, çalışma günleri ve iade bilgisinin bilgi dosyasıyla aynı olduğunu denetleyen bir otomatik test ekle.
+
+**S — Style (Biçim):**
+Mevcut tasarım dili, token'lar ve bileşenler kullanılır; yeni kütüphane eklenmez. Açılır kapanır yapı için yerel HTML details/summary kullanılır.
+
+**T — Tone (Üslup):**
+Deneyimli bir UX yazarı ve front-end geliştirici gibi davran. Yanıtlar 1–3 cümle, samimi ve net Türkçe olsun.
+
+**A — Audience (Kitle):**
+Bandırma'da ilk kez sipariş verecek öğrenciler, kulüpler ve esnaf.
+
+**R — Response (Çıktı):**
+- 8 soru ve yanıtın tam metni, her birinin dayandığı bilgi satırı.
+- Değişen dosyalar ve her madde için bir satırlık açıklama.
+- Erişilebilirlik ve genişlik kontrolünün yöntemi.
+- Testlerin ve check_data.py'nin sonucu.
+
+**Kabul kriterleri:** 79 otomatik test geçti (7'si yeni: SSS–bilgi dosyası eşleşmesi, bağlantılar, footer); check_data.py mantık 23/23, gerçekçilik 4/4. Tarayıcıda açılmadı: hero geçişi 320–2560 px arası 9 genişlikte görsel üzerinde hesaplanıp önizlendi, KPI değerlerinin karta sığdığı yazı genişliği ölçülerek, SSS'nin klavye ve 390 / 320 px uyumu kod incelemesi ve kelime genişliği hesabıyla kontrol edildi.
+
+**Sonuç notu:** Hero'daki çizginin nedeni geçişin kendisi değil, altından görünen duvar köşesiydi; ilk düzeltme 1024 px'te ve telefonda ürünleri fazla kapattığı için beyaz alan köşenin konumuna göre hesaplandı. SSS'nin 8 yanıtı bilgi dosyasına ve ürün kataloğuna dayanıyor; bilgi dosyasında karşılığı olmayan ödeme konusu eklenmedi.

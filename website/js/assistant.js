@@ -25,6 +25,7 @@
 
   var state = load();
   var busy = false;
+  var opener = null;   // asistanı açan sayfa düğmesi
 
   function load() {
     try {
@@ -125,10 +126,15 @@
     panel.hidden = !open;
     fab.hidden = open;
     fab.setAttribute("aria-expanded", String(open));
-    if (open) { log.scrollTop = log.scrollHeight; input.focus(); } else { fab.focus(); }
+    if (open) { log.scrollTop = log.scrollHeight; input.focus(); } else { (opener || fab).focus(); opener = null; }
   }
 
   fab.addEventListener("click", function () { setOpen(true); });
+  // Sayfadaki "Asistana sor" düğmeleri: JavaScript yoksa gizli kalır, kapanınca odak düğmeye döner
+  document.querySelectorAll("[data-assistant-open]").forEach(function (button) {
+    button.hidden = false;
+    button.addEventListener("click", function () { opener = button; setOpen(true); });
+  });
   closeBtn.addEventListener("click", function () { setOpen(false); });
   clearBtn.addEventListener("click", function () {
     state.messages = [];

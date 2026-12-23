@@ -1,3 +1,5 @@
+# Dropix Baskı Stüdyosu
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="website/assets/brand/logo-dark.svg">
@@ -5,13 +7,13 @@
   </picture>
 </p>
 
-# Dropix · YBS3159 Final Projesi
+Bu proje, Üretici Yapay Zekâ dersi (YBS3159) için hazırlanmış kurgusal bir girişimdir.
 
 Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
 
 ## Projenin parçaları
 
-- **Web sitesi:** Altı sayfa ve KVKK metni. Sipariş / tasarım randevusu, Bize Ulaşın ve bülten formları sunucuya kaydedilir.
+- **Web sitesi:** Altı sayfa ve KVKK metni; ana sayfada sıkça sorulan sorular bölümü. Sipariş / tasarım randevusu, Bize Ulaşın ve bülten formları sunucuya kaydedilir.
 - **CRM (`/admin`):** Yalnızca giriş yapan demo hesaplar açabilir. Bugün (KPI'lar ve sipariş durumlarının değiştirildiği üretim panosu), Analiz, Müşteriler ve 360° profil, Segmentler (RFM, kohort), Mesajlar ve Kampanyalar.
 - **Dropix Asistan:** Gemini ile çalışan asistan. Sitede müşteri asistanı, CRM'de yönetici asistanı ve ikisini birlikte içeren bir masaüstü uygulaması.
 - Üç parça da aynı SQLite veritabanını kullanır: siteden ya da asistandan gelen sipariş, CRM'i yenileyince görünür.
