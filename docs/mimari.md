@@ -35,9 +35,9 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/dropix.db`) kullanı
 | `POST /api/assistant/customer/pending` | Yalnızca taslağı oluşturan tarayıcı oturumu | Taslak hâlâ geçerliyse özetini döndürür (tüketmez), değilse 404 |
 
 | `POST /api/assistant/admin` | Giriş yapmış yönetici ve pazarlama rolü (giriş yoksa 401, diğer roller 403) | Yönetici sohbeti (araçsız); `reply` ve varsa `warning` döndürür |
-| `POST /api/assistant/admin/campaign-options` | Aynı roller | Segment ve kanal listesi |
-| `POST /api/assistant/admin/campaign-text` | Aynı roller | `{"segment", "channel": "sms"/"eposta"/"ikisi"}` → Gemini'den JSON metin; kaydetmez, kontrol sonucunu (`issues`) döndürür |
-| `POST /api/assistant/admin/campaign` | Aynı roller | Kullanıcının (düzenlediği) metni kontrol eder, Kampanyalar'a `status = 'taslak'` yazar; "ikisi" için SMS ve e-posta ayrı iki taslak |
+| `POST /api/assistant/admin/campaign-options` | Aynı roller | Segment listesi |
+| `POST /api/assistant/admin/campaign-text` | Aynı roller | `{"segment"}` → Gemini'den JSON metin; kaydetmez, kontrol sonucunu (`issues`) döndürür |
+| `POST /api/assistant/admin/campaign` | Aynı roller | Kullanıcının (düzenlediği) metni kontrol eder, Kampanyalar'a `status = 'taslak'` yazar |
 
 İstekler yalnızca JSON kabul edilir (diğerleri 415). "Rol olarak görüntüle" açıksa görüntülenen rol esas alınır.
 
@@ -57,15 +57,19 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/dropix.db`) kullanı
 1. Back-end her istekte toplu bir CRM özeti hesaplar (`crm_snapshot`):
    - bu hafta (Pazartesi–bugün) ve geçen haftanın aynı günleri: net ciro, geçerli sipariş, ortalama sepet, yeni müşteri, tekrar oranı, değişim yüzdeleri;
    - bugün ve açık işler: Bugün ekranındaki KPI'lar ve açık siparişlerin durum sayıları;
-   - segmentler: her segmentin müşteri sayısı, payı, ortalama harcaması, son siparişten bu yana ortalama gün, e-posta ve SMS izinli aktif müşteri sayısı.
+   - segmentler: her segmentin müşteri sayısı, payı, ortalama harcaması, son siparişten bu yana ortalama gün, e-posta izinli aktif müşteri sayısı.
    Sayılar modele biçimlendirilmiş metin olarak gider; model hesap yapmaz.
 2. **Gizlilik:** Özette müşteri adı, telefonu, e-postası, sipariş notu ya da tek bir müşteri kaydı yoktur. Belirli bir müşteri sorulursa asistan Müşteriler ekranını (`#musteriler`) gösterir.
 3. **Sayı doğrulama:** Yanıttaki (ve taslak metinlerindeki) her sayı, özet, ürün listesi ve kullanıcının mesajıyla karşılaştırılır. Kaynakta olmayan bir sayı varsa yanıta uyarı eklenir. 0–10 arası küçük sayılar (madde numarası vb.) serbesttir.
 4. Sohbette araç yoktur. "Kampanya yaz" denirse asistan metni sohbete yazmaz, "Kampanya metni yaz" bölümünü gösterir.
-5. **Kampanya metni yaz** (pencerede ayrı sekme): Kullanıcı segment ve kanal (SMS, e-posta ya da ikisi) seçer. Back-end Gemini'den yapılandırılmış çıktı ister (`response_mime_type = application/json`, şema: `sms`, `email_konu`, `email_metin`). Girdi olarak yalnızca seçilen segmentin toplu değerleri, ürün listesi ve bilgi dosyası gider. Metin önizlenir ve düzenlenebilir.
+5. **Kampanya metni yaz** (pencerede ayrı sekme): Kullanıcı segment seçer. Back-end Gemini'den yapılandırılmış çıktı ister (`response_mime_type = application/json`, şema: `email_konu`, `email_metin`). Girdi olarak yalnızca seçilen segmentin toplu değerleri, ürün listesi ve bilgi dosyası gider. Metin önizlenir ve düzenlenebilir.
 6. **Metin kontrolü** (`check_campaign_text`, hem üretimde hem kayıtta): uzunluklar; `%`; bilgi dosyasında olmayan vaatler (indirim, ücretsiz, bedava, ikram, kahve, çekiliş, kupon, kargo, son gün, sınırlı süre, fırsat …); ürün listesinde ve bilgi dosyasında olmayan sayı ve fiyatlar. Sorun varsa önizlemede uyarı çıkar, kayıt reddedilir (400).
 7. "Taslak olarak kaydet" butonu metni `campaigns` tablosuna `status = 'taslak'`, hedef segment ve metinle yazar. Taslak için alıcı listesi (`campaign_events`) oluşturulmaz, yani hiçbir şey "gönderildi" sayılmaz. Model bu adrese erişemez. Kampanyalar ekranı taslağı "Taslak" durumuyla ve metinleriyle gösterir.
-8. Şema: `campaigns` tablosuna `status`, `sms_text`, `email_subject`, `email_text` sütunları eklendi. Eski veritabanı dosyalarına `init_db` (`python app.py` açılışı) bu sütunları bir kez ekler (`backend/db.py`, `_migrate`). Mevcut kampanyalar `aktif` olur, veri silinmez. Not: `FLASK_DEBUG=1` ile açık sunucu bir `.py` dosyası değişince kendini yeniden başlatır ve `__main__` altındaki `init_db()` yeniden çalışır; şema değişiklikleri bu yüzden açık geliştirme sunucusunda hemen uygulanır.
+8. Şema: `campaigns` tablosuna `status`, `email_subject`, `email_text` sütunları eklendi. Eski veritabanı dosyalarına `init_db` (`python app.py` açılışı) bu sütunları bir kez ekler (`backend/db.py`, `_migrate`). Mevcut kampanyalar `aktif` olur, veri silinmez. Not: `FLASK_DEBUG=1` ile açık sunucu bir `.py` dosyası değişince kendini yeniden başlatır ve `__main__` altındaki `init_db()` yeniden çalışır; şema değişiklikleri bu yüzden açık geliştirme sunucusunda hemen uygulanır.
+
+### Kampanya test maili
+
+`POST /api/admin/campaigns/<id>/test-mail` (yönetici ve pazarlama rolü) kampanyanın konusunu ve metnini `backend/services/mailer.py` ile stüdyonun kendi adresine (`GMAIL_USER`) gönderir. İstek gövdesi boş JSON olmalıdır (`{}`); alıcı ya da başka bir alan gelirse 400 döner. Konusu ya da metni boş kampanya da 400 alır. Mail düz metin ve sade HTML sürümü içerir; dış görsel ve izleme kodu yoktur. İki gönderim arasında en az 60 saniye olmalı, saatte en fazla 5 gönderim yapılabilir (429); sayaç bellektedir, sunucu yeniden açılınca sıfırlanır. Hata olursa yeniden denenmez (502). Test maili `campaign_events` tablosuna yazılmaz. Kampanyayı kaydetmek hiçbir mail göndermez.
 
 ### Sohbet penceresi (site ve CRM)
 

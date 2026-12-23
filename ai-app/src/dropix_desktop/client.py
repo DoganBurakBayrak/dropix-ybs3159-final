@@ -89,8 +89,8 @@ class Client:
     def campaign_options(self):
         return self.request("/api/assistant/admin/campaign-options", {})
 
-    def campaign_text(self, segment, channel):
-        return self.request("/api/assistant/admin/campaign-text", {"segment": segment, "channel": channel})
+    def campaign_text(self, segment):
+        return self.request("/api/assistant/admin/campaign-text", {"segment": segment})
 
     def save_campaign(self, fields):
         return self.request("/api/assistant/admin/campaign", fields)

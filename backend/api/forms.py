@@ -34,9 +34,9 @@ def _is_spam(data):
 
 def _give_email_consent(conn, customer_id):
     conn.execute(
-        """INSERT INTO consents (customer_id, channel, permission_status, source)
-           VALUES (?, 'eposta', 'verildi', 'web')
-           ON CONFLICT (customer_id, channel) DO UPDATE
+        """INSERT INTO consents (customer_id, permission_status, source)
+           VALUES (?, 'verildi', 'web')
+           ON CONFLICT (customer_id) DO UPDATE
            SET permission_status = 'verildi', source = 'web', updated_at = datetime('now', 'localtime')""",
         (customer_id,),
     )

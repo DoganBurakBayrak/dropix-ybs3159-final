@@ -109,19 +109,17 @@ CREATE TABLE IF NOT EXISTS tickets (
 CREATE INDEX IF NOT EXISTS ix_tickets_status   ON tickets(status);
 CREATE INDEX IF NOT EXISTS ix_tickets_customer ON tickets(customer_id);
 
--- Pazarlama kampanyaları (bir segmente yönelik)
+-- Pazarlama kampanyaları (bir segmente yönelik; tek kanal e-posta)
 CREATE TABLE IF NOT EXISTS campaigns (
     campaign_id          INTEGER PRIMARY KEY,
     campaign_name        TEXT    NOT NULL,
     target_segment       TEXT    NOT NULL,
     start_date           TEXT    NOT NULL,
     end_date             TEXT    NOT NULL,
-    channel              TEXT    NOT NULL CHECK (channel IN ('eposta', 'sms', 'instagram')),
     budget_kurus         INTEGER NOT NULL DEFAULT 0 CHECK (budget_kurus >= 0),
     is_synthetic         INTEGER NOT NULL DEFAULT 0 CHECK (is_synthetic IN (0, 1)),
     status               TEXT    NOT NULL DEFAULT 'aktif' CHECK (status IN ('taslak', 'aktif')),  -- taslak: alıcı listesi yok
-    sms_text             TEXT,               -- asistanın hazırladığı metinler (taslakta dolu)
-    email_subject        TEXT,
+    email_subject        TEXT,               -- kampanya mailinin konusu ve metni
     email_text           TEXT,
     CHECK (end_date >= start_date)
 );
@@ -137,16 +135,14 @@ CREATE TABLE IF NOT EXISTS campaign_events (
 );
 CREATE INDEX IF NOT EXISTS ix_campaign_events_campaign ON campaign_events(campaign_id);
 
--- İletişim izinleri (KVKK): her müşteri ve kanal için tek kayıt
+-- E-posta izinleri (KVKK): her müşteri için tek kayıt
 CREATE TABLE IF NOT EXISTS consents (
     consent_id           INTEGER PRIMARY KEY,
-    customer_id          INTEGER NOT NULL REFERENCES customers(customer_id),
-    channel              TEXT    NOT NULL CHECK (channel IN ('eposta', 'sms')),
+    customer_id          INTEGER NOT NULL UNIQUE REFERENCES customers(customer_id),
     permission_status    TEXT    NOT NULL CHECK (permission_status IN ('verildi', 'geri_alindi')),
     source               TEXT    NOT NULL DEFAULT 'web'
                          CHECK (source IN ('web', 'magaza', 'asistan')),
-    updated_at           TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
-    UNIQUE (customer_id, channel)
+    updated_at           TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
 -- CRM yönetici hesapları (şifre yalnızca hash olarak saklanır)

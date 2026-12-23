@@ -90,12 +90,12 @@ def customer_profile(cid):
               FROM interactions WHERE customer_id = ? ORDER BY interaction_date DESC, interaction_id DESC""",
                              (cid,)).fetchall()
         consents = conn.execute("""
-            SELECT channel, permission_status, source, updated_at FROM consents WHERE customer_id = ?""",
+            SELECT permission_status, source, updated_at FROM consents WHERE customer_id = ?""",
                                 (cid,)).fetchall()
         campaigns = conn.execute("""
-            SELECT k.campaign_name, k.channel, MIN(e.event_date) AS sent,
+            SELECT k.campaign_name, MIN(e.event_date) AS sent,
                    MAX(e.event_type = 'acildi') AS opened,
-                   MAX(e.event_type = 'siparise_dondu') AND (k.channel <> 'eposta' OR MAX(e.event_type = 'acildi')) AS converted
+                   MAX(e.event_type = 'siparise_dondu') AND MAX(e.event_type = 'acildi') AS converted
               FROM campaign_events e JOIN campaigns k USING (campaign_id)
              WHERE e.customer_id = ? GROUP BY k.campaign_id ORDER BY sent DESC""", (cid,)).fetchall()
     finally:

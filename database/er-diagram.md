@@ -82,8 +82,10 @@ erDiagram
         text target_segment
         text start_date
         text end_date
-        text channel
         int budget_kurus
+        text status
+        text email_subject
+        text email_text
     }
     campaign_events {
         int event_id PK
@@ -95,7 +97,6 @@ erDiagram
     consents {
         int consent_id PK
         int customer_id FK
-        text channel
         text permission_status
         text source
         text updated_at

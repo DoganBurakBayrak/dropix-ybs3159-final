@@ -76,11 +76,10 @@ SQL_CHECKS = [
          WHERE i.is_free_reprint = 1
            AND NOT EXISTS (SELECT 1 FROM tickets t
                             WHERE t.related_order_id = i.order_id AND t.category = 'baski_hatasi')"""),
-    (17, "İzni olmayan müşteriye kampanya", """
-        SELECT COUNT(*) FROM campaign_events e JOIN campaigns k USING (campaign_id)
+    (17, "E-posta izni olmayan müşteriye kampanya", """
+        SELECT COUNT(*) FROM campaign_events e
          WHERE NOT EXISTS (SELECT 1 FROM consents s
-                            WHERE s.customer_id = e.customer_id AND s.channel = k.channel
-                              AND s.permission_status = 'verildi')"""),
+                            WHERE s.customer_id = e.customer_id AND s.permission_status = 'verildi')"""),
     (18, "Sentetik müşteride e-posta / telefon", """
         SELECT COUNT(*) FROM customers
          WHERE is_synthetic = 1 AND (email IS NOT NULL OR phone IS NOT NULL)"""),
@@ -121,10 +120,10 @@ def check_campaign_crosscheck(conn):
                  WHERE e.campaign_id = k.campaign_id AND e.event_type = 'acildi'),
                (SELECT COUNT(DISTINCT e.customer_id) FROM campaign_events e
                  WHERE e.campaign_id = k.campaign_id AND e.event_type = 'siparise_dondu'
-                   AND (k.channel <> 'eposta' OR EXISTS (
+                   AND EXISTS (
                         SELECT 1 FROM campaign_events a
                          WHERE a.campaign_id = e.campaign_id AND a.customer_id = e.customer_id
-                           AND a.event_type = 'acildi')))
+                           AND a.event_type = 'acildi'))
           FROM campaigns k""").fetchall()
     return sum(1 for r in own if crm.get(r[0]) != tuple(r[1:]))
 

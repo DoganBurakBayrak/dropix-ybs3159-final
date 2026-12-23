@@ -104,14 +104,39 @@ SEASON_BOOST = {
     12: {4: 1.8, 5: 1.8, 2: 1.5},                 # yılbaşı
 }
 
-# Her yıl tekrarlanan kampanyalar: (ad, hedef, (ay, gün) başlangıç, (ay, gün) bitiş, kanal, bütçe)
+# Her yıl tekrarlanan kampanyalar: (ad, hedef, (ay, gün) başlangıç, (ay, gün) bitiş, bütçe, konu, metin)
+# Metinler yalnızca bilgi dosyasına ve ürün kataloğuna dayanır; indirim ya da yeni vaat içermez.
 CAMPAIGN_TEMPLATES = [
-    ("Sevgililer Günü Kupa", "bireysel", (2, 1), (2, 14), "eposta", 150000),
-    ("Anneler Günü Kanvas", "bireysel", (4, 27), (5, 10), "eposta", 150000),
-    ("Mezuniyet Hoodie", "ogrenci", (6, 1), (6, 20), "sms", 100000),
-    ("Yaz Sticker", "esnaf", (7, 6), (7, 26), "sms", 80000),
-    ("Yeni Dönem Kulüp Tişörtü", "kulup", (9, 14), (10, 4), "eposta", 200000),
-    ("Yılbaşı Hediye", "tum_musteriler", (12, 1), (12, 14), "eposta", 200000),
+    ("Sevgililer Günü Kupa", "bireysel", (2, 1), (2, 14), 150000,
+     "Sevgililer Günü için kişiye özel kupa",
+     "Merhaba,\n\nSevgililer Günü için aklında bir fikir varsa onu kişiye özel bir kupaya çevirelim. "
+     "Hazır tasarım gerekmez; fikrini anlatman yeterli, stüdyoda birlikte tasarlarız.\n\n"
+     "Sipariş talebini sitemizdeki formdan bırakabilirsin."),
+    ("Anneler Günü Kanvas", "bireysel", (4, 27), (5, 10), 150000,
+     "Annen için bir fotoğrafını kanvasa basalım",
+     "Merhaba,\n\nAnneler Günü için kendi çektiğin bir fotoğrafı kanvas tabloya basabiliriz. "
+     "Dosyanı PNG, JPG ya da PDF olarak getirebilirsin.\n\n"
+     "Fotoğraf eski ya da yıpranmışsa önce restore ederiz. Sipariş talebini sitemizdeki formdan bırakabilirsin."),
+    ("Mezuniyet Hoodie", "ogrenci", (6, 1), (6, 20), 100000,
+     "Mezuniyet için kendi hoodie tasarımın",
+     "Merhaba,\n\nMezuniyeti kendi tasarımın bir hoodie ile hatırlamak ister misin? "
+     "Fikrini anlat, stüdyoda yapay zekâ araçlarıyla birlikte tasarlayalım.\n\n"
+     "Sipariş talebini bıraktığında seni arayıp fiyatı ve teslim saatini netleştiririz."),
+    ("Yaz Sticker", "esnaf", (7, 6), (7, 26), 80000,
+     "Dükkânının logosuyla sticker seti",
+     "Merhaba,\n\nKendi dükkânının logosunu 20 adetlik sticker setine basabiliriz. "
+     "Logon PNG, JPG ya da PDF olarak varsa getirmen yeterli; yoksa fikrini stüdyoda birlikte tasarlarız.\n\n"
+     "Sipariş talebini sitemizdeki formdan bırakabilirsin."),
+    ("Yeni Dönem Kulüp Tişörtü", "kulup", (9, 14), (10, 4), 200000,
+     "Yeni dönem için kulüp tişörtünü tasarlayalım",
+     "Merhaba,\n\nYeni dönem etkinliklerin için kulüp tişörtünü birlikte tasarlayalım. "
+     "Toplu tişört en az 10 adetle veriliyor, fiyatı adet başına.\n\n"
+     "Talebini sitemizdeki formdan bırak; teslim gününü telefonda netleştiririz."),
+    ("Yılbaşı Hediye", "tum_musteriler", (12, 1), (12, 14), 200000,
+     "Yılbaşı hediyeni birlikte tasarlayalım",
+     "Merhaba,\n\nYılbaşı için kişiye özel bir kupa, tişört ya da kanvas tablo hazırlayabiliriz. "
+     "Fikrini anlatman yeterli; tasarımı stüdyoda birlikte yaparız.\n\n"
+     "Sipariş talebini bıraktığında seni arayıp fiyatı ve teslim gününü netleştiririz."),
 ]
 
 
@@ -121,13 +146,13 @@ def period_start(end: date) -> date:
 
 
 def campaigns_for(start: date, end: date):
-    """Dönemde başlayan kampanyalar (yıl adıyla): (ad, hedef, başlangıç, bitiş, kanal, bütçe)."""
+    """Dönemde başlayan kampanyalar (yıl adıyla): (ad, hedef, başlangıç, bitiş, bütçe, konu, metin)."""
     out = []
     for y in range(start.year, end.year + 1):
-        for name, seg, (m1, d1), (m2, d2), ch, budget in CAMPAIGN_TEMPLATES:
+        for name, seg, (m1, d1), (m2, d2), *rest in CAMPAIGN_TEMPLATES:
             s, e = date(y, m1, d1), date(y, m2, d2)
             if start <= s <= end:
-                out.append((f"{name} {y}", seg, s.isoformat(), e.isoformat(), ch, budget))
+                out.append((f"{name} {y}", seg, s.isoformat(), e.isoformat(), *rest))
     return out
 
 DESIGN_NOTES = {
@@ -502,45 +527,41 @@ def generate(conn, end: date, cutoff: datetime = None):
              itype, INTERACTION_NOTES[itype]),
         )
 
-    # 7) İletişim izinleri (KVKK)
-    consent_ok = defaultdict(set)  # kanal → izinli müşteri ID'leri
+    # 7) E-posta izinleri (KVKK)
+    consent_ok = set()  # izinli müşteri ID'leri
     for cid, first_dt, ctype, idx, k in customers:
-        for channel, rate in (("eposta", 0.55), ("sms", 0.30)):
-            if rng.random() >= rate:
-                continue
-            revoked = rng.random() < 0.10
-            when = first_dt
-            if revoked:
-                later = days[idx:]
-                when = max(rt(rng.choice(later)), first_dt)
-            else:
-                consent_ok[channel].add(cid)
-            conn.execute(
-                "INSERT INTO consents (customer_id, channel, permission_status, source, updated_at)"
-                " VALUES (?, ?, ?, ?, ?)",
-                (cid, channel, "geri_alindi" if revoked else "verildi",
-                 rng.choice(["web", "magaza"]), fmt(when)),
-            )
+        if rng.random() >= 0.55:
+            continue
+        revoked = rng.random() < 0.10
+        when = first_dt
+        if revoked:
+            when = max(rt(rng.choice(days[idx:])), first_dt)
+        else:
+            consent_ok.add(cid)
+        conn.execute(
+            "INSERT INTO consents (customer_id, permission_status, source, updated_at) VALUES (?, ?, ?, ?)",
+            (cid, "geri_alindi" if revoked else "verildi", rng.choice(["web", "magaza"]), fmt(when)),
+        )
 
     # 8) Kampanyalar ve olaylar (yalnızca izinli müşterilere)
-    for name, segment, s, e, channel, budget in CAMPAIGNS:
+    for name, segment, s, e, budget, subject, text in CAMPAIGNS:
         s_d, e_d = date.fromisoformat(s), min(date.fromisoformat(e), end)
         if s_d > end:
             continue
         cur = conn.execute(
-            "INSERT INTO campaigns (campaign_name, target_segment, start_date, end_date, channel,"
-            " budget_kurus, is_synthetic) VALUES (?, ?, ?, ?, ?, ?, 1)",
-            (name, segment, s, e_d.isoformat(), channel, budget),
+            "INSERT INTO campaigns (campaign_name, target_segment, start_date, end_date, budget_kurus,"
+            " email_subject, email_text, is_synthetic) VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
+            (name, segment, s, e_d.isoformat(), budget, subject, text),
         )
         camp_id = cur.lastrowid
         for cid, first_dt, ctype, idx, k in customers:
-            if first_dt.date() >= s_d or cid not in consent_ok[channel]:
+            if first_dt.date() >= s_d or cid not in consent_ok:
                 continue
             if segment != "tum_musteriler" and ctype != segment:
                 continue
             conn.execute("INSERT INTO campaign_events (campaign_id, customer_id, event_date, event_type)"
                          " VALUES (?, ?, ?, 'gonderildi')", (camp_id, cid, s))
-            if channel == "eposta" and rng.random() < 0.40:
+            if rng.random() < 0.40:
                 opened = s_d + timedelta(days=rng.randint(0, (e_d - s_d).days))
                 conn.execute("INSERT INTO campaign_events (campaign_id, customer_id, event_date, event_type)"
                              " VALUES (?, ?, ?, 'acildi')", (camp_id, cid, opened.isoformat()))

@@ -12,7 +12,7 @@ veritabanını kullanır ve `/admin` altında çalışır. KPI formülleri: `kpi
 | Sipariş | Stüdyoya verilen baskı işi. Bir siparişte birden çok ürün kalemi olabilir. Tasarım randevusu da sipariş olarak açılır (ürün: Yapay zekâ tasarım seansı). | `orders`, `order_items` |
 | Destek talebi | "Bize Ulaşın" mesajı, soru, şikâyet ya da baskı hatası bildirimi. Bir müşteriye ve isteğe bağlı olarak bir siparişe bağlanabilir. | `tickets` |
 | Kampanya | Belirli bir müşteri segmentine belirli bir dönemde gönderilen pazarlama çalışması. | `campaigns`, `campaign_events` |
-| İletişim izni | Müşterinin e-posta / SMS ile pazarlama mesajı almayı kabul edip etmediği (KVKK). | `consents` |
+| İletişim izni | Müşterinin e-posta ile pazarlama mesajı almayı kabul edip etmediği (KVKK). | `consents` |
 | Etkileşim | Müşteriyle yapılan kayıtlı temas (telefon, mağaza ziyareti, not). | `interactions` |
 
 ## 2. Sipariş durum akışı

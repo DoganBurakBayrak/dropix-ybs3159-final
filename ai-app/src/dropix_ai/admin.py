@@ -10,7 +10,7 @@ from pathlib import Path
 
 from backend.api.admin import _today_kpis
 from backend.api.crm_analytics import period_kpis
-from backend.api.crm_campaigns import TARGETS, audience
+from backend.api.crm_campaigns import TARGETS, TEXT_LIMITS, audience, check_email_text, other_channel
 from backend.db import get_connection
 from backend.services.segments import RULES, SEGMENTS, customer_metrics
 from dropix_ai import llm
@@ -94,9 +94,7 @@ def crm_snapshot(conn, today=None):
     ]
 
     metrics = customer_metrics(conn, today)
-    allowed = {ch: {r[0] for r in conn.execute(
-        "SELECT customer_id FROM consents WHERE channel = ? AND permission_status = 'verildi'", (ch,))}
-        for ch in ("eposta", "sms")}
+    allowed = {r[0] for r in conn.execute("SELECT customer_id FROM consents WHERE permission_status = 'verildi'")}
     total = len(metrics)
     lines += [f"\n## Segmentler (RFM, toplam {total} müşteri; CRM Segmentler ekranıyla aynı)"]
     for key, label in SEGMENTS.items():
@@ -109,8 +107,7 @@ def crm_snapshot(conn, today=None):
             f"- {label} [{key}]: {len(group)} müşteri ({_pct(round(100 * len(group) / total, 1))}), "
             f"ortalama harcama {_tl(round(sum(m['monetary_kurus'] for m in group) / len(group)))}"
             + (f", son siparişten bu yana ortalama {_num(round(sum(rec) / len(rec), 1))} gün" if rec else "")
-            + f"; e-posta izinli aktif {sum(m['customer_id'] in allowed['eposta'] for m in active)}, "
-              f"SMS izinli aktif {sum(m['customer_id'] in allowed['sms'] for m in active)}")
+            + f"; e-posta izinli aktif {sum(m['customer_id'] in allowed for m in active)}")
     return "\n".join(lines)
 
 
@@ -171,8 +168,6 @@ def reply(messages, role_label, screens):
 
 
 # ---------- Kampanya metni (ayrı bölüm) ----------
-CHANNELS = {"sms": "SMS", "eposta": "E-posta", "ikisi": "SMS + e-posta"}
-LIMITS = {"name": (3, 80), "sms": (20, 160), "email_subject": (3, 80), "email_text": (50, 1200)}
 # Bilgi dosyasında ve ürün listesinde olmayan vaatler: metinde geçerse kaydedilmez
 PROMISES = ("indirim", "ücretsiz", "bedava", "ikram", "kahve", "çay ", "çekiliş", "yarışma", "kupon", "promosyon",
             "kampanya kodu", "hediye çeki", "kargo", "puan kazan", "son gün", "sınırlı süre", "fırsat", "tadım",
@@ -180,11 +175,10 @@ PROMISES = ("indirim", "ücretsiz", "bedava", "ikram", "kahve", "çay ", "çekil
 SCHEMA = {
     "type": "object",
     "properties": {
-        "sms": {"type": "string", "description": "En fazla 160 karakter; SMS istenmediyse boş"},
-        "email_konu": {"type": "string", "description": "En fazla 60 karakter; e-posta istenmediyse boş"},
-        "email_metin": {"type": "string", "description": "3–5 cümle; e-posta istenmediyse boş"},
+        "email_konu": {"type": "string", "description": "En fazla 60 karakter"},
+        "email_metin": {"type": "string", "description": "3–5 cümle"},
     },
-    "required": ["sms", "email_konu", "email_metin"],
+    "required": ["email_konu", "email_metin"],
 }
 
 
@@ -195,8 +189,7 @@ def campaign_targets():
 def segment_block(conn, key, today=None):
     """Yalnızca seçilen segmentin toplu değerleri (kişisel veri yok)."""
     metrics = [m for m in customer_metrics(conn, today) if key == "tum_musteriler" or m["segment"] == key]
-    _, by_mail = audience(conn, key, "eposta")
-    members, by_sms = audience(conn, key, "sms")
+    members, by_mail = audience(conn, key)
     rec = [m["recency_days"] for m in metrics if m["recency_days"] is not None]
     lines = [f"Segment: {TARGETS[key]}" + (f" ({RULES[key]})" if key in RULES else ""),
              f"- Müşteri sayısı: {len(metrics)}, aktif: {len(members)}"]
@@ -204,19 +197,15 @@ def segment_block(conn, key, today=None):
         lines.append(f"- Ortalama harcama: {_tl(round(sum(m['monetary_kurus'] for m in metrics) / len(metrics)))}")
     if rec:
         lines.append(f"- Son siparişten bu yana ortalama: {_num(round(sum(rec) / len(rec), 1))} gün")
-    return "\n".join(lines), {"members": len(members), "eposta": len(by_mail), "sms": len(by_sms)}
+    return "\n".join(lines), {"members": len(members), "eposta": len(by_mail)}
 
 
-def check_campaign_text(fields, channel, source):
+def check_campaign_text(fields, source):
     """Kayıttan önce kontrol: uzunluklar, indirim oranı, bilinmeyen vaatler, kaynakta olmayan sayı ve fiyatlar."""
-    errors = {}
-    need = ["name"] + (["sms"] if channel in ("sms", "ikisi") else []) \
-        + (["email_subject", "email_text"] if channel in ("eposta", "ikisi") else [])
-    for key in need:
-        lo, hi = LIMITS[key]
-        if not lo <= len(fields.get(key, "")) <= hi:
-            errors[key] = f"{lo} ile {hi} karakter arasında olmalı (şu an {len(fields.get(key, ''))})."
-    text = " ".join(fields.get(k, "") for k in need[1:])
+    errors = check_email_text(fields)
+    if not 3 <= len(fields.get("name", "")) <= 80:
+        errors["name"] = "Kampanya adı 3 ile 80 karakter arasında olmalı."
+    text = " ".join(fields.get(k, "") for k in TEXT_LIMITS)
     low = text.replace("I", "ı").replace("İ", "i").lower() + " "
     found = [w.strip() for w in PROMISES if w in low]
     if "%" in text:
@@ -234,54 +223,49 @@ def _campaign_source():
     return product_list() + "\n" + KNOWLEDGE.read_text(encoding="utf-8")
 
 
-def write_campaign(segment, channel):
+def write_campaign(segment):
     """'Metni yaz' butonu: Gemini'den JSON metin ister; kaydetmez. Girdi: segmentin toplu değerleri + bilgi + ürünler."""
-    if segment not in TARGETS or channel not in CHANNELS:
+    if segment not in TARGETS:
         raise ValueError
     conn = get_connection()
     try:
         block, counts = segment_block(conn, segment)
     finally:
         conn.close()
-    prompt = (f"Kanal: {CHANNELS[channel]}\n\n# SEGMENT (toplu değerler)\n{block}\n\n"
+    prompt = (f"# SEGMENT (toplu değerler)\n{block}\n\n"
               f"# ÜRÜN LİSTESİ\n{product_list()}\n\n# BİLGİ DOSYASI (hizmetler)\n{KNOWLEDGE.read_text(encoding='utf-8')}")
     data = llm.generate_json(CAMPAIGN_PROMPT.read_text(encoding="utf-8"), prompt, SCHEMA)
     fields = {
         "name": f"{TARGETS[segment]} · {date.today():%d.%m.%Y}",
-        "sms": str(data.get("sms") or "").strip() if channel in ("sms", "ikisi") else "",
-        "email_subject": str(data.get("email_konu") or "").strip() if channel in ("eposta", "ikisi") else "",
-        "email_text": str(data.get("email_metin") or "").strip() if channel in ("eposta", "ikisi") else "",
+        "email_subject": str(data.get("email_konu") or "").strip(),
+        "email_text": str(data.get("email_metin") or "").strip(),
     }
-    issues = check_campaign_text(fields, channel, _campaign_source())
-    return {**fields, "segment": segment, "segment_label": TARGETS[segment], "channel": channel,
+    issues = check_campaign_text(fields, _campaign_source())
+    return {**fields, "segment": segment, "segment_label": TARGETS[segment],
             "audience": counts, "issues": issues}
 
 
 def save_campaign(data):
     """'Taslak olarak kaydet' butonu: kullanıcının (düzenlediği) metni kontrol eder, status='taslak' yazar.
-    Alıcı listesi oluşturulmaz. 'ikisi' seçildiyse SMS ve e-posta için iki taslak yazılır."""
-    segment, channel = str(data.get("segment") or ""), str(data.get("channel") or "")
+    Alıcı listesi oluşturulmaz, mail gönderilmez."""
+    segment = str(data.get("segment") or "")
     if segment not in TARGETS:
         return False, {"segment": "Listeden bir segment seç."}
-    if channel not in CHANNELS:
-        return False, {"channel": "Kanal seç."}
-    fields = {k: str(data.get(k) or "").strip() for k in LIMITS}
-    errors = check_campaign_text(fields, channel, _campaign_source())
+    if other_channel(data):
+        return False, {"channel": "Kampanyalar yalnızca e-posta ile hazırlanır."}
+    fields = {k: str(data.get(k) or "").strip() for k in ("name", *TEXT_LIMITS)}
+    errors = check_campaign_text(fields, _campaign_source())
     if errors:
         return False, errors
     today = date.today().isoformat()
-    rows = ["sms", "eposta"] if channel == "ikisi" else [channel]
     conn = get_connection()
     try:
         with conn:
-            ids = [conn.execute(
-                """INSERT INTO campaigns (campaign_name, target_segment, start_date, end_date, channel, budget_kurus,
-                                          status, sms_text, email_subject, email_text)
-                   VALUES (?, ?, ?, ?, ?, 0, 'taslak', ?, ?, ?)""",
-                (fields["name"], segment, today, today, ch,
-                 fields["sms"] if ch == "sms" else None,
-                 fields["email_subject"] if ch == "eposta" else None,
-                 fields["email_text"] if ch == "eposta" else None)).lastrowid for ch in rows]
+            kid = conn.execute(
+                """INSERT INTO campaigns (campaign_name, target_segment, start_date, end_date, budget_kurus,
+                                          status, email_subject, email_text)
+                   VALUES (?, ?, ?, ?, 0, 'taslak', ?, ?)""",
+                (fields["name"], segment, today, today, fields["email_subject"], fields["email_text"])).lastrowid
     finally:
         conn.close()
-    return True, {"campaign_ids": ids}
+    return True, {"campaign_id": kid}

@@ -134,12 +134,12 @@ Bu dördü mantık kontrolü değil, gerçekçilik hedefidir: tutmadığında ra
 | Metrik | Tanım |
 |---|---|
 | Alıcı | Kampanyaya "gonderildi" kaydı olan farklı müşteri sayısı |
-| Açılma | Yalnızca e-posta: "acildi" kaydı olan müşteri / alıcı. SMS'te açılma ölçülemez, "—" gösterilir. |
-| Siparişe dönüş | E-posta: kampanyayı açan ("acildi") ve kampanya döneminde sipariş veren ("siparise_dondu") müşteri / alıcı. SMS: kampanya döneminde sipariş veren ("siparise_dondu") müşteri / alıcı. |
+| Açılma | Kampanyayı açan ("acildi" kaydı olan) müşteri / alıcı |
+| Siparişe dönüş | Kampanyayı açıp ("acildi") kampanya döneminde sipariş veren ("siparise_dondu") müşteri / alıcı |
 
-Siparişe dönüş, siparişin kampanya sayesinde verildiğini göstermez; ölçülen yalnızca "açtı ve kampanya döneminde sipariş verdi" (SMS'te "kampanya döneminde sipariş verdi") durumudur. "siparise_dondu" kaydı, alıcının kampanya başlangıcı ile bitişi arasında iptal edilmemiş bir siparişi olduğunda yazılır. Bu tanımla e-postada siparişe dönüş açılmayı geçemez. check_data.py iki mantık kontrolüyle denetler (FAIL): 26a, Kampanyalar ekranının alıcı, açılma ve siparişe dönüş sayılarını ekranın sorgusundan bağımsız bir sorguyla yeniden hesaplar ve kampanya kampanya karşılaştırır; 26b, "siparise_dondu" kaydı olan her alıcının kampanya döneminde (başlangıç ve bitiş günü dahil) iptal edilmemiş en az bir siparişi olduğunu doğrular ve ihlalde ilk üç örneği yazar.
+Siparişe dönüş, siparişin kampanya sayesinde verildiğini göstermez; ölçülen yalnızca "açtı ve kampanya döneminde sipariş verdi" durumudur. "siparise_dondu" kaydı, alıcının kampanya başlangıcı ile bitişi arasında iptal edilmemiş bir siparişi olduğunda yazılır. Bu tanımla siparişe dönüş açılmayı geçemez. check_data.py iki mantık kontrolüyle denetler (FAIL): 26a, Kampanyalar ekranının alıcı, açılma ve siparişe dönüş sayılarını ekranın sorgusundan bağımsız bir sorguyla yeniden hesaplar ve kampanya kampanya karşılaştırır; 26b, "siparise_dondu" kaydı olan her alıcının kampanya döneminde (başlangıç ve bitiş günü dahil) iptal edilmemiş en az bir siparişi olduğunu doğrular ve ihlalde ilk üç örneği yazar.
 
-Yeni kampanyada alıcı listesi, oluşturulduğu anda hedef segmentteki **aktif** ve seçilen kanala (e-posta / SMS) **izin vermiş** müşterilerden hazırlanır. Kampanya o gün başlar. Gerçek e-posta ya da SMS gönderilmez. Açılma ve siparişe dönüş yalnızca sentetik kampanyalarda dolu; yeni kampanyalarda bunları ölçecek bir gönderim altyapısı yok.
+Yeni kampanyada alıcı listesi, oluşturulduğu anda hedef segmentteki **aktif** ve **e-posta izni olan** müşterilerden hazırlanır. Kampanya o gün başlar. Kampanyayı kaydetmek müşterilere mail göndermez. Stüdyonun kendi adresine gönderilen test maili bu metriklere yazılmaz. Açılma ve siparişe dönüş yalnızca sentetik kampanyalarda dolu; yeni kampanyalarda bunları ölçecek bir gönderim altyapısı yok.
 
 ## Mesaj kuralları (Mesajlar ekranı)
 

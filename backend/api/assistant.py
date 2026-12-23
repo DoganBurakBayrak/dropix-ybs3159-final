@@ -114,7 +114,7 @@ def admin_campaign_options():
     denied = _admin_guard()
     if denied:
         return denied
-    return jsonify(ok=True, targets=admin_ai.campaign_targets(), channels=admin_ai.CHANNELS)
+    return jsonify(ok=True, targets=admin_ai.campaign_targets())
 
 
 @bp.post("/admin/campaign-text")
@@ -123,13 +123,15 @@ def admin_campaign_text():
     denied = _admin_guard()
     if denied:
         return denied
+    data = request.get_json(silent=True) or {}
+    if admin_ai.other_channel(data):
+        return jsonify(ok=False, error="Kampanyalar yalnızca e-posta ile hazırlanır."), 400
     if _rate_limited():
         return jsonify(ok=False, error="Çok fazla istek gönderdin, birkaç dakika sonra tekrar dene."), 429
-    data = request.get_json(silent=True) or {}
     try:
-        result = admin_ai.write_campaign(data.get("segment"), data.get("channel"))
+        result = admin_ai.write_campaign(data.get("segment"))
     except ValueError:
-        return jsonify(ok=False, error="Segment ve kanal seç."), 400
+        return jsonify(ok=False, error="Segment seç."), 400
     except llm.AssistantUnavailable:
         return jsonify(ok=False, error=llm.FALLBACK), 503
     return jsonify(ok=True, campaign=result)

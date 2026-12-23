@@ -1351,3 +1351,47 @@ Bandırma'da ilk kez sipariş verecek öğrenciler, kulüpler ve esnaf.
 **Kabul kriterleri:** 79 otomatik test geçti (7'si yeni: SSS–bilgi dosyası eşleşmesi, bağlantılar, footer); check_data.py mantık 23/23, gerçekçilik 4/4. Tarayıcıda açılmadı: hero geçişi 320–2560 px arası 9 genişlikte görsel üzerinde hesaplanıp önizlendi, KPI değerlerinin karta sığdığı yazı genişliği ölçülerek, SSS'nin klavye ve 390 / 320 px uyumu kod incelemesi ve kelime genişliği hesabıyla kontrol edildi.
 
 **Sonuç notu:** Hero'daki çizginin nedeni geçişin kendisi değil, altından görünen duvar köşesiydi; ilk düzeltme 1024 px'te ve telefonda ürünleri fazla kapattığı için beyaz alan köşenin konumuna göre hesaplandı. SSS'nin 8 yanıtı bilgi dosyasına ve ürün kataloğuna dayanıyor; bilgi dosyasında karşılığı olmayan ödeme konusu eklenmedi.
+
+---
+
+## İSTEM 25 · Kampanyaların yalnızca e-posta kanalına geçirilmesi ve test maili
+**Parça:** CRM, veritabanı ve yapay zekâ asistanı · **Araç:** Claude Code · **Tarih:** 23.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+Dropix CRM'inde kampanyalar e-posta ya da SMS kanalıyla kaydedilebiliyor. Stüdyonun SMS altyapısı yok ve SMS kullanılmayacak; bu seçenek arayüzde, müşteri izinlerinde, kampanya metriklerinde ve sentetik veride gereksiz ayrımlar yaratıyor. Kampanyayı hazırlayan kişi, mailin nasıl görüneceğini gerçek bir gelen kutusunda da denetleyemiyor.
+
+**O — Objective (Amaç):**
+1. SMS'i ürünün tamamından kaldır: kampanya oluşturma ve listeleme, kanal seçimi ve sütunu, müşteri profili ve formlardaki SMS izni, asistanın kampanya metni aracı, bilgi ve istem dosyaları, KPI tanımları, ER diyagramı ve belgeler. Tek kanal e-posta olduğu için gereksiz kalan kanal seçimleri de kalksın. Telefon numarası sipariş onayı için kullanılmaya devam etsin.
+2. Veritabanı şeması ve seed buna göre güncellensin. Sentetik SMS kampanyaları e-posta kampanyası olsun; açılma ve siparişe dönüş olayları diğer e-posta kampanyalarıyla aynı kurallarla üretilsin.
+3. Metrikler tek tanıma insin: açılma = kampanyayı açan / gönderilen alıcı; siparişe dönüş = kampanyayı açıp kampanya döneminde sipariş veren / gönderilen alıcı. Kampanyalar ekranı, müşteri profili, docs/kpi-tanimlari.md ve check_data.py aynı tanımı kullansın.
+4. Kampanya alıcıları yalnızca e-posta izni olan müşterilerden oluşsun.
+5. Kampanya ayrıntısına "Kendime test maili gönder" düğmesi ekle:
+   - Mail yalnızca sunucu ayarlarındaki stüdyo adresine gider. İstek alıcı adresi kabul etmez, arayüzde alıcı alanı bulunmaz.
+   - Göndermeden önce konu ve metni gösteren bir onay penceresi açılır.
+   - Konu "[Test]" ile başlar, gönderen adı "Dropix"tir. Mail sade HTML ve düz metin sürümü içerir; dış görsel ve izleme kodu içermez.
+   - Düğmeyi yalnızca yönetici ve pazarlama rolleri kullanabilir; bu kural sunucuda da denetlenir. Arka arkaya gönderim sınırlandırılır.
+   - Sonuç arayüzde açıkça gösterilir; hata olursa otomatik yeniden denenmez.
+   - Test maili kampanya metriklerine yazılmaz.
+6. Kampanyayı kaydetmek ya da başlatmak müşterilere mail göndermez; arayüz bunu kısa bir notla belirtsin.
+7. Otomatik testler ekle: SMS kanalı reddediliyor; test maili yalnızca stüdyo adresine gidiyor; istekteki alıcı bilgisi yok sayılıyor ya da reddediliyor; yetkisiz rol gönderemiyor; kampanya kaydetmek mail göndermiyor.
+
+**S — Style (Biçim):**
+Mevcut mimari, mail servisi, tasarım dili ve bileşenler kullanılır; yeni kütüphane eklenmez.
+
+**T — Tone (Üslup):**
+Deneyimli bir CRM ürün geliştiricisi ve back-end mühendisi gibi davran. Arayüz metinleri kısa ve net Türkçe olsun.
+
+**A — Audience (Kitle):**
+CRM'de kampanya hazırlayan stüdyo yöneticisi ve pazarlama sorumlusu.
+
+**R — Response (Çıktı):**
+- SMS'in kaldırıldığı yerlerin listesi ve kalan eşleşmeler.
+- Şema, seed ve metrik değişikliklerinin özeti.
+- Test mailinin örnek konusu ve metni.
+- Değişen dosyalar.
+- Testlerin ve check_data.py'nin sonucu.
+
+**Kabul kriterleri:** 94 otomatik test geçti (15'i yeni; mail gönderimi testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. SMS kanalı ve istekteki alıcı bilgisi 400 ile reddediliyor, üretim ve destek rolleri 403 alıyor, kampanya kaydetmek mail göndermiyor. Arayüz tarayıcıda açılmadı, gerçek test maili gönderilmedi.
+
+**Sonuç notu:** Kampanyalar tek kanala ve tek metrik tanımına indi; test mailinin her kampanyada kullanılabilmesi için "Yeni kampanya" formuna zorunlu konu ve metin alanı, sentetik kampanyalara da bilgi dosyasına dayanan metinler eklendi. Gelen kutusundaki görünüm ilk gerçek test mailiyle doğrulanacak.

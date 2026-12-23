@@ -14,7 +14,7 @@ Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
 ## Projenin parçaları
 
 - **Web sitesi:** Altı sayfa ve KVKK metni; ana sayfada sıkça sorulan sorular bölümü. Sipariş / tasarım randevusu, Bize Ulaşın ve bülten formları sunucuya kaydedilir.
-- **CRM (`/admin`):** Yalnızca giriş yapan demo hesaplar açabilir. Bugün (KPI'lar ve sipariş durumlarının değiştirildiği üretim panosu), Analiz, Müşteriler ve 360° profil, Segmentler (RFM, kohort), Mesajlar ve Kampanyalar.
+- **CRM (`/admin`):** Yalnızca giriş yapan demo hesaplar açabilir. Bugün (KPI'lar ve sipariş durumlarının değiştirildiği üretim panosu), Analiz, Müşteriler ve 360° profil, Segmentler (RFM, kohort), Mesajlar ve Kampanyalar (yalnızca e-posta; kampanya kaydetmek müşterilere mail göndermez, istenirse stüdyonun kendi adresine test maili gönderilir).
 - **Dropix Asistan:** Gemini ile çalışan asistan. Sitede müşteri asistanı, CRM'de yönetici asistanı ve ikisini birlikte içeren bir masaüstü uygulaması.
 - Üç parça da aynı SQLite veritabanını kullanır: siteden ya da asistandan gelen sipariş, CRM'i yenileyince görünür.
 
@@ -57,7 +57,7 @@ Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan so
 - **Gemini API (`google-genai`):** Asistanın sohbeti ve kampanya metni için; anahtar yalnızca sunucuda kullanılır.
 - **python-dotenv:** Anahtar ve şifreleri koddan ayırıp `.env` dosyasından okumak için.
 - **Tkinter:** Masaüstü uygulaması Python'la birlikte gelen bu kütüphaneyle yazıldı, ek paket gerekmez.
-- **smtplib (standart kütüphane):** Bize Ulaşın mesajlarını ve yeni sipariş bildirimlerini Gmail üzerinden stüdyoya göndermek için.
+- **smtplib (standart kütüphane):** Bize Ulaşın mesajlarını ve yeni sipariş bildirimlerini ve kampanya test maillerini Gmail üzerinden stüdyoya göndermek için.
 
 ## Kurulum ve çalıştırma
 
@@ -74,7 +74,7 @@ Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan so
    ```
    `SECRET_KEY` boş kalırsa uygulama yine açılır, her başlatmada geçici bir anahtar üretir. Bu durumda sunucu yeniden başlayınca CRM oturumu kapanır.
 4. **Asistan için Gemini anahtarı:** Google AI Studio'dan kendi ücretsiz Gemini API anahtarınızı alıp `.env`'deki `GEMINI_API_KEY` satırına yazın. Anahtar yoksa site ve CRM çalışır, yalnızca asistan "Asistan şu an yanıt veremiyor, lütfen bize ulaşın." der. Asistan internet bağlantısı ister.
-5. **E-posta (isteğe bağlı):** Bize Ulaşın mesajlarının ve yeni siparişlerin stüdyonun mail kutusuna gelmesi için `.env`'deki `GMAIL_USER` (Gmail adresi) ve `GMAIL_APP_PASSWORD` (Gmail uygulama şifresi) satırlarını doldurun. Uygulama şifresi, Google hesabında iki adımlı doğrulama açıkken oluşturulur. Boş kalırsa formlar yine çalışır; mesajlar veritabanına ve CRM'e düşer, yalnızca mail gönderilmez.
+5. **E-posta (isteğe bağlı):** Bize Ulaşın mesajlarının ve yeni siparişlerin stüdyonun mail kutusuna gelmesi için `.env`'deki `GMAIL_USER` (Gmail adresi) ve `GMAIL_APP_PASSWORD` (Gmail uygulama şifresi) satırlarını doldurun. Uygulama şifresi, Google hesabında iki adımlı doğrulama açıkken oluşturulur. Boş kalırsa formlar yine çalışır; mesajlar veritabanına ve CRM'e düşer, yalnızca mail gönderilmez. Kampanya ayrıntısındaki "Kendime test maili gönder" düğmesi de bu iki ayarı kullanır; mail yalnızca `GMAIL_USER` adresine gider.
 6. **Sentetik veriyi üretin ve kontrol edin:**
    ```
    python database/seed/seed.py
@@ -115,7 +115,7 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 
 - **Müşteri asistanı** (sitenin her sayfasında sağ alttaki "Dropix Asistan"): Ürün, fiyat, saat ve teslim sorularını bilgi dosyası (`ai-app/knowledge/`) ve veritabanındaki ürün listesiyle yanıtlar. Bilmediği bir şeyde "Bunu bilmiyorum, en doğrusu bize ulaşman." der. Fikri dinleyip ürün ve tasarım yönü önerir, sipariş özetini hazırlar.
 - **Sipariş kaydı:** Asistan siparişi kendisi kaydetmez. Özeti ve toplamı gösterir; kayıt ancak kullanıcı KVKK kutucuğunu işaretleyip "Onayla"ya basınca yapılır ve sipariş CRM'e düşer.
-- **Yönetici asistanı** (CRM'de sağ alttaki "Asistan"; yalnızca yönetici ve pazarlama rolü): CRM'in toplu değerlerini yorumlar. "Kampanya metni yaz" bölümünde seçilen segment için SMS ve e-posta metni hazırlar; metin düzenlenebilir ve yalnızca "Taslak olarak kaydet" butonuyla Kampanyalar ekranına taslak olarak yazılır (gönderim yapılmaz).
+- **Yönetici asistanı** (CRM'de sağ alttaki "Asistan"; yalnızca yönetici ve pazarlama rolü): CRM'in toplu değerlerini yorumlar. "Kampanya metni yaz" bölümünde seçilen segment için e-posta konusu ve metni hazırlar; metin düzenlenebilir ve yalnızca "Taslak olarak kaydet" butonuyla Kampanyalar ekranına taslak olarak yazılır (müşterilere mail gönderilmez).
 - Model `.env`'deki `GEMINI_MODEL` ile değiştirilebilir; boşsa `gemini-3.5-flash-lite`.
 
 ### Masaüstü uygulaması

@@ -32,7 +32,7 @@ def init_db():
 NEW_COLUMNS = {
     "campaigns": [
         ("status", "TEXT NOT NULL DEFAULT 'aktif' CHECK (status IN ('taslak', 'aktif'))"),
-        ("sms_text", "TEXT"), ("email_subject", "TEXT"), ("email_text", "TEXT"),
+        ("email_subject", "TEXT"), ("email_text", "TEXT"),
     ],
 }
 

@@ -26,7 +26,11 @@
       return fetch(url, options).then(function (res) {
         if (res.status === 401) { location.href = "/admin/login"; throw new Error("Oturum kapandı."); }
         return res.json().catch(function () { return { ok: false }; }).then(function (body) {
-          if (!res.ok || !body.ok) throw new Error(body.error || "Sunucuda bir hata oluştu.");
+          if (!res.ok || !body.ok) {
+            var err = new Error(body.error || "Sunucuda bir hata oluştu.");
+            err.errors = body.errors;      // alan hataları (formlarda ilgili alanın altında gösterilir)
+            throw err;
+          }
           return body;
         });
       });
@@ -37,7 +41,7 @@
       ticket: { acik: "Açık", islemde: "İşlemde", cozuldu: "Çözüldü" },
       category: { soru: "Soru", sikayet: "Şikâyet", baski_hatasi: "Baskı hatası", teklif: "Teklif" },
       channel: { web_form: "Web formu", magaza: "Mağaza", asistan: "Asistan", telefon: "Telefon",
-                 iletisim_formu: "İletişim formu", eposta: "E-posta", sms: "SMS", instagram: "Instagram", crm_notu: "CRM notu" }
+                 iletisim_formu: "İletişim formu", eposta: "E-posta", instagram: "Instagram", crm_notu: "CRM notu" }
     },
     label: function (group, key) { return (CRM.labels[group] || {})[key] || key || "—"; },
 

@@ -190,14 +190,11 @@ class CampaignPanel(ttk.Frame):
     def __init__(self, parent, admin):
         super().__init__(parent, style="Body.TFrame", padding=(0, 10, 0, 0))
         self.admin, self.campaign = admin, None
-        self.targets, self.channels = {}, {}
+        self.targets = {}
         row = ttk.Frame(self, style="Body.TFrame")
         ttk.Label(row, text="Segment", style="Body.TLabel").pack(side="left")
         self.segment = ttk.Combobox(row, state="readonly", width=24)
         self.segment.pack(side="left", padx=(6, 14))
-        ttk.Label(row, text="Kanal", style="Body.TLabel").pack(side="left")
-        self.channel = ttk.Combobox(row, state="readonly", width=16)
-        self.channel.pack(side="left", padx=(6, 14))
         self.go = ttk.Button(row, text="Metni yaz", style="Accent.TButton", command=self.write)
         self.go.pack(side="left")
         row.pack(fill="x")
@@ -210,14 +207,10 @@ class CampaignPanel(ttk.Frame):
         self.note = ttk.Label(f, style="Muted.TLabel", wraplength=700)
         self.note.grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
         self.name = self._entry(f, "Kampanya adı", 1)
-        self.sms_label = ttk.Label(f, text="SMS", style="Body.TLabel")
-        self.sms = tk.Text(f, height=3, wrap="word", font=(BODY, 10), relief="solid", bd=1)
-        self.sms_count = ttk.Label(f, style="Muted.TLabel")
-        self.sms.bind("<KeyRelease>", lambda e: self._count())
-        self.subject_label = ttk.Label(f, text="E-posta konusu", style="Body.TLabel")
-        self.subject = ttk.Entry(f, font=(BODY, 10))
-        self.body_label = ttk.Label(f, text="E-posta metni", style="Body.TLabel")
+        self.subject = self._entry(f, "E-posta konusu", 2)
+        ttk.Label(f, text="E-posta metni", style="Body.TLabel").grid(row=3, column=0, sticky="nw", padx=(0, 8), pady=3)
         self.body = tk.Text(f, height=6, wrap="word", font=(BODY, 10), relief="solid", bd=1)
+        self.body.grid(row=3, column=1, sticky="ew", pady=3)
         self.issues = ttk.Label(f, style="Error.TLabel", wraplength=700)
         self.save_btn = ttk.Button(f, text="Taslak olarak kaydet", style="Accent.TButton", command=self.save)
         self.msg = ttk.Label(f, style="Body.TLabel", wraplength=700)
@@ -231,14 +224,9 @@ class CampaignPanel(ttk.Frame):
 
     def load_options(self, j):
         self.targets = {t["label"]: t["key"] for t in j.get("targets", [])}
-        self.channels = {v: k for k, v in (j.get("channels") or {}).items()}
         self.segment.configure(values=list(self.targets))
-        self.channel.configure(values=list(self.channels))
         if self.targets:
             self.segment.current(0)
-        names = list(self.channels)
-        if names:
-            self.channel.current(names.index("SMS + e-posta") if "SMS + e-posta" in names else 0)
 
     def reset(self):
         self.form.pack_forget()
@@ -246,13 +234,13 @@ class CampaignPanel(ttk.Frame):
         self.campaign = None
 
     def write(self):
-        seg, ch = self.targets.get(self.segment.get()), self.channels.get(self.channel.get())
-        if not seg or not ch:
+        seg = self.targets.get(self.segment.get())
+        if not seg:
             return
         self.go.configure(state="disabled")
         self.form.pack_forget()
         self.status.configure(text="Asistan yazıyor…", foreground=MUTED)
-        self.admin.app.run(lambda: self.admin.client.campaign_text(seg, ch), self._written)
+        self.admin.app.run(lambda: self.admin.client.campaign_text(seg), self._written)
 
     def _written(self, j):
         self.go.configure(state="normal")
@@ -268,26 +256,13 @@ class CampaignPanel(ttk.Frame):
         self.campaign = c
         a = c.get("audience") or {}
         self.note.configure(text=f"{c.get('segment_label')}: {a.get('members')} aktif müşteri · e-posta izinli "
-                                 f"{a.get('eposta')} · SMS izinli {a.get('sms')}. Metni düzenleyebilirsin; kaydedince "
-                                 "Kampanyalar'a taslak olarak düşer, gönderim yapılmaz.")
+                                 f"{a.get('eposta')}. Metni düzenleyebilirsin; kaydedince "
+                                 "Kampanyalar'a taslak olarak düşer, müşterilere mail gitmez.")
         self.name.delete(0, "end")
         self.name.insert(0, c.get("name", ""))
-        sms_on, mail_on = c.get("channel") != "eposta", c.get("channel") != "sms"
-        widgets = [(self.sms_label, self.sms, 2, sms_on), (self.subject_label, self.subject, 4, mail_on),
-                   (self.body_label, self.body, 5, mail_on)]
-        for label, w, r, on in widgets:
-            if on:
-                label.grid(row=r, column=0, sticky="nw", padx=(0, 8), pady=3)
-                w.grid(row=r, column=1, sticky="ew", pady=3)
-            else:
-                label.grid_remove()
-                w.grid_remove()
-        self.sms_count.grid(row=3, column=1, sticky="e") if sms_on else self.sms_count.grid_remove()
-        self._set_text(self.sms, c.get("sms", ""))
         self.subject.delete(0, "end")
         self.subject.insert(0, c.get("email_subject", ""))
         self._set_text(self.body, c.get("email_text", ""))
-        self._count()
         self._show_issues(c.get("issues"))
         self.save_btn.configure(state="normal")
         self.save_btn.grid(row=7, column=1, sticky="e", pady=(6, 0))
@@ -300,9 +275,6 @@ class CampaignPanel(ttk.Frame):
         widget.delete("1.0", "end")
         widget.insert("1.0", value or "")
 
-    def _count(self):
-        self.sms_count.configure(text=f"{len(self.sms.get('1.0', 'end-1c'))}/160")
-
     def _show_issues(self, errors):
         text = " ".join(str(v) for v in (errors or {}).values())
         if text:
@@ -313,10 +285,8 @@ class CampaignPanel(ttk.Frame):
 
     def save(self):
         c = self.campaign
-        fields = {"segment": c["segment"], "channel": c["channel"], "name": self.name.get().strip(),
-                  "sms": self.sms.get("1.0", "end-1c").strip() if c["channel"] != "eposta" else "",
-                  "email_subject": self.subject.get().strip() if c["channel"] != "sms" else "",
-                  "email_text": self.body.get("1.0", "end-1c").strip() if c["channel"] != "sms" else ""}
+        fields = {"segment": c["segment"], "name": self.name.get().strip(),
+                  "email_subject": self.subject.get().strip(), "email_text": self.body.get("1.0", "end-1c").strip()}
         self.save_btn.configure(state="disabled")
         self.msg.configure(text="Kaydediliyor…", foreground=MUTED)
         self.admin.app.run(lambda: self.admin.client.save_campaign(fields), self._saved)
@@ -326,8 +296,7 @@ class CampaignPanel(ttk.Frame):
             return self.admin.expired()
         if j.get("ok"):
             self._show_issues(None)
-            ids = ", ".join(str(i) for i in j.get("campaign_ids", []))
-            self.msg.configure(text=f"{j.get('message', '')} Taslak no: {ids}.", foreground=SUCCESS)
+            self.msg.configure(text=f"{j.get('message', '')} Taslak no: {j.get('campaign_id')}.", foreground=SUCCESS)
             return
         self.save_btn.configure(state="normal")
         self._show_issues(j.get("errors"))

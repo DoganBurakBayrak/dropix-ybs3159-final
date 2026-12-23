@@ -139,10 +139,8 @@
     CRM.api("/api/admin/customers/" + id).then(function (d) {
       var c = d.customer;
       var aov = c.frequency ? c.monetary_kurus / c.frequency : null;
-      var consent = function (ch) {
-        var s = d.consents.filter(function (x) { return x.channel === ch; })[0];
-        return s ? (s.permission_status === "verildi" ? "Verildi" : "Geri alındı") + " · " + CRM.date(s.updated_at) : "İzin yok";
-      };
+      var s = d.consents[0];
+      var consent = s ? (s.permission_status === "verildi" ? "Verildi" : "Geri alındı") + " · " + CRM.date(s.updated_at) : "İzin yok";
       el.innerHTML = '<div class="profile-view" data-id="' + c.customer_id + '">' +
         '<a class="back" href="#musteriler">← Müşteriler</a>' +
         '<div class="profile-head"><h2>' + CRM.esc(c.display_name) + "</h2>" + CRM.sourceBadge(c.is_synthetic) +
@@ -161,7 +159,7 @@
         "<dt>Müşteri no</dt><dd>" + c.customer_id + "</dd>" +
         "<dt>E-posta</dt><dd>" + CRM.esc(c.email || "—") + "</dd><dt>Telefon</dt><dd>" + CRM.esc(c.phone || "—") + "</dd>" +
         "<dt>Kazanım</dt><dd>" + CRM.esc(meta.channels[c.acquisition_channel]) + "</dd><dt>Kayıt</dt><dd>" + CRM.date(c.created_at) + "</dd>" +
-        "<dt>E-posta izni</dt><dd>" + consent("eposta") + "</dd><dt>SMS izni</dt><dd>" + consent("sms") + "</dd>" +
+        "<dt>E-posta izni</dt><dd>" + consent + "</dd>" +
         "</dl></section>" +
         rfmPanel(c) +
         '<section class="panel"><h3>Notlar ve temaslar</h3>' + notesList(d.notes) +
@@ -226,8 +224,7 @@
   function campaignList(items) {
     if (!items.length) return '<p class="state state--small">Bu müşteriye kampanya gönderilmedi.</p>';
     return '<ul class="feed">' + items.map(function (k) {
-      return '<li><strong>' + CRM.esc(k.campaign_name) + '</strong><p class="feed__meta">' + CRM.date(k.sent) + " · " +
-        CRM.label("channel", k.channel) + " · " + (k.converted ? "siparişe döndü" : k.opened ? "açıldı" : "gönderildi") + "</p></li>";
+      return '<li><strong>' + CRM.esc(k.campaign_name) + '</strong><p class="feed__meta">' + CRM.date(k.sent) + " · " + (k.converted ? "siparişe döndü" : k.opened ? "açıldı" : "gönderildi") + "</p></li>";
     }).join("") + "</ul>";
   }
 
