@@ -146,7 +146,7 @@ Dropix Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinter
 | `crm/` | CRM paneli (`/admin`): sayfalar, `css/`, `js/` ekran modülleri ve iş föyü, `vendor/` Chart.js |
 | `database/` | `schema.sql`, `seed/seed.py` (sabit seed'li sentetik veri), `check_data.py` (veri kalitesi), [`er-diagram.md`](database/er-diagram.md) |
 | `ai-app/` | `src/` (asistan çekirdeği `dropix_ai/`, masaüstü uygulaması `dropix_desktop/`), `knowledge/` (bilgi dosyası), `prompts/` (sistem istemleri ve CO-STAR istemleri), `assets/` (simge), `tests/`, `kisayol_olustur.py` (masaüstü kısayolu) |
-| `docs/` | [`istem-kitapcigi.md`](docs/istem-kitapcigi.md) (bütün CO-STAR istemleri), [`kpi-tanimlari.md`](docs/kpi-tanimlari.md), [`mimari.md`](docs/mimari.md), [`crm-gereksinimler.md`](docs/crm-gereksinimler.md), [`crm-hazirlik.md`](docs/crm-hazirlik.md) (CRM istemlerinin ilk taslakları), `screenshots/` |
+| `docs/` | [`istem-kitapcigi.md`](docs/istem-kitapcigi.md) (bütün CO-STAR istemleri), [`kpi-tanimlari.md`](docs/kpi-tanimlari.md), [`mimari.md`](docs/mimari.md), [`crm-gereksinimler.md`](docs/crm-gereksinimler.md), `screenshots/` |
 | `app.py` | Sunucu: site `/`, CRM `/admin`, API `/api` |
 | `requirements.txt`, `.env.example` | Python bağımlılıkları ve `.env` şablonu |
 
