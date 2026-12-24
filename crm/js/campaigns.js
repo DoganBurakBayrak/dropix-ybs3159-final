@@ -1,9 +1,11 @@
 /* Dropix CRM · Kampanyalar: liste, alıcı listesi, segment hedefli yeni kampanya, test maili
-   #kampanyalar · #kampanyalar/<id> · #kampanyalar/yeni · #kampanyalar/yeni/<segment> (segment kartından) */
+   #kampanyalar · #kampanyalar/<id> · #kampanyalar/yeni · #kampanyalar/yeni/<segment> (segment kartından)
+   #kampanyalar/yeni/taslak/<id> (asistan taslağıyla dolu form) */
 (function () {
   "use strict";
   var CRM = window.CRM;
   var targets = null;   // hedef segmentler (sunucudan)
+  var recency = null;   // "uzun süredir uğramadın" türü ifadeler ve uydukları segmentler (sunucudan)
   var NO_MAIL = "Kampanyayı kaydetmek müşterilere mail göndermez.";
 
   function options(map, selected) {
@@ -24,6 +26,7 @@
     CRM.loading(el);
     CRM.api("/api/admin/campaigns").then(function (d) {
       targets = d.targets;
+      recency = d.recency;
       el.innerHTML = '<div class="campaigns-view">' +
         '<div class="section-head"><p class="view__intro" style="margin:0">Açılma: kampanyayı açan alıcıların oranı. Siparişe dönüş: kampanyayı açıp kampanya döneminde sipariş verenlerin oranı. ' + NO_MAIL + "</p>" +
         '<a class="btn btn--primary" href="#kampanyalar/yeni">Yeni kampanya</a></div>' +
@@ -76,7 +79,9 @@
       (k.email_text ? '<p class="campaign-texts__body">' + CRM.esc(k.email_text) + "</p>" : "") +
       (ready ? '<div class="campaign-texts__test"><button class="btn" type="button" data-test-mail>Kendime test maili gönder</button>' +
         '<p data-test-result role="status"></p></div>'
-        : '<p class="campaign-texts__test">Bu kampanyanın konusu ya da metni boş; test maili gönderilemez.</p>') + "</section>";
+        : '<p class="campaign-texts__test">Bu kampanyanın konusu ya da metni boş; test maili gönderilemez.</p>') +
+      (k.status === "taslak" ? '<div class="campaign-texts__test"><a class="btn btn--primary" href="#kampanyalar/yeni/taslak/' + k.campaign_id +
+        '">Kampanyaya dönüştür</a><p class="field__hint">Form taslakla dolu açılır; kampanya sen kaydedince oluşur.</p></div>' : "") + "</section>";
   }
   function testDialog(k, send, result) {
     var dlg = document.createElement("dialog");
@@ -110,29 +115,44 @@
   }
 
   // ---------- Yeni kampanya ----------
-  function form(el, segment) {
-    var ready = targets ? Promise.resolve() : CRM.api("/api/admin/campaigns").then(function (d) { targets = d.targets; });
+  function form(el, segment, draftId) {
+    var ready = targets ? Promise.resolve() : CRM.api("/api/admin/campaigns").then(function (d) { targets = d.targets; recency = d.recency; });
     ready.then(function () {
+      return draftId ? CRM.api("/api/admin/campaigns/" + draftId) : null;
+    }).then(function (d) {
+      var draft = d && d.campaign;
+      if (draft && draft.status !== "taslak") {
+        el.innerHTML = '<p class="state">Bu taslak daha önce kampanyaya dönüştürülmüş. <a href="#kampanyalar/' + draft.campaign_id + '">Kampanyayı aç</a></p>';
+        return;
+      }
+      if (draft) segment = draft.target_segment;
       var today = new Date(), end = new Date(), max = new Date();
       end.setDate(today.getDate() + 14);
       max.setDate(today.getDate() + 60);
       var target = targets[segment] ? segment : "tum_musteriler";
       el.innerHTML = '<div class="campaigns-view"><a class="back" href="#kampanyalar">← Kampanyalar</a>' +
         '<section class="panel campaign-form"><h2>Yeni kampanya</h2>' +
-        '<form id="kampanya-formu" novalidate>' +
+        (draft ? '<p class="field__hint">Asistan taslağıyla dolduruldu. Kampanya, formu kaydedince oluşur; taslak kampanyaya dönüşür.</p>' : "") +
+        '<form id="kampanya-formu" novalidate' + (draft ? ' data-draft="' + draft.campaign_id + '"' : "") + ">" +
         field("campaign_name", "Kampanya adı", '<input class="input" id="kf-campaign_name" name="campaign_name" maxlength="80" placeholder="Ör. Kış dönemi kulüp tişörtü">') +
         field("target_segment", "Hedef segment", '<select class="select" id="kf-target_segment" name="target_segment">' + options(targets, target) + "</select>") +
         '<p class="audience" id="kf-audience" aria-live="polite"></p>' +
         field("email_subject", "E-posta konusu", '<input class="input" id="kf-email_subject" name="email_subject" maxlength="80">') +
         field("email_text", "E-posta metni (50–1200 karakter)", '<textarea class="input" id="kf-email_text" name="email_text" rows="8" maxlength="1200"></textarea>') +
+        '<p class="audience" id="kf-uyari" role="status" hidden></p>' +
         field("end_date", "Bitiş tarihi (kampanya bugün başlar)", '<input class="input" id="kf-end_date" name="end_date" type="date" min="' + iso(today) + '" max="' + iso(max) + '" value="' + iso(end) + '">') +
         field("budget_tl", "Bütçe (TL)", '<input class="input" id="kf-budget_tl" name="budget_tl" inputmode="numeric" value="0">') +
         '<p class="field-error" data-form-error role="alert"></p>' +
         '<p class="field__hint">' + NO_MAIL + " Kaydettikten sonra kendine test maili gönderebilirsin.</p>" +
         '<div class="dialog__actions"><a class="btn" href="#kampanyalar">Vazgeç</a><button class="btn btn--primary" type="submit">Kampanyayı oluştur</button></div>' +
         "</form></section></div>";
+      if (draft) {
+        var f = document.getElementById("kampanya-formu");
+        ["campaign_name", "email_subject", "email_text"].forEach(function (k) { f.elements[k].value = draft[k] || ""; });
+      }
       audience();
-    }).catch(function (err) { CRM.error(el, err, function () { form(el, segment); }); });
+      recencyWarning();
+    }).catch(function (err) { CRM.error(el, err, function () { form(el, segment, draftId); }); });
   }
   function field(name, label, control) {
     return '<div class="field"><label for="kf-' + name + '">' + label + "</label>" + control + '<p class="field-error" id="kf-' + name + '-hata"></p></div>';
@@ -146,6 +166,16 @@
         "</strong> kişinin e-posta izni var ve listeye girecek.";
     }).catch(function (err) { out.textContent = err.message; });
   }
+  // Yalnızca uyarır, kaydetmeyi engellemez
+  function recencyWarning() {
+    var f = document.getElementById("kampanya-formu"), out = document.getElementById("kf-uyari");
+    if (!f) return;
+    var text = (f.email_subject.value + " " + f.email_text.value).toLocaleLowerCase("tr");
+    var found = recency.targets.indexOf(f.target_segment.value) > -1 ? [] :
+      recency.phrases.filter(function (p) { return text.indexOf(p) > -1; });
+    out.hidden = !found.length;
+    out.textContent = found.length ? "Metindeki “" + found.join("”, “") + "” ifadesi bu hedefe uymayabilir: listede yakın zamanda sipariş verenler de var. Yine de kaydedebilirsin." : "";
+  }
   function submit(f) {
     var data = {};
     Array.prototype.forEach.call(f.elements, function (x) { if (x.name) data[x.name] = x.value.trim(); });
@@ -158,6 +188,7 @@
     if (!data.end_date) errors.end_date = "Bitiş tarihini seç.";
     if (!/^\d+$/.test(data.budget_tl || "0")) errors.budget_tl = "Bütçeyi tam sayı olarak yaz.";
     if (Object.keys(errors).length) return showErrors(f, errors);
+    if (f.dataset.draft) data.draft_id = Number(f.dataset.draft);
     var btn = f.querySelector("[type=submit]");
     btn.disabled = true;
     CRM.api("/api/admin/campaigns", { method: "POST", body: data }).then(function (res) {
@@ -181,13 +212,16 @@
   }
 
   CRM.register("kampanyalar", function (el, params) {
-    if (params[0] === "yeni") form(el, params[1]);
+    if (params[0] === "yeni") form(el, params[1], params[1] === "taslak" ? params[2] : null);
     else if (params[0]) detail(el, params[0]);
     else list(el);
     if (el.dataset.campaignsBound) return;
     el.dataset.campaignsBound = "1";
     el.addEventListener("change", function (e) {
-      if (e.target.closest("#kampanya-formu") && e.target.name === "target_segment") audience();
+      if (e.target.closest("#kampanya-formu") && e.target.name === "target_segment") { audience(); recencyWarning(); }
+    });
+    el.addEventListener("input", function (e) {
+      if (e.target.closest("#kampanya-formu") && /^email_/.test(e.target.name)) recencyWarning();
     });
     el.addEventListener("submit", function (e) {
       var f = e.target.closest("#kampanya-formu");

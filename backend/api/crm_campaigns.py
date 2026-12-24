@@ -5,7 +5,6 @@ listesi campaign_events'e o günün tarihiyle "gonderildi" olarak yazılır. Lis
 müşteriler girer (KVKK). Gerçekten giden tek mail, stüdyonun kendi adresine gönderilen test mailidir.
 """
 import threading
-import time
 from datetime import date, timedelta
 
 from flask import jsonify, request
@@ -13,14 +12,18 @@ from flask import jsonify, request
 from backend.api.admin import bp, screen
 from backend.db import get_connection
 from backend.services import mailer, validation as v
-from backend.services.segments import SEGMENTS, customer_metrics
+from backend.services.segments import CHURN, SEGMENTS, customer_metrics
 
 TEXT_LIMITS = {"email_subject": (3, 80), "email_text": (50, 1200)}
 # Test maili: iki gönderim arasında en az 60 saniye, saatte en fazla 5 (bütün hesaplar için ortak)
-TEST_GAP, TEST_WINDOW, TEST_MAX = 60, 3600, 5
+TEST_GAP, TEST_MAX = 60, 5
 _test_times, _test_lock = [], threading.Lock()
 TARGETS = {"tum_musteriler": "Tüm müşteriler",
            **{k: v for k, v in SEGMENTS.items() if k != "yok"}}
+# "Uzun süredir uğramadın" türü ifadeler yalnızca son siparişi eski olan segmentlere (CHURN) uyar.
+# Asistanın metninde reddedilir (dropix_ai/admin.py), Yeni kampanya formunda yalnızca uyarı gösterilir.
+RECENCY_PHRASES = ("uzun süredir", "bir süredir", "uzun zamandır", "epeydir", "uğramadı", "uğramıyor", "görüşemedik",
+                   "gelmedin", "gelmiyorsun", "özledik", "son siparişinin üzerinden")
 # Eski (seed) kampanyalar müşteri tipini hedefler
 TYPE_TARGETS = {"ogrenci": "Öğrenciler", "kulup": "Kulüpler", "esnaf": "Esnaf", "bireysel": "Diğer (bireysel)"}
 
@@ -77,7 +80,8 @@ def list_campaigns():
     finally:
         conn.close()
     campaigns = [{**dict(r), "target_label": target_label(r["target_segment"])} for r in rows]
-    return jsonify(ok=True, campaigns=campaigns, targets=TARGETS)
+    return jsonify(ok=True, campaigns=campaigns, targets=TARGETS,
+                   recency={"targets": CHURN, "phrases": RECENCY_PHRASES})
 
 
 @bp.get("/campaigns/preview")
@@ -120,8 +124,12 @@ def campaign_detail(kid):
 @bp.post("/campaigns")
 @screen("kampanyalar")
 def create_campaign():
+    """Yeni kampanya. draft_id verilirse o taslak kampanyaya dönüşür (ikinci bir kayıt açılmaz)."""
     data = request.get_json(silent=True) or {}
     errors, today = {}, date.today()
+    draft_id = data.get("draft_id")
+    if draft_id is not None and type(draft_id) is not int:
+        return jsonify(ok=False, error="Geçersiz taslak."), 400
     name = v.text(data, "campaign_name")
     if not 3 <= len(name) <= 80:
         errors["campaign_name"] = "Kampanya adı 3 ile 80 karakter arasında olmalı."
@@ -152,11 +160,21 @@ def create_campaign():
             return jsonify(ok=False, error="Bu hedefte e-posta izni olan aktif müşteri yok.",
                            errors={"target_segment": "Bu segmentte izinli müşteri yok."}), 400
         with conn:
-            kid = conn.execute(
-                """INSERT INTO campaigns (campaign_name, target_segment, start_date, end_date, budget_kurus,
-                                          email_subject, email_text) VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                (name, target, start.isoformat(), end.isoformat(), int(budget) * 100,
-                 texts["email_subject"], texts["email_text"])).lastrowid
+            values = (name, target, start.isoformat(), end.isoformat(), int(budget) * 100,
+                      texts["email_subject"], texts["email_text"])
+            if draft_id is None:
+                kid = conn.execute(
+                    """INSERT INTO campaigns (campaign_name, target_segment, start_date, end_date, budget_kurus,
+                                              email_subject, email_text) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    values).lastrowid
+            else:
+                kid = draft_id
+                changed = conn.execute(
+                    """UPDATE campaigns SET campaign_name = ?, target_segment = ?, start_date = ?, end_date = ?,
+                                            budget_kurus = ?, email_subject = ?, email_text = ?, status = 'aktif'
+                        WHERE campaign_id = ? AND status = 'taslak'""", values + (kid,)).rowcount
+                if not changed:
+                    return jsonify(ok=False, error="Bu taslak bulunamadı ya da daha önce kampanyaya dönüştürüldü."), 409
             conn.executemany(
                 "INSERT INTO campaign_events (campaign_id, customer_id, event_date, event_type)"
                 " VALUES (?, ?, ?, 'gonderildi')",
@@ -167,19 +185,6 @@ def create_campaign():
 
 
 # ---------- Test maili ----------
-def _test_wait():
-    """Sınır aşıldıysa beklenecek saniye; değilse denemeyi yazar ve 0 döndürür."""
-    with _test_lock:
-        now = time.time()
-        _test_times[:] = [t for t in _test_times if now - t < TEST_WINDOW]
-        if len(_test_times) >= TEST_MAX:
-            return int(TEST_WINDOW - (now - _test_times[0])) + 1
-        if _test_times and now - _test_times[-1] < TEST_GAP:
-            return int(TEST_GAP - (now - _test_times[-1])) + 1
-        _test_times.append(now)
-        return 0
-
-
 @bp.post("/campaigns/<int:kid>/test-mail")
 @screen("kampanyalar")
 def send_test_mail(kid):
@@ -198,10 +203,9 @@ def send_test_mail(kid):
         return jsonify(ok=False, error="Bu kampanyanın konusu ya da metni boş; test maili gönderilemez."), 400
     if not mailer.mail_enabled():
         return jsonify(ok=False, error="Mail ayarları yapılmamış; test maili gönderilemez."), 503
-    wait = _test_wait()
+    wait = mailer.wait_seconds(_test_times, _test_lock, TEST_GAP, TEST_MAX)
     if wait:
-        left = f"{wait} saniye" if wait <= 90 else f"{wait // 60 + 1} dakika"
-        return jsonify(ok=False, error=f"Çok sık denedin. {left} sonra tekrar gönderebilirsin."), 429
+        return jsonify(ok=False, error=mailer.wait_message(wait)), 429
     if not mailer.send_campaign_test(subject, text):
         return jsonify(ok=False, error="Test maili gönderilemedi. Mail ayarlarını ve interneti kontrol et."), 502
     return jsonify(ok=True, message="Test maili stüdyo adresine gönderildi. Gelen kutunu kontrol et.")

@@ -6,10 +6,12 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from testenv import app, assistant_api, count, db, llm, resp, use_fake  # noqa: E402
 
+from backend.services import mailer  # noqa: E402
 from dropix_ai import admin as admin_ai  # noqa: E402
 
 PEOPLE = [("Müşteri 9001", "m9001@ornek.test", "0500 000 90 01"),
@@ -154,6 +156,52 @@ class AdminAssistantTests(unittest.TestCase):
         use_fake(resp(json.dumps({**GEMINI_JSON, "email_metin": "Merhaba, bu ay kargo bedava! Fikrini getir, aynı gün basalım."})))
         c = self.c.post("/api/assistant/admin/campaign-text", json={"segment": "soguyan"}).get_json()
         self.assertIn("vaat", c["campaign"]["issues"])
+
+    def test_absence_phrases_only_for_lapsed_segments(self):
+        login(self.c, "yonetici")
+        before = count("SELECT COUNT(*) FROM campaigns")
+        r = self.c.post("/api/assistant/admin/campaign", json={**SAVE, "segment": "tum_musteriler"})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("ifade", r.get_json()["errors"])
+        text = "Merhaba, Uzun Süredir uğramadığını fark ettik. Aklındaki fikri getir, birlikte tasarlayalım."
+        for segment, bad in (("tum_musteriler", True), ("duzenli", True), ("uykuda", False), ("kaybolmak_uzere", False)):
+            errors = admin_ai.check_campaign_text({**SAVE, "email_text": text, "name": "Deneme"},
+                                                  admin_ai._campaign_source(), segment)
+            self.assertEqual("ifade" in errors, bad, segment)
+        self.assertEqual(count("SELECT COUNT(*) FROM campaigns"), before)
+        # modele de yalnızca son siparişi eski segmentlerde süre bilgisi gider
+        conn = db.get_connection()
+        try:
+            self.assertIn("Son siparişten bu yana", admin_ai.segment_block(conn, "soguyan")[0])
+            self.assertNotIn("Son siparişten bu yana", admin_ai.segment_block(conn, "tum_musteriler")[0])
+        finally:
+            conn.close()
+
+    def test_work_days_are_written_one_way(self):
+        for text in ("Pzt–Cmt", "Pzt - Cmt", "Pazartesi-Cumartesi", "pazartesi ile cumartesi", "Pazartesi–Cumartesi"):
+            self.assertEqual(admin_ai.fix_work_days(f"{text} açığız."), "Pazartesi–Cumartesi açığız.")
+
+    def test_draft_becomes_campaign_only_when_form_is_saved(self):
+        from datetime import date
+        login(self.c, "pazarlama")
+        kid = self.c.post("/api/assistant/admin/campaign", json=SAVE).get_json()["campaign_id"]
+        total = count("SELECT COUNT(*) FROM campaigns")
+        draft = self.c.get(f"/api/admin/campaigns/{kid}").get_json()["campaign"]      # form bu yanıtla dolar
+        self.assertEqual((draft["campaign_name"], draft["target_segment"], draft["email_subject"], draft["email_text"]),
+                         (SAVE["name"], SAVE["segment"], SAVE["email_subject"], SAVE["email_text"]))
+        self.assertEqual(count("SELECT COUNT(*) FROM campaign_events WHERE campaign_id = ?", kid), 0)
+        # Formda hedefe uymayan ifade engellenmez (yalnızca ekranda uyarı)
+        body = {"draft_id": kid, "campaign_name": SAVE["name"], "target_segment": "tum_musteriler", "budget_tl": "0",
+                "end_date": date.today().isoformat(), "email_subject": SAVE["email_subject"], "email_text": SAVE["email_text"]}
+        with mock.patch.object(mailer.smtplib, "SMTP_SSL") as smtp:
+            r = self.c.post("/api/admin/campaigns", json=body)
+        smtp.assert_not_called()
+        self.assertEqual((r.status_code, r.get_json().get("campaign_id")), (201, kid))
+        self.assertEqual(count("SELECT COUNT(*) FROM campaigns"), total, "kopya kayıt açılmamalı")
+        self.assertEqual(count("SELECT COUNT(*) FROM campaigns WHERE campaign_id = ? AND status = 'aktif'", kid), 1)
+        self.assertEqual(count("SELECT COUNT(*) FROM campaign_events WHERE campaign_id = ?", kid), r.get_json()["recipients"])
+        self.assertEqual(self.c.post("/api/admin/campaigns", json=body).status_code, 409, "ikinci kez dönüşmemeli")
+        self.assertEqual(self.c.post("/api/admin/campaigns", json={**body, "draft_id": "1"}).status_code, 400)
 
     def test_invalid_input(self):
         login(self.c, "yonetici")

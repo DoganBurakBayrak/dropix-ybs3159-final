@@ -10,9 +10,9 @@ from pathlib import Path
 
 from backend.api.admin import _today_kpis
 from backend.api.crm_analytics import period_kpis
-from backend.api.crm_campaigns import TARGETS, TEXT_LIMITS, audience, check_email_text, other_channel
+from backend.api.crm_campaigns import RECENCY_PHRASES, TARGETS, TEXT_LIMITS, audience, check_email_text, other_channel
 from backend.db import get_connection
-from backend.services.segments import RULES, SEGMENTS, customer_metrics
+from backend.services.segments import CHURN, RULES, SEGMENTS, customer_metrics
 from dropix_ai import llm
 from dropix_ai.customer import DAYS, KNOWLEDGE, product_list
 
@@ -195,13 +195,24 @@ def segment_block(conn, key, today=None):
              f"- Müşteri sayısı: {len(metrics)}, aktif: {len(members)}"]
     if metrics:
         lines.append(f"- Ortalama harcama: {_tl(round(sum(m['monetary_kurus'] for m in metrics) / len(metrics)))}")
-    if rec:
+    if key not in CHURN:
+        lines.append("- Bu hedefte yakın zamanda sipariş verenler var; ara verdiklerini söyleme.")
+    elif rec:
         lines.append(f"- Son siparişten bu yana ortalama: {_num(round(sum(rec) / len(rec), 1))} gün")
     return "\n".join(lines), {"members": len(members), "eposta": len(by_mail)}
 
 
-def check_campaign_text(fields, source):
-    """Kayıttan önce kontrol: uzunluklar, indirim oranı, bilinmeyen vaatler, kaynakta olmayan sayı ve fiyatlar."""
+_WORK_DAYS = re.compile(r"\b(?:Pazartesi|Pzt\.?)\s*(?:[-–—/]|ile)\s*(?:Cumartesi|Cmt)\b", re.IGNORECASE)
+
+
+def fix_work_days(text):
+    """"Pzt–Cmt", "Pazartesi - Cumartesi" gibi yazımları tek biçime getirir."""
+    return _WORK_DAYS.sub("Pazartesi–Cumartesi", text)
+
+
+def check_campaign_text(fields, source, segment=None):
+    """Kayıttan önce kontrol: uzunluklar, indirim oranı, bilinmeyen vaatler, kaynakta olmayan sayı ve fiyatlar,
+    segment verildiyse "uzun süredir uğramadın" türü ifadelerin segmente uyması."""
     errors = check_email_text(fields)
     if not 3 <= len(fields.get("name", "")) <= 80:
         errors["name"] = "Kampanya adı 3 ile 80 karakter arasında olmalı."
@@ -213,6 +224,10 @@ def check_campaign_text(fields, source):
     if found:
         errors["vaat"] = ("Bilgi dosyasında ve ürün listesinde olmayan vaat ya da indirim var: "
                           + ", ".join(found) + ". Metinden çıkar.")
+    absent = [p for p in RECENCY_PHRASES if p in low] if segment and segment not in CHURN else []
+    if absent:
+        errors["ifade"] = (f"\"{TARGETS[segment]}\" hedefine uymayan ifade var: {', '.join(absent)}. "
+                           "Bu hedefte yakın zamanda sipariş verenler de var; metinden çıkar.")
     odd = unverified_numbers(text, source)
     if odd:
         errors["sayi"] = f"Ürün listesinde ve bilgi dosyasında olmayan sayı var: {', '.join(odd)}."
@@ -238,9 +253,9 @@ def write_campaign(segment):
     fields = {
         "name": f"{TARGETS[segment]} · {date.today():%d.%m.%Y}",
         "email_subject": str(data.get("email_konu") or "").strip(),
-        "email_text": str(data.get("email_metin") or "").strip(),
+        "email_text": fix_work_days(str(data.get("email_metin") or "").strip()),
     }
-    issues = check_campaign_text(fields, _campaign_source())
+    issues = check_campaign_text(fields, _campaign_source(), segment)
     return {**fields, "segment": segment, "segment_label": TARGETS[segment],
             "audience": counts, "issues": issues}
 
@@ -254,7 +269,8 @@ def save_campaign(data):
     if other_channel(data):
         return False, {"channel": "Kampanyalar yalnızca e-posta ile hazırlanır."}
     fields = {k: str(data.get(k) or "").strip() for k in ("name", *TEXT_LIMITS)}
-    errors = check_campaign_text(fields, _campaign_source())
+    fields["email_text"] = fix_work_days(fields["email_text"])
+    errors = check_campaign_text(fields, _campaign_source(), segment)
     if errors:
         return False, errors
     today = date.today().isoformat()

@@ -63,13 +63,25 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/dropix.db`) kullanı
 3. **Sayı doğrulama:** Yanıttaki (ve taslak metinlerindeki) her sayı, özet, ürün listesi ve kullanıcının mesajıyla karşılaştırılır. Kaynakta olmayan bir sayı varsa yanıta uyarı eklenir. 0–10 arası küçük sayılar (madde numarası vb.) serbesttir.
 4. Sohbette araç yoktur. "Kampanya yaz" denirse asistan metni sohbete yazmaz, "Kampanya metni yaz" bölümünü gösterir.
 5. **Kampanya metni yaz** (pencerede ayrı sekme): Kullanıcı segment seçer. Back-end Gemini'den yapılandırılmış çıktı ister (`response_mime_type = application/json`, şema: `email_konu`, `email_metin`). Girdi olarak yalnızca seçilen segmentin toplu değerleri, ürün listesi ve bilgi dosyası gider. Metin önizlenir ve düzenlenebilir.
-6. **Metin kontrolü** (`check_campaign_text`, hem üretimde hem kayıtta): uzunluklar; `%`; bilgi dosyasında olmayan vaatler (indirim, ücretsiz, bedava, ikram, kahve, çekiliş, kupon, kargo, son gün, sınırlı süre, fırsat …); ürün listesinde ve bilgi dosyasında olmayan sayı ve fiyatlar. Sorun varsa önizlemede uyarı çıkar, kayıt reddedilir (400).
-7. "Taslak olarak kaydet" butonu metni `campaigns` tablosuna `status = 'taslak'`, hedef segment ve metinle yazar. Taslak için alıcı listesi (`campaign_events`) oluşturulmaz, yani hiçbir şey "gönderildi" sayılmaz. Model bu adrese erişemez. Kampanyalar ekranı taslağı "Taslak" durumuyla ve metinleriyle gösterir.
+6. **Metin kontrolü** (`check_campaign_text`, hem üretimde hem kayıtta): uzunluklar; `%`; bilgi dosyasında olmayan vaatler (indirim, ücretsiz, bedava, ikram, kahve, çekiliş, kupon, kargo, son gün, sınırlı süre, fırsat …); ürün listesinde ve bilgi dosyasında olmayan sayı ve fiyatlar; "uzun süredir uğramadın" türü ifadelerin Uykuda, Soğuyan ve Kaybolmak Üzere dışındaki hedeflerde kullanılması. Çalışma günleri "Pazartesi–Cumartesi" biçimine çevrilir. Sorun varsa önizlemede uyarı çıkar, kayıt reddedilir (400).
+7. "Taslak olarak kaydet" butonu metni `campaigns` tablosuna `status = 'taslak'`, hedef segment ve metinle yazar. Taslak için alıcı listesi (`campaign_events`) oluşturulmaz, yani hiçbir şey "gönderildi" sayılmaz. Model bu adrese erişemez. Kampanyalar ekranı taslağı "Taslak" durumuyla ve metinleriyle gösterir. Ayrıntıdaki "Kampanyaya dönüştür" düğmesi Yeni kampanya formunu taslakla doldurur; form kaydedilince aynı kayıt kampanyaya dönüşür (`draft_id`) ve alıcı listesi o anda oluşur. Bu formda hedefe uymayan ifadeler yalnızca uyarı verir, kaydı engellemez.
 8. Şema: `campaigns` tablosuna `status`, `email_subject`, `email_text` sütunları eklendi. Eski veritabanı dosyalarına `init_db` (`python app.py` açılışı) bu sütunları bir kez ekler (`backend/db.py`, `_migrate`). Mevcut kampanyalar `aktif` olur, veri silinmez. Not: `FLASK_DEBUG=1` ile açık sunucu bir `.py` dosyası değişince kendini yeniden başlatır ve `__main__` altındaki `init_db()` yeniden çalışır; şema değişiklikleri bu yüzden açık geliştirme sunucusunda hemen uygulanır.
 
 ### Kampanya test maili
 
 `POST /api/admin/campaigns/<id>/test-mail` (yönetici ve pazarlama rolü) kampanyanın konusunu ve metnini `backend/services/mailer.py` ile stüdyonun kendi adresine (`GMAIL_USER`) gönderir. İstek gövdesi boş JSON olmalıdır (`{}`); alıcı ya da başka bir alan gelirse 400 döner. Konusu ya da metni boş kampanya da 400 alır. Mail düz metin ve sade HTML sürümü içerir; dış görsel ve izleme kodu yoktur. İki gönderim arasında en az 60 saniye olmalı, saatte en fazla 5 gönderim yapılabilir (429); sayaç bellektedir, sunucu yeniden açılınca sıfırlanır. Hata olursa yeniden denenmez (502). Test maili `campaign_events` tablosuna yazılmaz. Kampanyayı kaydetmek hiçbir mail göndermez.
+
+### Mesaja yanıt
+
+Mesaj ayrıntısı (`#mesajlar/<id>`, yönetici ve destek rolü) mesajı, yanıt geçmişini ve "Yanıtla" düğmesini gösterir. Hazır kalıplar `backend/services/reply_templates.py` içindedir; fiyatlar her açılışta ürün kataloğundan okunur.
+
+1. `POST /api/admin/tickets/<id>/reply/preview` yalnızca `subject` ve `body` alır. Alıcıyı mesaj kaydından okur, maili 10 dakika bellekte tutar ve onay penceresinin içeriğiyle birlikte tek kullanımlık bir onay kodu döndürür. Mail göndermez.
+2. `POST /api/admin/tickets/<id>/reply` yalnızca bu kodu alır ve bekleyen maili olduğu gibi gönderir. Kod yalnızca önizlemeyi açan oturumda geçerlidir ve bir kez kullanılır; süresi dolmuş ya da kullanılmış kod 409, fazladan alan 400 alır.
+3. Sentetik mesajlar, `.test` uzantılı ve geçersiz adresler reddedilir (400). İki yanıt arasında en az 30 saniye olmalı, saatte en fazla 20 yanıt gönderilebilir (429).
+4. Yanıt `ticket_replies` tablosuna gönderimden önce `gonderiliyor` olarak yazılır, sonuç `gonderildi` ya da `gonderilemedi` olur; sunucu o sırada kapanırsa ekranda "Sonuç belirsiz" görünür. Başarılı yanıtta mesaj "Yanıtlandı" etiketi alır ve durumu "Açık" ise "İşlemde" olur. Hatada etiket ve durum değişmez, yeniden denenmez (502).
+5. Tablo, `python app.py` ilk açıldığında `init_db` ile oluşur; mevcut kayıtlar değişmez.
+
+Kişinin bu maile verdiği karşılık CRM'e değil, stüdyonun Gmail kutusuna gelir.
 
 ### Sohbet penceresi (site ve CRM)
 

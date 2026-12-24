@@ -109,6 +109,19 @@ CREATE TABLE IF NOT EXISTS tickets (
 CREATE INDEX IF NOT EXISTS ix_tickets_status   ON tickets(status);
 CREATE INDEX IF NOT EXISTS ix_tickets_customer ON tickets(customer_id);
 
+-- CRM'den mesajlara e-postayla verilen yanıtlar (yalnızca gerçek mesajlar); alıcı adresi mesajın kendi kaydındadır
+CREATE TABLE IF NOT EXISTS ticket_replies (
+    reply_id             INTEGER PRIMARY KEY,
+    ticket_id            INTEGER NOT NULL REFERENCES tickets(ticket_id),
+    subject              TEXT    NOT NULL,
+    body                 TEXT    NOT NULL,
+    sender_role          TEXT    NOT NULL CHECK (sender_role IN ('yonetici', 'destek')),
+    created_at           TEXT    NOT NULL DEFAULT (datetime('now', 'localtime')),
+    result               TEXT    NOT NULL DEFAULT 'gonderiliyor'   -- sunucu gönderim sırasında kapanırsa böyle kalır
+                         CHECK (result IN ('gonderiliyor', 'gonderildi', 'gonderilemedi'))
+);
+CREATE INDEX IF NOT EXISTS ix_ticket_replies_ticket ON ticket_replies(ticket_id);
+
 -- Pazarlama kampanyaları (bir segmente yönelik; tek kanal e-posta)
 CREATE TABLE IF NOT EXISTS campaigns (
     campaign_id          INTEGER PRIMARY KEY,

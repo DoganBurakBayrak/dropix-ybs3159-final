@@ -10,6 +10,7 @@ erDiagram
     customers ||--o{ interactions : "temas"
     customers |o--o{ tickets : "açar"
     orders |o--o{ tickets : "ilgili"
+    tickets ||--o{ ticket_replies : "yanıtlanır"
     campaigns ||--o{ campaign_events : "üretir"
     customers ||--o{ campaign_events : "hedeflenir"
     customers ||--o{ consents : "izin verir"
@@ -76,6 +77,15 @@ erDiagram
         text resolved_at
         int is_synthetic
     }
+    ticket_replies {
+        int reply_id PK
+        int ticket_id FK
+        text subject
+        text body
+        text sender_role
+        text created_at
+        text result
+    }
     campaigns {
         int campaign_id PK
         text campaign_name
@@ -114,5 +124,6 @@ erDiagram
 
 - Bir müşterinin çok siparişi, bir siparişin çok kalemi olabilir. Sipariş tutarı kalemlerden hesaplanır, tabloda saklanmaz.
 - "Bize Ulaşın" mesajları `tickets` tablosuna `source = iletisim_formu` olarak düşer. Mesajı gönderen kişi henüz müşteri değilse `customer_id` boş kalır.
+- `ticket_replies`, CRM'den e-postayla verilen yanıtları tutar; alıcı adresi burada tekrarlanmaz. "Yanıtlandı" etiketi saklanmaz, başarılı yanıt kaydından hesaplanır.
 - Gerçek kayıtlar (`is_synthetic = 0`) ile sentetik kayıtlar (`is_synthetic = 1`) aynı tablolarda durur ve bu alanla ayrılır.
 - `admin_users` diğer tablolardan bağımsızdır; yalnızca CRM girişi için kullanılır.

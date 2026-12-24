@@ -174,7 +174,7 @@ class CampaignMailTests(unittest.TestCase):
 
     def test_rate_limit(self):
         kid, now = add_campaign(), time.time()
-        with mock.patch.object(crm_campaigns.time, "time", side_effect=lambda: now):
+        with mock.patch.object(mailer.time, "time", side_effect=lambda: now):
             codes = []
             for step in (0, 30, 40, 70, 70, 70, 70):      # saniye: ikincisi 60 saniyeden erken, sonuncusu altıncı gönderim
                 now += step

@@ -1392,6 +1392,49 @@ CRM'de kampanya hazırlayan stüdyo yöneticisi ve pazarlama sorumlusu.
 - Değişen dosyalar.
 - Testlerin ve check_data.py'nin sonucu.
 
-**Kabul kriterleri:** 94 otomatik test geçti (15'i yeni; mail gönderimi testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. SMS kanalı ve istekteki alıcı bilgisi 400 ile reddediliyor, üretim ve destek rolleri 403 alıyor, kampanya kaydetmek mail göndermiyor. Arayüz tarayıcıda açılmadı, gerçek test maili gönderilmedi.
+**Kabul kriterleri:** 94 otomatik test geçti (15'i yeni; mail gönderimi testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. SMS kanalı ve istekteki alıcı bilgisi 400 ile reddediliyor, üretim ve destek rolleri 403 alıyor, kampanya kaydetmek mail göndermiyor. İlk test maili gelen kutusuna ulaştı; Kampanyalar listesi, Yeni kampanya formu ve taslak ekranı tarayıcıda görüldü.
 
-**Sonuç notu:** Kampanyalar tek kanala ve tek metrik tanımına indi; test mailinin her kampanyada kullanılabilmesi için "Yeni kampanya" formuna zorunlu konu ve metin alanı, sentetik kampanyalara da bilgi dosyasına dayanan metinler eklendi. Gelen kutusundaki görünüm ilk gerçek test mailiyle doğrulanacak.
+**Sonuç notu:** Kampanyalar tek kanala ve tek metrik tanımına indi; test mailinin her kampanyada kullanılabilmesi için "Yeni kampanya" formuna zorunlu konu ve metin alanı, sentetik kampanyalara da bilgi dosyasına dayanan metinler eklendi. İlk test maili gelen kutusuna ulaştı.
+
+---
+
+## İSTEM 26 · CRM'den mesaja yanıt ve asistan taslağını kampanyaya dönüştürme
+**Parça:** CRM, veritabanı ve yapay zekâ asistanı · **Araç:** Claude Code · **Tarih:** 24.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+İletişim formundan gelen mesajlar Dropix CRM'inin Mesajlar ekranına düşüyor, ama stüdyo çalışanı mesajı buradan yanıtlayamıyor. Ayrıca asistanın hazırladığı kampanya taslağı kampanyaya dönüştürülemiyor ve asistan, seçilen hedefe uymayan ifadeler yazabiliyor (ör. "Tüm müşteriler" için "bir süredir uğramadığını fark ettik").
+
+**O — Objective (Amaç):**
+1. Mesaj ayrıntısı: Mesajlar listesindeki her mesaj kendi ayrıntı ekranında açılsın; mesajın tamamı, gönderen, durum, sorumlu ve yanıt geçmişi görünsün. "Yanıtla" düğmesi yalnızca bu ekranda bulunsun.
+2. Hazır kalıplar: "Mesajını aldık", "Fiyat ve teklif", "Tasarım dosyası iste", "Sipariş hakkında arayacağız", "Baskı hatası". Metinler yalnızca bilgi dosyasına ve ürün kataloğuna dayansın. Gönderenin adı otomatik yazılsın; konu ve metin gönderilmeden önce düzenlenebilsin.
+3. Gönderim:
+   - Alıcı, sunucuda mesaj kaydından alınır; arayüzden ya da istekten değiştirilemez.
+   - Onay penceresi alıcıyı, konuyu ve metni gösterir; mail yalnızca bu onaydan sonra gönderilir. Otomatik, zamanlanmış ya da toplu yanıt yoktur; asistan mail gönderemez.
+   - Yalnızca gerçek mesajlar yanıtlanabilir. Sentetik kayıtlarda ve .test uzantılı adreslerde düğme kapalıdır, sunucu da reddeder.
+   - Yalnızca yönetici ve destek rolleri gönderebilir; kural sunucuda denetlenir. Aynı onay iki kez gönderim yapmaz, arka arkaya gönderim sınırlandırılır.
+   - Konu "Dropix · Yanıt" ile başlar ve mesaj numarasını içerir; mail düz metin ve sade HTML sürümü taşır, dış görsel ve izleme kodu içermez.
+4. Kayıt: Her yanıtın metni, gönderen rolü, tarihi ve sonucu (gönderildi / gönderilemedi) saklansın. Başarılı yanıttan sonra mesajda "Yanıtlandı" etiketi görünsün, durumu "Açık" ise "İşlemde" olsun. Hata olursa etiket ve durum değişmesin, otomatik yeniden denenmesin.
+5. Kampanya taslağı: Asistan taslağının ayrıntısına "Kampanyaya dönüştür" düğmesi ekle. Düğme, Yeni kampanya formunu taslağın adı, hedefi, konusu ve metniyle dolu açsın; kampanya ancak form kaydedilince oluşsun ve müşterilere mail gitmesin.
+6. Kampanya metni kuralları: Metin seçilen segmentin tanımına uysun; "uzun süredir uğramadın" gibi ifadeler yalnızca son siparişi eski olan segmentlerde kullanılsın. Çalışma günleri "Pazartesi–Cumartesi" biçiminde yazılsın.
+7. Otomatik testler: alıcının istekle değiştirilememesi, sentetik ve .test adreslerin reddi, rol yetkisi, çift gönderimin engellenmesi, hata durumunda kayıt, onaysız gönderim olmaması ve taslağın forma doğru aktarılması.
+
+**S — Style (Biçim):**
+Mevcut mimari, mail servisi, tasarım dili ve bileşenler kullanılır; yeni kütüphane eklenmez. Ekranlar 390 px genişlikte de kullanılabilir olur.
+
+**T — Tone (Üslup):**
+Deneyimli bir CRM ürün geliştiricisi ve müşteri iletişimi uzmanı gibi davran. Kalıplar kısa, samimi ve net Türkçe olsun.
+
+**A — Audience (Kitle):**
+Müşteri mesajlarını yanıtlayan stüdyo yöneticisi ve destek sorumlusu; kampanya hazırlayan pazarlama sorumlusu.
+
+**R — Response (Çıktı):**
+- Beş kalıbın tam metni ve dayandığı bilgi satırları.
+- Yanıt gönderme akışının ve veri modelinin özeti.
+- Örnek yanıt maili (konu ve metin).
+- Değişen dosyalar.
+- Testlerin ve check_data.py'nin sonucu.
+
+**Kabul kriterleri:** 115 otomatik test geçti (21'i yeni; mail gönderimi ve Gemini testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. İstekteki alıcı bilgisi 400, kullanılmış ya da süresi dolmuş onay 409, yetkisiz rol 403 alıyor; hatalı gönderim kaydediliyor ve mesajın durumu değişmiyor. Ekranlar tarayıcıda ve 390 px genişlikte henüz görülmedi, gerçek yanıt maili gönderilmedi.
+
+**Sonuç notu:** Stüdyo çalışanı gerçek mesajları CRM'den onaylı ve kayıtlı biçimde yanıtlayabiliyor, asistan taslağı aynı kayıt üzerinden kampanyaya dönüşüyor. Hedefe uymayan ifadenin nedeni istem dosyasındaki örnek ve her segment için gönderilen ortalama gün bilgisiydi; ikisi de yalnızca son siparişi eski olan segmentlerle sınırlandı.

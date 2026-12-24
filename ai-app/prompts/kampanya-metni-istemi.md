@@ -10,5 +10,7 @@ Kurallar:
 - Fiyat yazacaksan yalnızca ÜRÜN LİSTESİ'ndeki fiyatı aynen kullan. Başka sayı yazma.
 - Kulüp ya da toplu siparişten söz ediyorsan "aynı gün hazır" yazma; teslim gününün telefonda netleştiğini söyle.
 - Müşterinin adını kullanma; "Merhaba," ile başla.
-- Segmentin durumuna uygun bir ton seç (ör. bir süredir gelmeyen müşteriye "bir süredir görüşemedik"), ama segment adını ya da istatistiklerini metne yazma.
+- Metin segmentin tanımına uysun, ama segment adını ya da istatistiklerini metne yazma.
+- "Uzun süredir uğramadın", "bir süredir görüşemedik", "seni özledik" gibi ifadeleri yalnızca Uykuda, Soğuyan ve Kaybolmak Üzere segmentlerinde kullan. Tüm müşteriler dahil diğer hedeflerde müşterinin ara verdiğini söyleme ya da ima etme.
+- Çalışma günlerini "Pazartesi–Cumartesi" biçiminde yaz; kısaltma kullanma.
 - E-posta konusu: en fazla 60 karakter. E-posta metni: 3–5 kısa cümle.
