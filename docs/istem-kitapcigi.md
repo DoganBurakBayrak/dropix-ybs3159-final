@@ -1609,6 +1609,39 @@ Tasarım talebini üretime hazırlayan stüdyo çalışanları.
 - Tek sayfaya sığma kontrolünün yöntemi.
 - Testlerin ve check_data.py'nin sonucu.
 
-**Kabul kriterleri:** Föy istenen bütün alanları içeriyor, gönderenin e-posta adresini içermiyor, HTML düz metin kalıyor; düğme yalnızca tasarım taleplerinde görünüyor ve föyün verisi yalnızca Mesajlar ekranı açık rollere veriliyor. Satır yükseklikleri toplamı 296 mm; en uzun not (500 karakter) ve ad (80 karakter) hesapla kutularına sığıyor. 154 otomatik test geçti; check_data.py: mantık 23/23, gerçekçilik 4/4. Yazdırma penceresi tarayıcıda henüz görülmedi.
+**Kabul kriterleri:** Föy istenen bütün alanları içeriyor, gönderenin e-posta adresini içermiyor, HTML düz metin kalıyor; düğme yalnızca tasarım taleplerinde görünüyor ve föyün verisi yalnızca Mesajlar ekranı açık rollere veriliyor. Satır yükseklikleri toplamı 296 mm; en uzun not (500 karakter) ve ad (80 karakter) hesapla kutularına sığıyor. 154 otomatik test geçti; check_data.py: mantık 23/23, gerçekçilik 4/4. Yazdırma penceresinde görüldü; tek sayfa, adres ve tarih basılmıyor.
 
 **Sonuç notu:** Föy, veritabanı değişikliği ve yeni kütüphane olmadan CRM'in mevcut mesaj verisinden oluşturuluyor. Notta 14'ten fazla satır varsa satırlar "/" ile birleştiriliyor, metin kısaltılmıyor.
+
+---
+
+## İSTEM 31 · README'nin yeni ekran görüntüleriyle güncellenmesi
+**Parça:** Dokümantasyon · **Araç:** Claude Code · **Tarih:** 24.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+README'deki ekran görüntüleri eski marka adını ve logoyu gösteriyordu. docs/screenshots/ klasörüne Dropix'in güncel hâlinden dokuz görsel eklendi: ana-sayfa-masaustu.png, ana-sayfa-mobil.png, site-asistan.png, asistan-tasarim.png, crm-analiz.png, crm-segmentler.png, crm-tasarim-talebi.png, masaustu-uygulama.png, masaustu-simge.png. asistan-tasarim ve crm-tasarim-talebi README'de henüz yer almıyor.
+
+**O — Objective (Amaç):**
+1. README'nin ekran görüntüleri bölümünü dokuz görselle güncelle. Sıra müşteri yolculuğunu izlesin: site, asistan sohbeti, "Tasarımını anlat" önizlemesi, CRM'de tasarım talebi ve iş föyü düğmesi, analiz, segmentler, masaüstü uygulaması ve simgesi.
+2. Her görsele kısa bir başlık ve görselde gerçekten görüneni anlatan Türkçe alt metin yaz.
+3. README'nin özellik listesini, kurulum adımlarını, klasör yapısını ve test sayısını projenin bugünkü hâliyle karşılaştır; eski ya da eksik bilgileri düzelt.
+4. Görseller, görünüşü ve piksel boyutu değişmeden kayıpsız küçültülsün. Kullanılmayan görsel ve kırık bağlantı kalmasın.
+
+**S — Style (Biçim):**
+README'nin mevcut düzeni ve başlık yapısı korunur.
+
+**T — Tone (Üslup):**
+Deneyimli bir teknik yazar gibi davran: kısa, açık ve yalnızca projede var olanı anlatan Türkçe.
+
+**A — Audience (Kitle):**
+Projeyi GitHub'da inceleyen ve kendi bilgisayarında kurmak isteyen kişiler.
+
+**R — Response (Çıktı):**
+- Görsel tablosu: dosya, piksel boyutu, dosya boyutu (önce/sonra).
+- README'de düzeltilen bilgiler (önce/sonra).
+- Bağlantı kontrolünün ve testlerin sonucu.
+
+**Kabul kriterleri:** Dokuz görsel README'de istenen sırada, başlık ve alt metinle yer alıyor; toplam boyut 2.548 KB'tan 1.925 KB'a indi, piksel boyutları ve bütün pikseller aynı. Kırık yerel bağlantı ve kullanılmayan ekran görüntüsü yok; 154 otomatik test geçti, check_data.py: mantık 23/23, gerçekçilik 4/4.
+
+**Sonuç notu:** README'de Python sürümü, veri kontrolü ve test sayıları, tasarım talebi özellikleri ve klasör yapısı güncellendi. Görseller yalnızca yeniden sıkıştırıldı, içerikleri değişmedi.
