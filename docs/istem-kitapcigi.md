@@ -1512,6 +1512,67 @@ Bilinen bir karakter ya da logo isteyen, ama özgün bir tasarıma da açık mü
 - Değişen dosyalar.
 - Testlerin ve check_data.py'nin sonucu.
 
-**Kabul kriterleri:** 147 otomatik test geçti (6'sı yeni; Gemini testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. İşaretlenen ad ikinci isteğe gitmiyor, üretilen alanlarda bulunursa sonuç reddediliyor ve ek istek yapılmadan başlangıç önizlemesi açılıyor; müşterinin fikri yanıtın üstünde görünüyor. Düzeltilen adım gerçek Gemini ile henüz denenmedi.
+**Kabul kriterleri:** 147 otomatik test geçti (6'sı yeni; Gemini testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. İşaretlenen ad ikinci isteğe gitmiyor, üretilen alanlarda bulunursa sonuç reddediliyor ve ek istek yapılmadan başlangıç önizlemesi açılıyor; müşterinin fikri yanıtın üstünde görünüyor. Aynı istek tarayıcıda gerçek Gemini ile denendi; siyah hoodie ve genel bir simgeyle özgün öneri açıldı, mesaj sırası doğru.
 
 **Sonuç notu:** Özgün tasarım adımı, fikri karakter adıyla birlikte yeniden gönderdiği ve denetimi müşterinin isteğine uyguladığı için sonuç reddediliyordu. Artık adlar çıkarılarak gönderiliyor, yalnızca üretilen alanlar denetleniyor ve müşteri her durumda düzenleyebileceği bir önizleme görüyor.
+
+---
+
+## İSTEM 28 · Hoodie ürün görselinin yenilenmesi
+**Parça:** Görsel üretimi · **Araç:** Google Flow · **Tarih:** 24.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+Dropix, Bandırma'da tişört, hoodie, kupa ve poster basan bir baskı stüdyosu. Ürünler sayfasındaki hoodie görselinin (ekte) baskısı harf ve rakam gibi okunuyor; yerine diğer ürün görselleriyle uyumlu yeni bir görsel gerekiyor.
+
+**O — Objective (Amaç):**
+Ekteki görseli yalnızca kadraj, çekim açısı, ışık ve zemin için referans al; üzerindeki baskıyı kullanma. Göğsünde yeni ve soyut bir baskı bulunan koyu lacivert bir hoodie'nin gerçekçi ürün fotoğrafını üret. Baskı: turuncu bir damla şeklinden küçük kareler hâlinde dağılan geometrik bir desen; turuncu, krem ve açık mavi.
+
+**S — Style (Biçim):**
+Kare kadraj, temiz zemin, yumuşak gün ışığı, hafif gölge. Hoodie kadrajın ortasında ve tamamı görünür. Kumaş dokusu, kapüşon, ipler ve cep gerçekçi.
+
+**T — Tone (Üslup):**
+Deneyimli bir ürün fotoğrafçısı gibi davran: sade, modern ve genç.
+
+**A — Audience (Kitle):**
+Bandırma'daki öğrenciler, kulüpler ve esnaf.
+
+**R — Response (Çıktı):**
+1:1 oranında tek görsel. Görselde harf, rakam, yazı, marka logosu, etiket, bilinen karakter, yüz, el ya da insan olmasın.
+
+**Kabul kriterleri:** Görsel büyütülerek incelendi; harf, rakam, yazı, logo, yüz ya da el yok; 2048×2048.
+
+**Sonuç notu:** Yeni baskı, turuncu bir damla ve çevresine dağılan geometrik karelerden oluşuyor; harf ya da rakam gibi okunmuyor. Görsel İstem 29'da siteye yerleştirildi.
+
+---
+
+## İSTEM 29 · Yeni hoodie görselinin siteye yerleştirilmesi
+**Parça:** Web sitesi · **Araç:** Claude Code · **Tarih:** 24.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+Hoodie ürün görseli yenilendi; yeni dosya website/assets/images/hoodie-yeni.jpg olarak eklendi (2048×2048). Site şu anda baskısı harf ve rakam gibi okunan eski urun-hoodie.webp görselini kullanıyor.
+
+**O — Objective (Amaç):**
+1. Yeni görseli diğer ürün görselleriyle aynı boyut ve biçime (800×800 WebP) getir ve urun-hoodie.webp'nin yerine koy. Renkler korunsun, dosya boyutu diğer ürün görsellerine yakın olsun.
+2. Eski görselin kullanıldığı bütün yerleri (ürünler, galeri, ana sayfa, büyütülen görünüm) güncelle; tarayıcıların eski görseli göstermemesi için bağlantılara sürüm parametresi ekle.
+3. Alt metinleri yeni görsele göre yaz: askıda lacivert hoodie, göğsünde turuncu damla ve geometrik karelerden oluşan soyut baskı.
+4. Kaynak hoodie-yeni.jpg dosyasını siteden kaldır; kullanılmayan görsel kalmasın.
+
+**S — Style (Biçim):**
+Mevcut kart ve galeri düzeni, görsel oranları ve yükleme davranışı korunur.
+
+**T — Tone (Üslup):**
+Deneyimli bir front-end geliştirici gibi davran. Alt metinler kısa ve açıklayıcı Türkçe olsun.
+
+**A — Audience (Kitle):**
+Ürünleri inceleyen site ziyaretçileri ve ekran okuyucu kullananlar.
+
+**R — Response (Çıktı):**
+- Yeni dosyanın piksel ve dosya boyutu.
+- Görselin kullanıldığı yerler ve yeni alt metinler.
+- Bağlantı kontrolünün ve testlerin sonucu.
+
+**Kabul kriterleri:** Yeni görsel 800×800 WebP, 19.808 bayt (diğer ürün görselleri 12–57 KB). Sitedeki 237 yerel bağlantı ve görsel yolunun hepsi mevcut bir dosyayı gösteriyor, kullanılmayan görsel kalmadı; 147 otomatik test geçti. Sayfa yeni görselle tarayıcıda henüz görülmedi.
+
+**Sonuç notu:** Hoodie görseli yalnızca Ürünler sayfasındaki kartta kullanılıyordu; dosya, sürüm parametresi ve alt metin orada güncellendi. Galeri, ana sayfa ve büyütülen görünüm bu görseli kullanmadığı için değişmedi.
