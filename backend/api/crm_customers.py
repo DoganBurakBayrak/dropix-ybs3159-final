@@ -5,7 +5,7 @@ from datetime import date
 from flask import jsonify, request
 
 from backend.api.admin import bp, screen
-from backend.api.crm_messages import EMAIL_MATCH
+from backend.api.crm_messages import CATEGORY, EMAIL_MATCH
 from backend.db import get_connection
 from backend.services import validation as v
 from backend.services.segments import LINE_TOTAL, SEGMENTS, customer_metrics
@@ -82,7 +82,7 @@ def customer_profile(cid):
               FROM orders o WHERE o.customer_id = ? ORDER BY o.order_date DESC""", (cid,)).fetchall()
         # Bağlı mesajlar ve e-postası bu müşteriyle eşleşen bağlanmamış mesajlar (Mesajlar ekranıyla aynı kural)
         tickets = conn.execute(f"""
-            SELECT ticket_id, created_at, subject, message, category, status, assigned_to, source
+            SELECT ticket_id, created_at, subject, message, {CATEGORY} AS category, status, assigned_to, source
               FROM tickets t WHERE t.customer_id = ? OR (t.customer_id IS NULL AND {EMAIL_MATCH} = ?)
              ORDER BY created_at DESC""", (cid, cid)).fetchall()
         notes = conn.execute("""

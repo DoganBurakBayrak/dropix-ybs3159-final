@@ -26,6 +26,10 @@ BODY = "Segoe UI"
 
 DEMO_EMAIL = "yonetici@dropix.test"
 EXPIRED = "Özetin süresi doldu, asistandan yeniden isteyebilirsin."
+DESIGN_HELLO = ("Aklındaki tasarımı yaz: hangi ürün, üstünde ne olsun, hangi renkler? "
+                "Ad, telefon ya da e-posta yazma; talebi sitede gönderirken ayrı bir formda sorulur.")
+DESIGN_NOTE = ("Temsilidir; son tasarım stüdyoda hazırlanır, renk seçenekleri stüdyoda netleşir. "
+               "Önizleme, düzenleme ve stüdyoya gönderme sitede yapılır.")
 ORDER_LABELS = [("product", "Ürün"), ("quantity", "Adet"), ("unit_price", "Birim fiyat"), ("total", "Toplam"),
                 ("date", "Tarih"), ("time", "Saat"), ("note", "Fikir notu"), ("name", "Ad"),
                 ("phone", "Telefon"), ("email", "E-posta")]
@@ -106,13 +110,82 @@ class CustomerTab(ttk.Frame):
         ttk.Label(top, text="Ürün, fiyat ve saatleri sor; fikrini anlat, sipariş özeti hazırlayalım.",
                   style="Muted.TLabel").pack(side="left")
         ttk.Button(top, text="Sohbeti temizle", command=self.clear).pack(side="right")
+        self.design_messages = None     # None: sohbet; liste: "Tasarımını anlat" açık
+        self.design_btn = ttk.Button(top, text="Tasarımını anlat", command=self.toggle_design)
+        self.design_btn.pack(side="right", padx=(0, 8))
         top.pack(fill="x", pady=(0, 8))
         self.card = ttk.Frame(self, style="Body.TFrame")
         self.card.pack(side="bottom", fill="x")
         self.chat = Chat(self, self.send)
         self.chat.pack(fill="both", expand=True)
 
+    # ---------- Tasarımını anlat: özet metin olarak gösterilir, önizleme sitede açılır ----------
+    def toggle_design(self):
+        self.design_messages = [] if self.design_messages is None else None
+        on = self.design_messages is not None
+        self.design_btn.configure(text="Sohbete dön" if on else "Tasarımını anlat")
+        self.chat.add("bot", DESIGN_HELLO if on else "Sohbete döndük. Ürün, fiyat ve sipariş için yazabilirsin.")
+
+    def send_design(self, original_id=None):
+        messages = list(self.design_messages)
+        self.chat.set_busy(True)
+        self.app.run(lambda: self.client.design(messages, original_id), lambda j: self._design_reply(j, messages))
+
+    def _design_reply(self, j, messages):
+        self.chat.set_busy(False)
+        if not j.get("ok"):
+            self.chat.add("error", error_text(j))
+            if self.design_messages is not None:
+                self.design_messages = messages[:-1] if j.get("status") != 409 else []
+            return
+        self.chat.add("bot", j.get("message", ""))
+        step, session = j.get("step"), j.get("session")
+        asked = messages + [{"role": "assistant", "text": j.get("message", "")}] if step == "sorular" else []
+        if self.design_messages is not None:
+            self.design_messages = asked        # özet ya da telif yanıtından sonra yeni fikir baştan başlar
+        if step == "sorular":
+            return
+        box = self._empty_card("Tasarım özeti" if step == "hazir" else "Nasıl devam edelim?")
+        row = 0
+        if step == "hazir":
+            for row, (label, value) in enumerate(j["design"]["summary"], 1):
+                ttk.Label(box, text=label, style="CardKey.TLabel").grid(row=row, column=0, sticky="nw", padx=(0, 12))
+                ttk.Label(box, text=value, style="Card.TLabel", wraplength=520).grid(row=row, column=1, sticky="w")
+            fields = j["design"]["fields"]
+            ttk.Label(box, text=DESIGN_NOTE, style="CardKey.TLabel", wraplength=600).grid(
+                row=row + 1, column=0, columnspan=2, sticky="w", pady=(6, 0))
+            ttk.Button(box, text="Sitede önizle", style="Accent.TButton",
+                       command=lambda: webbrowser.open(self.client.design_url(fields))).grid(
+                row=row + 2, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        elif j.get("original_id"):
+            original = ttk.Button(box, text="Özgün bir tasarım yap", style="Accent.TButton")
+
+            def make():
+                original.configure(state="disabled")
+                self.design_messages = messages
+                self.design_btn.configure(text="Sohbete dön")
+                self.send_design(j["original_id"])
+            original.configure(command=make)
+            original.grid(row=1, column=0, sticky="w")
+        if session and (step == "telif" or j.get("undrawable")):
+            ttk.Button(box, text="Stüdyoda birlikte tasarlayalım", command=lambda: webbrowser.open(
+                f"{self.client.base_url}/siparis.html?urun={session['id']}")).grid(
+                row=row + 3, column=0, columnspan=2, sticky="w", pady=(8, 0))
+            ttk.Label(box, text=f"{session['name']} · {session['price']}. Seansta da telifli karakter ve logo basılmaz.",
+                      style="CardKey.TLabel", wraplength=600).grid(row=row + 4, column=0, columnspan=2, sticky="w")
+
+    def _empty_card(self, title):
+        for w in self.card.winfo_children():
+            w.destroy()
+        box = ttk.LabelFrame(self.card, text=title, style="Card.TLabelframe", padding=10)
+        box.pack(fill="x", pady=(10, 0))
+        return box
+
     def send(self, msg):
+        if self.design_messages is not None:
+            self.chat.add("user", msg)
+            self.design_messages.append({"role": "user", "text": msg})
+            return self.send_design()
         self.messages.append({"role": "user", "text": msg})
         self.chat.add("user", msg)
         self.chat.set_busy(True)
@@ -132,10 +205,7 @@ class CustomerTab(ttk.Frame):
 
     def show_card(self, order):
         """Sipariş özeti kartı: KVKK kutucuğu işaretlenmeden 'Onayla' pasif. Kaydı model değil kullanıcı yapar."""
-        for w in self.card.winfo_children():
-            w.destroy()
-        box = ttk.LabelFrame(self.card, text="Sipariş özeti", style="Card.TLabelframe", padding=10)
-        box.pack(fill="x", pady=(10, 0))
+        box = self._empty_card("Sipariş özeti")
         rows = [(label, order.get(key)) for key, label in ORDER_LABELS if order.get(key) not in (None, "")]
         for i, (label, value) in enumerate(rows):
             ttk.Label(box, text=label, style="CardKey.TLabel").grid(row=i // 2, column=(i % 2) * 2, sticky="w", padx=(0, 6))
@@ -179,6 +249,8 @@ class CustomerTab(ttk.Frame):
 
     def clear(self):
         self.messages = []
+        if self.design_messages is not None:
+            self.design_messages = []
         self.chat.clear()
         for w in self.card.winfo_children():
             w.destroy()

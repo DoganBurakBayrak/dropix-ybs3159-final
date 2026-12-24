@@ -98,6 +98,8 @@ Otomatik testler (Gemini taklit edilir, kota harcanmaz, geçici veritabanında �
 python -m unittest discover -s ai-app/tests -v
 ```
 
+Çizim kodunun testleri Node.js varsa çalışır, yoksa atlanır; projenin çalışması için Node.js gerekmez.
+
 ## CRM demo hesapları
 
 Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. Hepsinin şifresi `demo1234`.
@@ -115,6 +117,7 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 
 - **Müşteri asistanı** (sitenin her sayfasında sağ alttaki "Dropix Asistan"): Ürün, fiyat, saat ve teslim sorularını bilgi dosyası (`ai-app/knowledge/`) ve veritabanındaki ürün listesiyle yanıtlar. Bilmediği bir şeyde "Bunu bilmiyorum, en doğrusu bize ulaşman." der. Fikri dinleyip ürün ve tasarım yönü önerir, sipariş özetini hazırlar.
 - **Sipariş kaydı:** Asistan siparişi kendisi kaydetmez. Özeti ve toplamı gösterir; kayıt ancak kullanıcı KVKK kutucuğunu işaretleyip "Onayla"ya basınca yapılır ve sipariş CRM'e düşer.
+- **Tasarımını anlat** (müşteri asistanının ikinci bölümü): Yazılan fikri Gemini ürün, renk, yazı, simge, konum, stil ve not alanlarına ayırır; görsel üretmez. Temsili önizlemeyi site bu alanlardan SVG olarak çizer (6 ürün şablonu, 13 simge). Alanlar elle değiştirildiğinde yapay zekâya yeniden sorulmaz. Talep, ayrı formdaki KVKK onayından sonra CRM'e "Tasarım talebi" olarak düşer. Telifli karakter, logo ve arma isteklerinde önizleme açılmaz; özgün tasarım ya da stüdyoda tasarım seansı önerilir. Tanımayı model yaptığı için son kontrol stüdyodadır.
 - **Yönetici asistanı** (CRM'de sağ alttaki "Asistan"; yalnızca yönetici ve pazarlama rolü): CRM'in toplu değerlerini yorumlar. "Kampanya metni yaz" bölümünde seçilen segment için e-posta konusu ve metni hazırlar; metin düzenlenebilir ve yalnızca "Taslak olarak kaydet" butonuyla Kampanyalar ekranına taslak olarak yazılır (müşterilere mail gönderilmez). Taslak, ayrıntısındaki "Kampanyaya dönüştür" düğmesiyle dolu gelen form kaydedilince kampanya olur.
 - Model `.env`'deki `GEMINI_MODEL` ile değiştirilebilir; boşsa `gemini-3.5-flash-lite`.
 
@@ -123,6 +126,7 @@ Yalnızca demo hesaplar; gerçek şifreler değildir, seed betiği oluşturur. H
 Dropix Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinter uygulaması olarak da çalışır. `.exe` paketi yoktur: sunucu zaten Python gerektirdiği için `.pyw` başlatıcısı ve masaüstü kısayolu kullanılır. `.pyw` uzantısı sayesinde terminal penceresi açılmaz. Kısayolsuz açmak için: `pythonw ai-app/src/dropix_asistan.pyw`.
 
 - **Müşteri** sekmesi sitedeki asistanla aynıdır: sipariş özeti gelince KVKK kutucuğu ve "Onayla" butonu çıkar, kutucuk işaretlenmeden buton pasiftir.
+- Müşteri sekmesindeki "Tasarımını anlat" düğmesi tasarım özetini metin olarak gösterir; önizleme ve gönderme "Sitede önizle" ile sitede yapılır.
 - **Yönetici** sekmesinde CRM demo hesabıyla (yönetici ya da pazarlama) giriş yapılır; "Sohbet" ve "Kampanya metni yaz" bölümleri vardır.
 - Oturum yalnızca uygulama açıkken bellekte tutulur, şifre diske yazılmaz.
 - Simge: `ai-app/assets/dropix.ico` (16, 24, 32, 48, 64, 128, 256 px); `python ai-app/assets/make_icon.py` ile yeniden üretilebilir.

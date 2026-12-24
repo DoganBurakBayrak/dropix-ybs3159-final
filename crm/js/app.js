@@ -39,7 +39,7 @@
     labels: {
       order: { beklemede: "Beklemede", onaylandi: "Onaylandı", hazir: "Hazır", teslim_edildi: "Teslim edildi", iptal: "İptal" },
       ticket: { acik: "Açık", islemde: "İşlemde", cozuldu: "Çözüldü" },
-      category: { soru: "Soru", sikayet: "Şikâyet", baski_hatasi: "Baskı hatası", teklif: "Teklif" },
+      category: { soru: "Soru", sikayet: "Şikâyet", baski_hatasi: "Baskı hatası", teklif: "Teklif", tasarim: "Tasarım talebi" },
       channel: { web_form: "Web formu", magaza: "Mağaza", asistan: "Asistan", telefon: "Telefon",
                  iletisim_formu: "İletişim formu", eposta: "E-posta", instagram: "Instagram", crm_notu: "CRM notu" }
     },

@@ -56,6 +56,13 @@ def validate_order(conn, data, require_kvkk=True):
     }
 
 
+def customer_id_by_email(conn, email):
+    """Aynı e-postalı müşteri: büyük/küçük harf ve boşluk farkı gözetilmez, birden fazlaysa en eskisi; yoksa None."""
+    row = conn.execute("""SELECT customer_id FROM customers WHERE lower(trim(email)) = ?
+                           ORDER BY created_at, customer_id LIMIT 1""", (email,)).fetchone()
+    return row["customer_id"] if row else None
+
+
 def find_or_create_customer(conn, name, email, phone=None, customer_type="bireysel"):
     row = conn.execute("SELECT customer_id, phone FROM customers WHERE email = ?", (email,)).fetchone()
     if row:

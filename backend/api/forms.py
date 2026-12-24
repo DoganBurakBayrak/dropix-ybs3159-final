@@ -7,7 +7,7 @@ from flask import Blueprint, jsonify, request
 from backend.db import get_connection
 from backend.services import validation as v
 from backend.services.mailer import notify_studio
-from backend.services.orders import find_or_create_customer, notify_new_order, order_no, save_order, validate_order
+from backend.services.orders import customer_id_by_email, find_or_create_customer, notify_new_order, order_no, save_order, validate_order
 
 bp = Blueprint("forms", __name__, url_prefix="/api")
 
@@ -95,14 +95,11 @@ def create_contact():
     conn = get_connection()
     try:
         with conn:
-            # Büyük/küçük harf ve boşluk farkı gözetilmez; aynı e-postayla birden fazla müşteri varsa en eskisi
-            row = conn.execute("""SELECT customer_id FROM customers WHERE lower(trim(email)) = ?
-                                   ORDER BY created_at, customer_id LIMIT 1""", (email,)).fetchone()
             ticket_id = conn.execute(
                 """INSERT INTO tickets (customer_id, source, sender_name, sender_email, subject, message,
                                         category, priority)
                    VALUES (?, 'iletisim_formu', ?, ?, ?, ?, ?, ?)""",
-                (row["customer_id"] if row else None, name, email, CONTACT_TOPICS[topic], message,
+                (customer_id_by_email(conn, email), name, email, CONTACT_TOPICS[topic], message,
                  topic, "yuksek" if topic == "baski_hatasi" else "normal"),
             ).lastrowid
     finally:

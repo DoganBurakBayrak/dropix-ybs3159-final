@@ -122,6 +122,21 @@ CREATE TABLE IF NOT EXISTS ticket_replies (
 );
 CREATE INDEX IF NOT EXISTS ix_ticket_replies_ticket ON ticket_replies(ticket_id);
 
+-- Asistandan gönderilen tasarım talepleri: mesajın doğrulanmış tasarım alanları (listeler: backend/services/design.py).
+-- Burada kaydı olan mesaj CRM'de "Tasarım talebi" kategorisinde görünür.
+CREATE TABLE IF NOT EXISTS design_requests (
+    ticket_id            INTEGER PRIMARY KEY REFERENCES tickets(ticket_id),
+    product_id           INTEGER NOT NULL REFERENCES products(product_id),
+    product_color        TEXT    NOT NULL,
+    print_text           TEXT    NOT NULL DEFAULT '' CHECK (length(print_text) <= 40),
+    text_color           TEXT    NOT NULL,
+    symbol               TEXT    NOT NULL,
+    symbol_color         TEXT    NOT NULL,
+    position             TEXT    NOT NULL,
+    style                TEXT    NOT NULL,
+    note                 TEXT    NOT NULL DEFAULT '' CHECK (length(note) <= 500)
+);
+
 -- Pazarlama kampanyaları (bir segmente yönelik; tek kanal e-posta)
 CREATE TABLE IF NOT EXISTS campaigns (
     campaign_id          INTEGER PRIMARY KEY,

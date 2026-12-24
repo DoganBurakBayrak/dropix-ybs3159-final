@@ -17,6 +17,9 @@
   // Yanıtlarda bağlantıya çevrilen yerler: sitede sayfa adları, CRM'de ekran adresleri
   var LINKS = ADMIN ? /#(bugun|analiz|musteriler|segmentler|mesajlar|kampanyalar)(\/\d+)?/g
                     : /\/?(index|urunler|galeri|hakkimizda|siparis|iletisim|kvkk)\.html/g;
+  // Masaüstü uygulamasından gelen tasarım alanları (#tasarim=...): okunur okunmaz adres çubuğundan silinir
+  var incoming = !ADMIN && location.hash.indexOf("#tasarim=") === 0 ? location.hash.slice(9) : null;
+  if (incoming !== null) history.replaceState(null, "", location.pathname + location.search);
   var TIMEOUT_MS = 30000;
   var TIMEOUT_TEXT = "Asistan şu an yanıt veremiyor, lütfen tekrar dene ya da bize ulaş.";
   var EXPIRED = "Özetin süresi doldu, asistandan yeniden isteyebilirsin.";
@@ -70,26 +73,40 @@
   form.appendChild(send);
   var note = el("p", { class: "ast-note" }, NOTE);
   if (!ADMIN) note.appendChild(el("a", { href: "iletisim.html" }, "Bize ulaş"));
-  var tabs = null, campView = null;
-  if (ADMIN) {
-    // Yönetici: sohbetten ayrı "Kampanya metni yaz" bölümü
-    tabs = el("div", { class: "ast-tabs", role: "group", "aria-label": "Bölüm" });
-    var chatTab = el("button", { type: "button", "aria-pressed": "true" }, "Sohbet");
-    var campTab = el("button", { type: "button", "aria-pressed": "false" }, "Kampanya metni yaz");
-    tabs.appendChild(chatTab);
-    tabs.appendChild(campTab);
-    campView = el("div", { class: "ast-log ast-camp", hidden: "" });
-    chatTab.addEventListener("click", function () { showTab(false); });
-    campTab.addEventListener("click", function () { showTab(true); });
+  // Sohbetten ayrı ikinci bölüm: yöneticide "Kampanya metni yaz", sitede "Tasarımını anlat"
+  var tabs = el("div", { class: "ast-tabs", role: "group", "aria-label": "Bölüm" });
+  var chatTab = el("button", { type: "button", "aria-pressed": "true" }, "Sohbet");
+  var secondTab = el("button", { type: "button", "aria-pressed": "false" }, ADMIN ? "Kampanya metni yaz" : "Tasarımını anlat");
+  tabs.appendChild(chatTab);
+  tabs.appendChild(secondTab);
+  var second = el("div", { class: "ast-log " + (ADMIN ? "ast-camp" : "ast-design"), hidden: "" });
+  chatTab.addEventListener("click", function () { showTab(false); });
+  secondTab.addEventListener("click", function () { showTab(true); });
+  function showTab(on) {
+    tabs.children[0].setAttribute("aria-pressed", String(!on));
+    tabs.children[1].setAttribute("aria-pressed", String(on));
+    log.hidden = form.hidden = clearBtn.hidden = on;
+    second.hidden = !on;
+    panel.classList.toggle("ast-panel--design", on && !ADMIN);
+    if (!on) input.focus();
+    else if (ADMIN) campaignForm();
+    else designForm(null);
   }
-  function showTab(camp) {
-    tabs.children[0].setAttribute("aria-pressed", String(!camp));
-    tabs.children[1].setAttribute("aria-pressed", String(camp));
-    log.hidden = form.hidden = clearBtn.hidden = camp;
-    campView.hidden = !camp;
-    if (camp) campaignForm(); else input.focus();
+  // Tasarım bölümünün betikleri ilk açılışta yüklenir
+  function designForm(fields) {
+    if (second.dataset.ready) return;
+    second.dataset.ready = "1";
+    var left = 2;
+    ["js/design-preview.js", "js/design.js"].forEach(function (src) {
+      var s = el("script", { src: src });
+      s.addEventListener("load", function () {
+        if (--left === 0) window.DropixDesignForm(second, { post: post, el: el, api: API + "/design", errorText: errorText, timeout: TIMEOUT_TEXT }, fields);
+      });
+      s.addEventListener("error", function () { second.textContent = TIMEOUT_TEXT; delete second.dataset.ready; });
+      document.head.appendChild(s);
+    });
   }
-  [head, tabs, log, campView, form, note].forEach(function (n) { if (n) panel.appendChild(n); });
+  [head, tabs, log, second, form, note].forEach(function (n) { if (n) panel.appendChild(n); });
   if (!ADMIN) document.body.appendChild(fab);
   document.body.appendChild(panel);
 
@@ -269,16 +286,16 @@
     return wrap;
   }
   function campaignForm() {
-    if (campView.dataset.ready) { return; }
-    campView.dataset.ready = "1";
+    if (second.dataset.ready) { return; }
+    second.dataset.ready = "1";
     var segment = el("select", { class: "ast-select" });
     var go = el("button", { type: "button", class: "btn btn--primary" }, "Metni yaz");
     var status = el("p", { class: "ast-order-msg", role: "status" });
     var result = el("div");
-    campView.appendChild(field("Segment", segment));
-    campView.appendChild(go);
-    campView.appendChild(status);
-    campView.appendChild(result);
+    second.appendChild(field("Segment", segment));
+    second.appendChild(go);
+    second.appendChild(status);
+    second.appendChild(result);
     segment.focus();
 
     post(API + "/campaign-options", {}).then(function (j) {
@@ -355,6 +372,11 @@
 
   render();
   restorePending();
+  if (incoming !== null) {
+    state.open = true;
+    designForm(incoming);
+    showTab(true);
+  }
   state.open = !!state.open;
   panel.hidden = !state.open;
   fab.hidden = state.open;     // CRM'de buton gizli gelir; rol uygunsa burada görünür

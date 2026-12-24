@@ -3,6 +3,7 @@
 Oturum çerezi yalnızca bellekteki CookieJar'da durur; diske yazılmaz, uygulama kapanınca silinir.
 Kullanıcıya giden hiçbir mesajda dosya yolu, adres ya da teknik ayrıntı yoktur.
 """
+import base64
 import json
 import os
 import socket
@@ -14,6 +15,11 @@ DEFAULT_URL = "http://127.0.0.1:" + os.getenv("PORT", "5000")
 TIMEOUT = 35            # sunucu Gemini çağrılarını 27 sn ile sınırlıyor
 SERVER_DOWN = "Önce sunucuyu başlatın: python app.py"
 GENERIC = "Asistan şu an yanıt veremiyor, lütfen tekrar deneyin ya da bize ulaşın."
+
+
+DESIGN_FIELDS = ("product_id", "product_color", "print_text", "text_color", "symbol", "symbol_color", "position",
+                 "style", "note")
+MAX_URL = 1900          # Windows'ta tarayıcıya verilebilen adres uzunluğu yaklaşık 2000 karakter
 
 
 class ServerDown(Exception):
@@ -69,6 +75,23 @@ class Client:
 
     def customer(self, messages):
         return self.request("/api/assistant/customer", {"messages": messages})
+
+    def design(self, messages, original_id=None):
+        body = {"messages": messages}
+        if original_id:
+            body["original_id"] = original_id
+        return self.request("/api/assistant/customer/design", body)
+
+    def design_url(self, fields):
+        """Önizlemeyi sitede açan adres. Alanlar # kısmında taşınır; tarayıcı bu kısmı sunucuya göndermez.
+        Yalnızca tasarım alanları yer alır, ad ve e-posta yoktur. Adres çok uzarsa not kısaltılır."""
+        data = {k: fields.get(k) for k in DESIGN_FIELDS}
+        while True:
+            raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            url = f"{self.base_url}/#tasarim=" + base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+            if len(url) <= MAX_URL or not data["note"]:
+                return url
+            data["note"] = data["note"][:-20]
 
     def confirm(self, pending_id):
         return self.request("/api/assistant/customer/confirm", {"pending_id": pending_id, "kvkk": True})

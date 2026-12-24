@@ -12,11 +12,15 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/dropix.db`) kullanı
 | `ai-app/src/dropix_ai/llm.py` | Gemini çağrısı, araç döngüsü, geçmişi son 10 mesaja kırpma, hata yönetimi |
 | `ai-app/src/dropix_ai/customer.py` | Müşteri asistanı: sistem istemini kurar, sipariş taslağı aracı, onaylı kayıt |
 | `ai-app/src/dropix_ai/admin.py` | Yönetici asistanı: toplu CRM özeti (sohbet), sayı doğrulama, kampanya metni üretimi (JSON), metin kontrolü ve taslak kaydı |
-| `ai-app/src/dropix_ai/drafts.py` | Onay bekleyen sipariş taslakları (bellekte, 30 dk, oturuma bağlı) |
+| `ai-app/src/dropix_ai/design.py` | Tasarımını anlat: fikri alanlara ayırma, telif seçenekleri, onaylı kayıt |
+| `ai-app/src/dropix_ai/drafts.py` | Onay bekleyen sipariş ve tasarım taslakları (bellekte, 30 dk, oturuma bağlı) |
 | `ai-app/knowledge/dropix-bilgi.md` | Saatler, 16:00 kuralı, teslim, dosya formatları, iade, SSS (fiyat yok) |
 | `ai-app/prompts/` | Sistem istemleri ve asistan için kullanılan CO-STAR istemlerinin kopyası |
 | `backend/api/assistant.py` | `/api/assistant` uç noktaları (Flask blueprint) |
 | `backend/services/orders.py` | Sipariş doğrulama ve kayıt; site formu ile asistan aynı fonksiyonu kullanır |
+| `backend/services/design.py` | Tasarım listeleri (ürün, renk, simge, konum, stil), alan doğrulama, özet ve kayıt |
+| `website/js/design-preview.js` | Temsili önizlemeyi çizen kod; site ve CRM aynı dosyayı kullanır |
+| `website/js/design.js` | "Tasarımını anlat" bölümü (ilk açılışta yüklenir) |
 | `ai-app/tests/test_assistant.py` | Sahte Gemini istemcisiyle otomatik testler |
 | `website/js/assistant.js`, `website/css/assistant.css` | Sohbet penceresi: sitede müşteri modu (tüm sayfalarda), CRM'de yönetici modu |
 | `ai-app/src/dropix_asistan.pyw` | Masaüstü başlatıcısı (pythonw, terminal penceresi yok) |
@@ -34,6 +38,10 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/dropix.db`) kullanı
 | `POST /api/assistant/customer/confirm` | Yalnızca taslağı oluşturan tarayıcı oturumu | `{"pending_id": "...", "kvkk": true}` ile bekleyen taslağı siparişe çevirir |
 | `POST /api/assistant/customer/pending` | Yalnızca taslağı oluşturan tarayıcı oturumu | Taslak hâlâ geçerliyse özetini döndürür (tüketmez), değilse 404 |
 
+| `POST /api/assistant/customer/design` | Herkese açık (aynı istek sınırı) | `{"messages", "original_id"?}` → `step`: `sorular`, `telif` ya da `hazir` |
+| `POST /api/assistant/customer/design/open` | Aynı | `{"fields"}` alanlarını doğrular, taslak açar; Gemini çağrılmaz |
+| `POST /api/assistant/customer/design/pending` | Yalnızca taslağı oluşturan oturum | Taslağı geri getirir (tüketmez), yoksa 404 |
+| `POST /api/assistant/customer/design/submit` | Yalnızca taslağı oluşturan oturum | `design_id`, `fields`, `name`, `email`, `kvkk` ile talebi kaydeder |
 | `POST /api/assistant/admin` | Giriş yapmış yönetici ve pazarlama rolü (giriş yoksa 401, diğer roller 403) | Yönetici sohbeti (araçsız); `reply` ve varsa `warning` döndürür |
 | `POST /api/assistant/admin/campaign-options` | Aynı roller | Segment listesi |
 | `POST /api/assistant/admin/campaign-text` | Aynı roller | `{"segment"}` → Gemini'den JSON metin; kaydetmez, kontrol sonucunu (`issues`) döndürür |
@@ -51,6 +59,18 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/dropix.db`) kullanı
 4. Model kayıt yapamaz; kayıt aracı modele hiç verilmez. Kayıt, kullanıcının KVKK kutucuğunu işaretleyip Onayla'ya basmasıyla gelen `confirm` isteğinde yapılır. Doğrulama bu anda yeniden çalışır (KVKK dahil). Sipariş `sales_channel = 'asistan'`, `order_status = 'beklemede'`, `is_synthetic = 0` olarak yazılır. Taslak kimliği tek kullanımlıktır.
    - Taslak kimliği `secrets.token_urlsafe(16)` ile üretilir (128 bit, tahmin edilemez) ve taslak, onu oluşturan tarayıcı oturumuna bağlanır (imzalı Flask oturum çerezindeki rastgele `ast_sid`). `/pending` ve `/confirm` başka oturumdan gelirse, taslağın yok ya da süresi dolmuş olduğu durumla birebir aynı 404 yanıtını döner. Başka oturumun denemesi taslağı tüketmez.
 5. Kayıttan sonra stüdyoya e-posta bildirimi gider (yalnızca `.env`'de Gmail bilgisi varsa).
+
+### Tasarımını anlat akışı
+
+1. Müşterinin fikri `design` adresine gelir; içindeki e-posta ve cep telefonu maskelenerek Gemini'ye gönderilir. Model yalnızca şu JSON'u döndürür: `urun_id`, `urun_rengi`, `yazi`, `yazi_rengi`, `simge`, `simge_rengi`, `konum`, `stil`, `studyo_notu`, `cizilemeyen[]`, `telifli`, `telifli_ifadeler[]`, `sorular[]` (en fazla 2). Aracı yoktur, kayıt oluşturamaz.
+2. Sorular bir kez sorulur. Bir tasarım için 1, soru varsa 2 istek yapılır; geçici bir hatada her istek en fazla bir kez yinelenir.
+3. Listede olmayan değer kullanılmaz, varsayılanı alınır. Yazı rengi belirtilmediyse zeminde okunan siyah ya da beyaz seçilir. 40 karakteri aşan yazının tamamı ve çizilemeyen istekler stüdyo notuna yazılır.
+4. **Telif:** Model telifli bir istek bildirirse önizleme ve kayıt oluşmaz, iki seçenek sunulur. "Özgün bir tasarım yap" tek kullanımlık bir kimlikle en fazla 1 ek istek yapar; sonuç yine telifliyse ya da anılan adlar alanlarda geçiyorsa yalnızca tasarım seansı önerilir. Tanımayı model yapar, kesin değildir; CRM'de "Telif kontrolü stüdyoda yapılır." notu bu yüzden durur.
+5. Önizlemeyi `design-preview.js` doğrulanmış alanlardan çizer. Yazı yalnızca metin düğümü olarak eklenir, baskı alanına sığana kadar satırlara bölünür ve küçültülür; alan ayrıca kırpılır. Alan değişiklikleri tarayıcıda çizilir, istek atılmaz.
+6. "Stüdyoya gönder" ayrı bir formda ad, e-posta ve KVKK onayı ister. Sunucu bütün alanları yeniden doğrular; yazı, simge ve not birlikte boşsa reddeder. Talep `tickets` ve `design_requests` tablolarına aynı işlemde yazılır, stüdyoya düz metin özet gider (Gmail bilgisi varsa).
+7. CRM'de `design_requests` kaydı olan mesaj "Tasarım talebi" kategorisinde görünür; `tickets.category` değeri `teklif` olarak kalır, böylece mevcut tablo değişmez.
+8. Masaüstündeki "Sitede önizle" alanları adresin `#tasarim=` kısmında taşır. Tarayıcı bu kısmı sunucuya göndermez; sayfa onu okur okumaz adres çubuğundan siler ve alanları `design/open` ile doğrulatır. Ad ve e-posta taşınmaz.
+9. Fikir metni veritabanına, loga ya da sunucu belleğine yazılmaz. Çıkan alanlar taslak olarak bellekte tutulur; 30 dakika sonra kullanılamaz, bellekten bir sonraki taslak açılınca ya da sunucu kapanınca silinir.
 
 ### Yönetici asistanı akışı
 

@@ -109,7 +109,11 @@
     box.className = "panel msg" + urgent(t);
     box.dataset.ticket = t.ticket_id;
     box.innerHTML = '<div class="msg__head"><h2>' + CRM.esc(t.subject) + "</h2>" + badges(t) + "</div>" + metaLine(t) +
-      '<p class="msg__text">' + CRM.esc(t.message) + "</p>" + controls(t);
+      (d.design ? '<div class="msg-design"><div data-preview></div><div><dl class="dl">' + d.design.summary.map(function (r) {
+        return "<dt>" + CRM.esc(r[0]) + '</dt><dd class="msg__text">' + CRM.esc(r[1]) + "</dd>";
+      }).join("") + '</dl><p class="msg-design__check">' + CRM.esc(d.design.check) + '</p><p class="field__hint">Önizleme temsilidir.</p></div></div>'
+        : '<p class="msg__text">' + CRM.esc(t.message) + "</p>") + controls(t);
+    if (d.design) box.querySelector("[data-preview]").appendChild(window.DropixDesign.render(d.design.fields, d.design.options));
     document.getElementById("msg-replies").innerHTML = d.replies.length ? '<ul class="feed">' + d.replies.map(function (r) {
       return '<li><span class="feed__meta">' + CRM.date(r.created_at) + " " + CRM.time(r.created_at) + " · " + CRM.esc(r.role_label) +
         "</span> <span class=\"badge " + (r.result === "gonderildi" ? "badge--seg" : "badge--urgent") + '">' + RESULTS[r.result] + "</span>" +

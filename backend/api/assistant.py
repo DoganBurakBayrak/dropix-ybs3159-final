@@ -8,7 +8,7 @@ from flask import Blueprint, jsonify, request, session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ai-app" / "src"))
 from backend.api.admin import ROLES, effective_role, is_logged_in  # noqa: E402
-from dropix_ai import admin as admin_ai, customer, llm  # noqa: E402
+from dropix_ai import admin as admin_ai, customer, design as design_ai, llm  # noqa: E402
 
 bp = Blueprint("assistant", __name__, url_prefix="/api/assistant")
 
@@ -79,6 +79,57 @@ def customer_pending():
     if not order:
         return _not_found()
     return jsonify(ok=True, pending_order=order)
+
+
+# ---------- Tasarımını anlat ----------
+@bp.post("/customer/design")
+def design_describe():
+    """Fikri alanlara ayırır (Gemini). Kayıt yapmaz; önizleme taslağı oturuma bağlı olarak bellekte bekler."""
+    if _rate_limited():
+        return jsonify(ok=False, error="Çok fazla istek gönderdin, birkaç dakika sonra tekrar dene."), 429
+    data = request.get_json(silent=True) or {}
+    try:
+        result = design_ai.describe(data.get("messages"), _owner(create=True), data.get("original_id"))
+    except ValueError:
+        return jsonify(ok=False, error="Aklındaki tasarımı yaz."), 400
+    except LookupError:
+        return jsonify(ok=False, error="Özgün tasarım bu fikir için bir kez denenebilir. Fikrini yeniden anlatabilirsin."), 409
+    except llm.AssistantUnavailable:
+        return jsonify(ok=False, error=llm.FALLBACK), 503
+    return jsonify(ok=True, **result)
+
+
+@bp.post("/customer/design/open")
+def design_open():
+    """Hazır alanlardan önizleme açar (masaüstü bağlantısı, süresi dolan taslak). Gemini çağrılmaz."""
+    if _rate_limited():
+        return jsonify(ok=False, error="Çok fazla istek gönderdin, birkaç dakika sonra tekrar dene."), 429
+    ok, result = design_ai.open_fields((request.get_json(silent=True) or {}).get("fields"), _owner(create=True))
+    if not ok:
+        return jsonify(ok=False, error="Tasarım bilgisi açılamadı. Fikrini yeniden anlatabilirsin.", errors=result), 400
+    return jsonify(ok=True, **result)
+
+
+@bp.post("/customer/design/pending")
+def design_pending():
+    """Sayfa değişince önizlemeyi geri getirmek için."""
+    result = design_ai.peek((request.get_json(silent=True) or {}).get("design_id"), _owner())
+    if not result:
+        return jsonify(ok=False, error=design_ai.NOT_FOUND), 404
+    return jsonify(ok=True, **result)
+
+
+@bp.post("/customer/design/submit")
+def design_submit():
+    """Müşterinin KVKK onayı ve iletişim bilgileriyle gönderdiği talep; model bu adresi çağıramaz."""
+    data = request.get_json(silent=True) or {}
+    ok, result = design_ai.submit(data.get("design_id"), data.get("fields"), data, _owner())
+    if not ok and "design_id" in result:
+        return jsonify(ok=False, error=design_ai.NOT_FOUND, errors=result), 404
+    if not ok:
+        return jsonify(ok=False, error="Talep gönderilemedi.", errors=result), 400
+    return jsonify(ok=True, **result, message=f"Tasarım talebin stüdyoya ulaştı. Talep no: {result['ticket_no']}. "
+                                              "Sana e-postayla dönüş yapacağız."), 201
 
 
 # ---------- Yönetici asistanı ----------

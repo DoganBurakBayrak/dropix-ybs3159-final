@@ -1435,6 +1435,47 @@ Müşteri mesajlarını yanıtlayan stüdyo yöneticisi ve destek sorumlusu; kam
 - Değişen dosyalar.
 - Testlerin ve check_data.py'nin sonucu.
 
-**Kabul kriterleri:** 115 otomatik test geçti (21'i yeni; mail gönderimi ve Gemini testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. İstekteki alıcı bilgisi 400, kullanılmış ya da süresi dolmuş onay 409, yetkisiz rol 403 alıyor; hatalı gönderim kaydediliyor ve mesajın durumu değişmiyor. Ekranlar tarayıcıda ve 390 px genişlikte henüz görülmedi, gerçek yanıt maili gönderilmedi.
+**Kabul kriterleri:** 115 otomatik test geçti (21'i yeni; mail gönderimi ve Gemini testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. İstekteki alıcı bilgisi 400, kullanılmış ya da süresi dolmuş onay 409, yetkisiz rol 403 alıyor; hatalı gönderim kaydediliyor ve mesajın durumu değişmiyor. İlk gerçek yanıt gelen kutusuna ulaştı; Mesajlar ekranı 390 px genişlikte ve taslak ekranı tarayıcıda görüldü.
 
 **Sonuç notu:** Stüdyo çalışanı gerçek mesajları CRM'den onaylı ve kayıtlı biçimde yanıtlayabiliyor, asistan taslağı aynı kayıt üzerinden kampanyaya dönüşüyor. Hedefe uymayan ifadenin nedeni istem dosyasındaki örnek ve her segment için gönderilen ortalama gün bilgisiydi; ikisi de yalnızca son siparişi eski olan segmentlerle sınırlandı.
+
+---
+
+## İSTEM 27 · Asistanda tasarım özeti ve temsili önizleme
+**Parça:** Yapay zekâ asistanı, web sitesi, CRM ve veritabanı · **Araç:** Claude Code · **Tarih:** 24.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+Dropix Asistan ürün sorularını yanıtlıyor ve sipariş taslağı hazırlıyor, ama müşteri aklındaki tasarımı anlatınca bunu görerek netleştiremiyor. Stüdyoya da yapılandırılmış bir tasarım bilgisi ulaşmıyor. Dropix'in vaadi "Fikrini anlat, aynı gün üretelim" olduğu için bu adım asistanın içinde yer almalı.
+
+**O — Objective (Amaç):**
+1. Site asistanına "Tasarımını anlat" akışı ekle. Müşteri fikrini yazar; dil modeli bunu şu alanlara ayırır: ürün, ürün rengi, baskı yazısı, yazı rengi, simge, konum, stil ve stüdyoya not. Eksik önemli bilgi varsa asistan en fazla iki kısa soru sorar.
+2. Model yalnızca bu yapılandırılmış alanları üretir; görsel, HTML ya da SVG üretmez. Ürünler katalogdan, renk, simge, konum ve stil sabit listelerden seçilir; sunucu bütün alanları doğrular.
+3. Temsili önizleme: Tişört, hoodie, kupa, poster, kanvas ve sticker için projeye özgü sade SVG şablonları çiz. Önizleme, doğrulanmış alanlardan kodla oluşturulsun; yazı güvenli biçimde yerleştirilsin ve ürünün dışına taşmasın.
+4. Simgeler özgün ve genel olsun (ör. yıldız, kalp, dalga, çiçek, şimşek, dağ, kahve). Şablonla çizilemeyen istekler uydurulmadan stüdyo notuna yazılsın ve müşteriye söylensin. Bilinen karakter, marka logosu ve takım arması isteklerinde mevcut telif kuralı uygulansın.
+5. Müşteri önizlemenin yanındaki alanlardan yazıyı, renkleri, simgeyi ve konumu değiştirebilsin; önizleme yapay zekâya yeniden sorulmadan anında güncellensin.
+6. Önizlemede "Temsilidir; son tasarım stüdyoda hazırlanır, renk seçenekleri stüdyoda netleşir." notu görünsün. Fiyat katalogdan gelsin; teslim süresi vaat edilmesin.
+7. "Stüdyoya gönder" düğmesine basılınca KVKK onayı ve iletişim bilgileri ayrı bir formda alınsın; bu bilgiler dil modeline gönderilmesin. Talep, müşterinin son onayından sonra CRM'de "Tasarım talebi" kategorisinde mesaj olarak oluşsun. Model kendi başına kayıt oluşturamasın.
+8. CRM mesaj ayrıntısında tasarım özeti ve aynı önizleme görünsün; mevcut "Yanıtla" özelliği bu taleplerde de çalışsın, "Tasarım talebini aldık" kalıbı eklensin. Stüdyo bildirim mailinde özet düz metin olarak yer alsın.
+9. Masaüstü asistanı aynı isteklerde tasarım özetini metin olarak göstersin ve önizleme için siteye yönlendirsin.
+10. Otomatik testler: geçersiz alanların reddi, HTML ve SVG enjeksiyonunun engellenmesi, uzun yazının sığması, telif kuralı, onaysız kayıt oluşmaması, iletişim bilgisinin modele gitmemesi, başka oturumun taslağa erişememesi ve talebin CRM'de görünmesi.
+
+**S — Style (Biçim):**
+Mevcut asistan mimarisi, tasarım dili ve güvenlik kuralları kullanılır; yeni kütüphane ve görsel üretim servisi eklenmez. Önizleme 390 ve 320 px genişlikte ve klavyeyle kullanılabilir olur.
+
+**T — Tone (Üslup):**
+Deneyimli bir ürün tasarımcısı ve yapay zekâ mühendisi gibi davran. Asistan kısa, samimi ve net Türkçe konuşsun.
+
+**A — Audience (Kitle):**
+Hazır tasarımı olmayan öğrenciler, kulüpler ve esnaf; talebi CRM'den takip eden stüdyo çalışanları.
+
+**R — Response (Çıktı):**
+- Akışın ve veri modelinin özeti, modelin çıktı şeması.
+- Şablon, renk, simge, konum ve stil listeleri.
+- Üç örnek istek ve bunlardan çıkan alanlar (biri çizilemeyen istek, biri telifli istek).
+- Değişen dosyalar.
+- Testlerin ve check_data.py'nin sonucu.
+
+**Kabul kriterleri:** 142 otomatik test geçti (27'si yeni; Gemini ve mail testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. Geçersiz ya da fazladan alan 400, başka oturumun ve kullanılmış taslağın isteği 404, ikinci özgün tasarım denemesi 409 alıyor; 40 karakterlik yazılar bütün şablon, konum ve stillerde tahmini genişlikle baskı alanına sığıyor. Ekranlar tarayıcıda, 390 ve 320 px genişlikte henüz görülmedi, gerçek Gemini ile denenmedi.
+
+**Sonuç notu:** Müşteri fikrini yazıp temsili önizlemede düzenleyebiliyor ve onayıyla talep, özeti ve aynı önizlemesiyle CRM'e düşüyor. Telifli istekte önizleme açılmıyor, müşteriye özgün bir tasarım ya da stüdyoda tasarım seansı seçenekleri sunuluyor.

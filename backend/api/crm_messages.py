@@ -14,11 +14,12 @@ from flask import jsonify, request, session
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ai-app" / "src"))
 from backend.api.admin import ROLES, bp, effective_role, screen  # noqa: E402
 from backend.db import get_connection  # noqa: E402
-from backend.services import mailer, reply_templates  # noqa: E402
+from backend.services import design, mailer, reply_templates  # noqa: E402
 from dropix_ai.drafts import DraftStore  # noqa: E402
 
 STATUSES = {"acik": "Açık", "islemde": "İşlemde", "cozuldu": "Çözüldü"}
-CATEGORIES = {"soru": "Soru", "teklif": "Teklif", "sikayet": "Şikâyet", "baski_hatasi": "Baskı hatası"}
+CATEGORIES = {"soru": "Soru", "teklif": "Teklif", "sikayet": "Şikâyet", "baski_hatasi": "Baskı hatası",
+              "tasarim": "Tasarım talebi"}
 SOURCES = {"iletisim_formu": "İletişim formu", "magaza": "Mağaza", "asistan": "Asistan"}
 PRIORITIES = {"yuksek": "Yüksek", "normal": "Normal", "dusuk": "Düşük"}
 TEAM = ("Tasarım", "Tezgâh", "Yönetici")       # mesajın atanabileceği stüdyo ekipleri
@@ -36,8 +37,11 @@ EMAIL_MATCH = """(SELECT cu.customer_id FROM customers cu
                    WHERE t.sender_email IS NOT NULL AND lower(trim(cu.email)) = lower(trim(t.sender_email))
                    ORDER BY cu.created_at, cu.customer_id LIMIT 1)"""
 TICKET_CUSTOMER_JOIN = f"LEFT JOIN customers c ON c.customer_id = COALESCE(t.customer_id, {EMAIL_MATCH})"
+# Tasarım kaydı olan mesaj "Tasarım talebi" kategorisinde görünür (tickets.category'de 'teklif' olarak durur)
+CATEGORY = """CASE WHEN EXISTS (SELECT 1 FROM design_requests d WHERE d.ticket_id = t.ticket_id)
+                   THEN 'tasarim' ELSE t.category END"""
 TICKET_SELECT = f"""SELECT t.ticket_id, c.customer_id, t.related_order_id, t.source, t.sender_name, t.sender_email,
-                   t.subject, t.message, t.category, t.priority, t.status, t.assigned_to, t.created_at,
+                   t.subject, t.message, {CATEGORY} AS category, t.priority, t.status, t.assigned_to, t.created_at,
                    t.resolved_at, t.is_synthetic, c.display_name AS customer_name, {ANSWERED}
               FROM tickets t {TICKET_CUSTOMER_JOIN}"""
 
@@ -58,7 +62,7 @@ def list_tickets():
         where.append("t.status = 'cozuldu'")
     for key, allowed in (("category", CATEGORIES), ("source", SOURCES)):
         if a.get(key) in allowed:
-            where.append(f"t.{key} = ?")
+            where.append(f"{CATEGORY if key == 'category' else 't.' + key} = ?")
             args.append(a[key])
     q = a.get("q", "").strip()
     if q:
@@ -158,14 +162,17 @@ def ticket_detail(tid):
             return jsonify(ok=False, error="Mesaj bulunamadı."), 404
         replies = conn.execute("""SELECT subject, body, sender_role, created_at, result FROM ticket_replies
                                    WHERE ticket_id = ? ORDER BY reply_id DESC""", (tid,)).fetchall()
-        templates = reply_templates.render(conn, row["sender_name"])
+        d = conn.execute("SELECT * FROM design_requests WHERE ticket_id = ?", (tid,)).fetchone()
+        request_design = d and {"fields": {k: d[k] for k in design.FIELDS}, "summary": design.summary(conn, d),
+                                "options": design.options(conn, d["product_id"]), "check": design.COPYRIGHT_CHECK}
+        templates = reply_templates.render(conn, row["sender_name"], bool(d))
     finally:
         conn.close()
     blocked = _recipient(row)[1]
     if not blocked and not mailer.mail_enabled():
         blocked = "Mail ayarları yapılmamış; yanıt gönderilemez."
     return jsonify(ok=True, ticket=dict(row), meta=_meta(), reply_blocked=blocked, templates=templates,
-                   subject_prefix=_subject_prefix(tid),
+                   subject_prefix=_subject_prefix(tid), design=request_design,
                    replies=[{**dict(r), "role_label": ROLES[r["sender_role"]][0]} for r in replies])
 
 

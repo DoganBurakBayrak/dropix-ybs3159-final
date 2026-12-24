@@ -7,6 +7,7 @@ Asistan yalnızca bu dosyadaki bilgilere ve veritabanından gelen ürün listesi
 - Dropix, Bandırma Merkez'de yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu.
 - Müşteri fikrini anlatır; stüdyoda yapay zekâ araçlarıyla birlikte tasarlarız, aynı gün basarız.
 - Hazır tasarım dosyası gerekmez. Dosyan varsa onu da basabiliriz.
+- Ürün renk seçenekleri stüdyoda netleşir.
 - Eski ve yıpranmış fotoğrafları restore edip basıyoruz.
 - Kimler için: öğrenciler ve kulüpler (etkinlik tişörtü, poster, sticker), hediye arayanlar
   (kişiye özel kupa, tişört, kanvas), küçük esnaf (logo, afiş, menü).

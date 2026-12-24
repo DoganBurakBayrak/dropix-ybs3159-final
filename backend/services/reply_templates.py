@@ -6,6 +6,9 @@ HOURS = "Pazartesi–Cumartesi 10:00–20:00 açığız"
 
 # anahtar: (ad ve konu, metin, yalnızca ekranda görünen not)
 TEMPLATES = {
+    "tasarim": ("Tasarım talebini aldık", f"""Tasarım talebini aldık, teşekkürler. Önizleme temsilidir; son tasarımı stüdyoda birlikte hazırlarız, renk seçenekleri de stüdyoda netleşir.
+
+{HOURS}, Pazar kapalıyız.""", ""),
     "alindi": ("Mesajını aldık", f"""Mesajını aldık, teşekkürler. İnceleyip sana dönüş yapacağız.
 
 {HOURS}, Pazar kapalıyız.""", ""),
@@ -38,10 +41,10 @@ def _tl(kurus):
     return f"{lira:,}".replace(",", ".") + (f",{rest:02d}" if rest else "") + " TL"
 
 
-def render(conn, name):
-    """Kalıplar, gönderenin adı ve güncel fiyatlarla doldurulmuş olarak."""
+def render(conn, name, design_request=False):
+    """Kalıplar, gönderenin adı ve güncel fiyatlarla doldurulmuş olarak. "tasarim" yalnızca tasarım taleplerinde."""
     name = " ".join((name or "").split())
     hello, prices = f"Merhaba {name}," if name else "Merhaba,", price_lines(conn)
     return [{"key": key, "label": label, "subject": label, "hint": hint,
              "body": f"{hello}\n\n{text.replace('{prices}', prices)}\n\n{SIGNATURE}"}
-            for key, (label, text, hint) in TEMPLATES.items()]
+            for key, (label, text, hint) in TEMPLATES.items() if design_request or key != "tasarim"]
