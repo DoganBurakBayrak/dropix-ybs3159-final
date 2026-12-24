@@ -268,7 +268,7 @@
     return svg;
   }
 
-  var api = { render: render, layout: layout, measure: measure, colorWarnings: colorWarnings, SYMBOLS: SYMBOLS, STYLES: STYLES, KINDS: KINDS };
+  var api = { render: render, layout: layout, measure: measure, wrap: wrap, colorWarnings: colorWarnings, SYMBOLS: SYMBOLS, STYLES: STYLES, KINDS: KINDS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.DropixDesign = api;
 })();

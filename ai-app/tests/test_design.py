@@ -263,7 +263,7 @@ class SubmitTests(DesignCase):
 
 
 
-class CrmTests(DesignCase):
+class CrmCase(DesignCase):
     def setUp(self):
         super().setUp()
         self.no = self.submit({**FIELDS, "note": "Kulüp için"}).get_json()["ticket_no"]
@@ -272,6 +272,8 @@ class CrmTests(DesignCase):
         with self.crm.session_transaction() as s:
             s["admin_id"], s["admin_role"], s["admin_email"] = 1, "destek", "destek@dropix.test"
 
+
+class CrmTests(CrmCase):
     def test_request_is_listed_with_design(self):
         listed = lambda q: [t["ticket_id"] for t in self.crm.get(f"/api/admin/tickets?view=tumu&{q}").get_json()["tickets"]]
         self.assertIn(self.tid, listed("category=tasarim&source=asistan"))
@@ -449,6 +451,122 @@ let raw = ""; process.stdin.on("data", c => raw += c).on("end", async () => {
         self.assertEqual(preview[0], design_ai.STARTER)
         self.assertIn("Stüdyoda birlikte tasarlayalım", " ".join(preview))
         self.assertEqual([m.get("original_id") for m in out["sent"]], [None, None, "O"])
+
+
+@unittest.skipUnless(NODE, "Node yok: iş föyü testleri atlandı")
+class JobSheetTests(CrmCase):
+    """job-sheet.js ve messages.js'i sahte bir belgeyle çalıştırır; yazdırma penceresi açılmaz."""
+    SCRIPT = """
+class N {
+  constructor(tag) { this.tag = tag; this.own = ""; this.kids = []; this.attrs = {}; this.style = {}; this.dataset = {}; this.innerHTML = ""; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  appendChild(n) { this.kids.push(n); return n; }
+  addEventListener() {}
+  querySelector() { return new N("x"); }
+  set textContent(v) { this.own = v; }
+  get textContent() { return this.own + this.kids.map(k => k.textContent).join(""); }
+  all(f) { return this.kids.flatMap(k => (f(k) ? [k] : []).concat(k.all(f))); }
+}
+const byId = {};
+global.window = { DropixDesign: require(process.argv[1] + "/website/js/design-preview.js") };
+global.document = { getElementById: id => byId[id] = byId[id] || new N(id), querySelector: () => new N("x"), addEventListener() {},
+  createElement: t => new N(t), createElementNS: (ns, t) => new N(t) };
+global.location = { hash: "" };
+["app", "job-sheet", "messages"].forEach(f => {
+  if (f === "messages") window.CRM.register = (name, view) => { window.view = view; };
+  require(process.argv[1] + "/crm/js/" + f + ".js");
+});
+let raw = ""; process.stdin.on("data", c => raw += c).on("end", async () => {
+  const S = window.DropixJobSheet, input = JSON.parse(raw), out = { screens: [], sheets: [], fits: [] };
+  window.CRM.screens = ["mesajlar"];
+  for (const d of input.details) {
+    window.CRM.api = () => Promise.resolve(d);
+    location.hash = "#mesajlar/" + d.ticket.ticket_id;
+    window.view(new N("main"), [String(d.ticket.ticket_id)]);
+    await new Promise(r => setTimeout(r, 5));
+    out.screens.push(byId["msg-detail"].innerHTML);
+    if (!d.design) continue;
+    const s = S.build(d, "T-000123"), text = t => s.all(n => n.tag === t).map(n => n.textContent);
+    out.sheets.push({ all: s.textContent, tags: s.all(() => true).map(n => n.tag), dt: text("dt"), dd: text("dd"), h2: text("h2"),
+      p: text("p"), caption: text("figcaption"), logo: s.all(n => n.tag === "img")[0].src });
+  }
+  out.fits = input.texts.map(([box, t]) => { const f = S.fit(t, S[box]); return { ...f, used: f.lines * f.size * S.PT * S.LINE, height: S[box].height }; });
+  process.stdout.write(JSON.stringify(out));
+});"""
+
+    def run_js(self, details=(), texts=()):
+        run = subprocess.run([NODE, "-e", self.SCRIPT, str(ROOT)], timeout=60, capture_output=True, encoding="utf-8",
+                             input=json.dumps({"details": list(details), "texts": list(texts)}))
+        self.assertEqual(run.returncode, 0, run.stderr)
+        return json.loads(run.stdout)
+
+    def detail(self, **change):
+        no = self.submit({**FIELDS, **change}).get_json()["ticket_no"]
+        return self.crm.get(f"/api/admin/tickets/{int(no[2:])}").get_json()
+
+    def test_sheet_has_all_fields(self):
+        d = self.detail(note="Kulüp için")
+        s, empty = self.run_js([d, self.detail(print_text="", symbol="yok", note="Yalnızca not")])["sheets"]
+        self.assertEqual(dict(zip(s["dt"], s["dd"])), {
+            "Ürün": d["design"]["summary"][0][1], "Önizleme rengi": "Siyah", "Yazı": "Dalga", "Yazı rengi": "Beyaz", "Stil": "Sade",
+            "Simge": "Dalga", "Simge rengi": "Mavi", "Konum": "Göğüs ortası"})
+        y, m, day = d["ticket"]["created_at"][:10].split("-")
+        self.assertEqual(s["p"], ["T-000123", f"{day}.{m}.{y}", CONTACT["name"], "Kulüp için"])
+        self.assertEqual(s["h2"], ["Talep numarası", "Talep tarihi", "Müşteri", "Stüdyoya not", "Hazırlayan", "Teslim tarihi",
+                                   "Telif kontrolü yapıldı"])
+        self.assertEqual(s["caption"], ["Temsilidir; baskı dosyası değildir. Son tasarım stüdyoda hazırlanır."])
+        self.assertEqual((s["logo"], s["tags"].count("svg")), ("/assets/brand/logo.svg", 1))
+        self.assertTrue((ROOT / "website" / "assets" / "brand" / "logo.svg").is_file())
+        values = dict(zip(empty["dt"], empty["dd"]))
+        self.assertEqual([values[k] for k in ("Yazı", "Yazı rengi", "Stil", "Simge", "Simge rengi")], ["Yok", "—", "—", "Simge yok", "—"])
+
+    def test_sheet_has_no_email(self):
+        d = self.detail(note="Bana TASARIM@example.com adresinden yazın")
+        self.assertEqual(d["ticket"]["sender_email"], CONTACT["email"])
+        text = self.run_js([d])["sheets"][0]["all"]
+        self.assertNotIn(CONTACT["email"], text.lower())
+        self.assertIn("Bana [e-posta] adresinden yazın", text)
+
+    def test_markup_stays_text(self):
+        evil = "<script>x</script><img src=x>"
+        plain = self.run_js([self.detail(note="Not")])["sheets"][0]
+        s = self.run_js([self.detail(print_text=evil, note=evil)])["sheets"][0]
+        self.assertEqual((s["dd"][2], s["p"][-1]), (evil, evil))
+        self.assertEqual(set(s["tags"]), set(plain["tags"]))
+        code = (ROOT / "crm" / "js" / "job-sheet.js").read_text(encoding="utf-8")
+        self.assertNotRegex(code, r"innerHTML|insertAdjacentHTML|document\.write|\beval\(")
+
+    def test_button_only_on_design_requests(self):
+        r = self.c.post("/api/contact", json={"name": "Deneme", "email": "a@ornek.test", "topic": "teklif",
+                                              "message": "Kupa için teklif istiyorum.", "kvkk": True})
+        other = self.crm.get(f"/api/admin/tickets/{int(r.get_json()['ticket_no'][2:])}").get_json()
+        design_screen, other_screen = self.run_js([self.detail(), other])["screens"]
+        self.assertIn("İş föyü (PDF)", design_screen)
+        self.assertIn("Kupa için teklif istiyorum.", other_screen)
+        self.assertNotIn("İş föyü", other_screen)
+
+    def test_only_message_roles_can_open(self):
+        for role, status in (("yonetici", 200), ("destek", 200), ("uretim", 403), ("pazarlama", 403)):
+            with self.crm.session_transaction() as s:
+                s["admin_role"] = role
+            self.assertEqual(self.crm.get(f"/api/admin/tickets/{self.tid}").status_code, status, role)
+        self.assertEqual(app.test_client().get(f"/api/admin/tickets/{self.tid}").status_code, 401)
+
+    def test_longest_texts_fit_their_boxes(self):
+        texts = [["NOTE", t] for t in ("W" * 500, "🎨" * 500, "a\n" * 249 + "a", "Uzun bir not " * 38, ("W" * 60 + "\n") * 8, "Kısa")]
+        texts += [["NAME", "W" * 80], ["NAME", "🎨" * 80], ["NAME", "Deneme"]]
+        for (box, text), f in zip(texts, self.run_js(texts=texts)["fits"]):
+            self.assertLessEqual(f["used"], f["height"], text[:20])
+            self.assertGreaterEqual(f["size"], 8, text[:20])
+            self.assertEqual(re.sub(r"[\s/]", "", f["text"]), re.sub(r"\s", "", text), "metin eksilmemeli")
+
+    def test_rows_add_up_to_one_page(self):
+        css = (ROOT / "crm" / "css" / "crm.css").read_text(encoding="utf-8")
+        rows, gap, height, pad = re.search(r"\.job-sheet \{\s*display: grid; grid-template-rows: ([^;]+); gap: (\d+)mm;"
+                                           r" width: 210mm; height: (\d+)mm; padding: (\d+)mm", css).groups()
+        rows = [int(x) for x in re.findall(r"\d+", rows)]
+        self.assertLessEqual(sum(rows) + int(gap) * (len(rows) - 1) + 2 * int(pad), int(height))
+        self.assertLess(int(height), 297)
 
 
 if __name__ == "__main__":

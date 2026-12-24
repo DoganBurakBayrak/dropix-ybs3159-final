@@ -1573,6 +1573,42 @@ Deneyimli bir front-end geliştirici gibi davran. Alt metinler kısa ve açıkla
 - Görselin kullanıldığı yerler ve yeni alt metinler.
 - Bağlantı kontrolünün ve testlerin sonucu.
 
-**Kabul kriterleri:** Yeni görsel 800×800 WebP, 19.808 bayt (diğer ürün görselleri 12–57 KB). Sitedeki 237 yerel bağlantı ve görsel yolunun hepsi mevcut bir dosyayı gösteriyor, kullanılmayan görsel kalmadı; 147 otomatik test geçti. Sayfa yeni görselle tarayıcıda henüz görülmedi.
+**Kabul kriterleri:** Yeni görsel 800×800 WebP, 19.808 bayt (diğer ürün görselleri 12–57 KB). Sitedeki 237 yerel bağlantı ve görsel yolunun hepsi mevcut bir dosyayı gösteriyor, kullanılmayan görsel kalmadı; 147 otomatik test geçti. Yeni görsel Ürünler sayfasında tarayıcıda görüldü.
 
 **Sonuç notu:** Hoodie görseli yalnızca Ürünler sayfasındaki kartta kullanılıyordu; dosya, sürüm parametresi ve alt metin orada güncellendi. Galeri, ana sayfa ve büyütülen görünüm bu görseli kullanmadığı için değişmedi.
+
+---
+
+## İSTEM 30 · Tasarım talebi için yazdırılabilir iş föyü
+**Parça:** CRM · **Araç:** Claude Code · **Tarih:** 24.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+Asistandan gelen tasarım talepleri CRM'de özet ve temsili önizlemeyle görünüyor. Stüdyo çalışanı bu bilgiyi üretim masasına götürmek için tek sayfalık bir belgeye ihtiyaç duyuyor.
+
+**O — Objective (Amaç):**
+1. CRM'de tasarım talebinin ayrıntısına "İş föyü (PDF)" düğmesi ekle. Düğme, yalnızca föyü içeren A4 dikey bir sayfayı tarayıcının yazdırma penceresinde açsın; kullanıcı oradan PDF olarak kaydedebilsin ya da yazdırabilsin.
+2. Föyde şunlar olsun: Dropix logosu, talep numarası, talep tarihi, müşterinin adı, büyük önizleme, ürün, önizleme rengi, yazı, yazı rengi, stil, simge, simge rengi, konum, stüdyoya not ve elle doldurulacak "Hazırlayan", "Teslim tarihi" ve "Telif kontrolü yapıldı" alanları. E-posta adresi föyde yer almasın.
+3. Önizleme sitedeki çizim koduyla, vektör olarak oluşturulsun. Altında "Temsilidir; baskı dosyası değildir. Son tasarım stüdyoda hazırlanır." yazsın.
+4. Uzun yazı ve not tek sayfaya sığsın; tarayıcının adres, tarih ve sayfa bilgisi föye basılmasın. Önerilen dosya adı talep numarasını içersin (ör. Dropix-Tasarim-T-000123).
+5. Föyü yalnızca tasarım taleplerini görme yetkisi olan roller açabilsin.
+6. Testler: föy alanlarının doğru dolması, e-posta adresinin bulunmaması, yazı ve notta HTML'in düz metin kalması, düğmenin yalnızca tasarım taleplerinde görünmesi.
+
+**S — Style (Biçim):**
+Mevcut tasarım dili kullanılır; yeni kütüphane eklenmez. Siyah beyaz yazıcıda da okunur, sade bir iş belgesi görünümü.
+
+**T — Tone (Üslup):**
+Deneyimli bir baskı atölyesi yöneticisi ve front-end geliştirici gibi davran. Metinler kısa ve net Türkçe olsun.
+
+**A — Audience (Kitle):**
+Tasarım talebini üretime hazırlayan stüdyo çalışanları.
+
+**R — Response (Çıktı):**
+- Föyün alanları ve düzeni.
+- Değişen dosyalar.
+- Tek sayfaya sığma kontrolünün yöntemi.
+- Testlerin ve check_data.py'nin sonucu.
+
+**Kabul kriterleri:** Föy istenen bütün alanları içeriyor, gönderenin e-posta adresini içermiyor, HTML düz metin kalıyor; düğme yalnızca tasarım taleplerinde görünüyor ve föyün verisi yalnızca Mesajlar ekranı açık rollere veriliyor. Satır yükseklikleri toplamı 296 mm; en uzun not (500 karakter) ve ad (80 karakter) hesapla kutularına sığıyor. 154 otomatik test geçti; check_data.py: mantık 23/23, gerçekçilik 4/4. Yazdırma penceresi tarayıcıda henüz görülmedi.
+
+**Sonuç notu:** Föy, veritabanı değişikliği ve yeni kütüphane olmadan CRM'in mevcut mesaj verisinden oluşturuluyor. Notta 14'ten fazla satır varsa satırlar "/" ile birleştiriliyor, metin kısaltılmıyor.

@@ -20,6 +20,7 @@ Site, CRM ve asistan aynı SQLite veritabanını (`database/dropix.db`) kullanı
 | `backend/services/orders.py` | Sipariş doğrulama ve kayıt; site formu ile asistan aynı fonksiyonu kullanır |
 | `backend/services/design.py` | Tasarım listeleri (ürün, renk, simge, konum, stil), alan doğrulama, özet ve kayıt |
 | `website/js/design-preview.js` | Temsili önizlemeyi çizen kod; site ve CRM aynı dosyayı kullanır |
+| `crm/js/job-sheet.js` | Tasarım talebinin tek sayfalık A4 iş föyü; Mesajlar ekranının verisini kullanır, ayrı uç noktası yoktur |
 | `website/js/design.js` | "Tasarımını anlat" bölümü (ilk açılışta yüklenir) |
 | `ai-app/tests/test_assistant.py` | Sahte Gemini istemcisiyle otomatik testler |
 | `website/js/assistant.js`, `website/css/assistant.css` | Sohbet penceresi: sitede müşteri modu (tüm sayfalarda), CRM'de yönetici modu |

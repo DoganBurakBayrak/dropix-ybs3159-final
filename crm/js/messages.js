@@ -111,7 +111,8 @@
     box.innerHTML = '<div class="msg__head"><h2>' + CRM.esc(t.subject) + "</h2>" + badges(t) + "</div>" + metaLine(t) +
       (d.design ? '<div class="msg-design"><div data-preview></div><div><dl class="dl">' + d.design.summary.map(function (r) {
         return "<dt>" + CRM.esc(r[0]) + '</dt><dd class="msg__text">' + CRM.esc(r[1]) + "</dd>";
-      }).join("") + '</dl><p class="msg-design__check">' + CRM.esc(d.design.check) + '</p><p class="field__hint">Önizleme temsilidir.</p></div></div>'
+      }).join("") + '</dl><p class="msg-design__check">' + CRM.esc(d.design.check) + '</p><p class="field__hint">Önizleme temsilidir.</p>' +
+        '<button class="btn btn--small" type="button" data-sheet>İş föyü (PDF)</button></div></div>'
         : '<p class="msg__text">' + CRM.esc(t.message) + "</p>") + controls(t);
     if (d.design) box.querySelector("[data-preview]").appendChild(window.DropixDesign.render(d.design.fields, d.design.options));
     document.getElementById("msg-replies").innerHTML = d.replies.length ? '<ul class="feed">' + d.replies.map(function (r) {
@@ -119,6 +120,13 @@
         "</span> <span class=\"badge " + (r.result === "gonderildi" ? "badge--seg" : "badge--urgent") + '">' + RESULTS[r.result] + "</span>" +
         "<p><strong>" + CRM.esc(r.subject) + '</strong></p><p class="msg__text">' + CRM.esc(r.body) + "</p></li>";
     }).join("") + "</ul>" : '<p class="state state--small">Henüz yanıt yok.</p>';
+  }
+  // Föy, talep sunucudan yeniden okunarak açılır: rolün yetkisi o anda da denetlenir
+  function openSheet(btn, id) {
+    btn.disabled = true;
+    CRM.api("/api/admin/tickets/" + id).then(function (d) {
+      return window.DropixJobSheet.print(d, ticketNo(d.ticket.ticket_id));
+    }).catch(function (err) { CRM.toast(err.message); }).finally(function () { btn.disabled = false; });
   }
   // Mesajı ve geçmişi yeniler; yazılmakta olan yanıta dokunmaz
   function refresh(id) {
@@ -252,6 +260,7 @@
       var t;
       if ((t = e.target.closest("[data-view]"))) { state.view = t.dataset.view; state.page = 1; load(); }
       else if ((t = e.target.closest("[data-page]"))) { state.page += Number(t.dataset.page); load(); }
+      else if ((t = e.target.closest("[data-sheet]"))) openSheet(t, t.closest("[data-ticket]").dataset.ticket);
     });
   });
 })();

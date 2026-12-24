@@ -388,3 +388,35 @@ button, input, select, textarea { font: inherit; }
 
 /* Sağ alttaki Asistan düğmesi en alttaki içeriği örtmesin: düğme yüksekliği (40 px) ve kenar boşluğu kadar alt boşluk */
 .view { padding-bottom: calc(var(--space-5) + 40px + var(--space-5)); }
+
+/* ---------- İş föyü (yalnızca yazdırırken görünür) ----------
+   İçerik alanı 186 × 272 mm; satır yükseklikleri sabittir (16 + 20 + 122 + 70 + 28 mm ve 4 × 4 mm aralık), sayfa uzamaz. */
+.job-sheet { display: none; }
+@media print {
+  body:has(> .job-sheet) { background: #FFFFFF; min-height: 0; }
+  body:has(> .job-sheet) > :not(.job-sheet) { display: none !important; }
+  .job-sheet {
+    display: grid; grid-template-rows: 16mm 20mm 122mm 70mm 28mm; gap: 4mm; width: 210mm; height: 296mm; padding: 12mm;
+    overflow: hidden; break-inside: avoid; background: #FFFFFF; color: #000000; font: 10pt/1.4 var(--font-body);
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .job-sheet > style { display: none; }
+  .job-sheet h1, .job-sheet h2, .job-sheet p, .job-sheet dl, .job-sheet dd, .job-sheet figure { margin: 0; }
+  .job-sheet p, .job-sheet dd { overflow-wrap: anywhere; }
+  .job-sheet h2, .job-sheet dt { color: #000000; font: 600 8.5pt/1.4 var(--font-body); }
+  .job-sheet__head { display: flex; align-items: center; justify-content: space-between; border-bottom: 0.6mm solid #000000; }
+  .job-sheet__head img { width: 39mm; height: 12mm; }
+  .job-sheet h1 { color: #000000; font: 700 16pt/1.2 var(--font-heading); }
+  .job-sheet__info { display: grid; grid-template-columns: 40mm 34mm 104mm; gap: 4mm; }
+  .job-sheet__info p { font-size: 11pt; font-weight: 600; }
+  .job-sheet__main { display: grid; grid-template-columns: 112mm 68mm; gap: 6mm; }
+  .job-sheet .design-svg { width: 112mm; height: 112mm; max-width: none; margin: 0; }
+  .job-sheet figcaption { margin-top: 1mm; font-size: 8.5pt; line-height: 1.2; }
+  .job-sheet dl { display: grid; grid-template-columns: 26mm 42mm; align-content: start; }
+  .job-sheet dt, .job-sheet dd { padding: 1.5mm 0; border-bottom: 0.2mm solid #000000; }
+  .job-sheet__note { padding: 2mm 3.5mm; border: 0.3mm solid #000000; }
+  .job-sheet__note p { margin-top: 1mm; white-space: pre-line; }
+  .job-sheet__hand { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .job-sheet__hand > div { padding: 2mm 3mm; border: 0.3mm solid #000000; }
+  .job-sheet__box { display: block; width: 8mm; height: 8mm; margin-top: 3mm; border: 0.5mm solid #000000; }
+}
