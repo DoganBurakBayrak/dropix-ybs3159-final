@@ -1476,6 +1476,42 @@ Hazır tasarımı olmayan öğrenciler, kulüpler ve esnaf; talebi CRM'den takip
 - Değişen dosyalar.
 - Testlerin ve check_data.py'nin sonucu.
 
-**Kabul kriterleri:** 142 otomatik test geçti (27'si yeni; Gemini ve mail testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. Geçersiz ya da fazladan alan 400, başka oturumun ve kullanılmış taslağın isteği 404, ikinci özgün tasarım denemesi 409 alıyor; 40 karakterlik yazılar bütün şablon, konum ve stillerde tahmini genişlikle baskı alanına sığıyor. Ekranlar tarayıcıda, 390 ve 320 px genişlikte henüz görülmedi, gerçek Gemini ile denenmedi.
+**Kabul kriterleri:** 142 otomatik test geçti (27'si yeni; Gemini ve mail testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. Geçersiz ya da fazladan alan 400, başka oturumun ve kullanılmış taslağın isteği 404, ikinci özgün tasarım denemesi 409 alıyor; 40 karakterlik yazılar bütün şablon, konum ve stillerde tahmini genişlikle baskı alanına sığıyor. Şablonlar, düzenleme alanları, telifli isteğin tanınması ve talebin CRM'e düşmesi tarayıcıda gerçek Gemini ile görüldü; özgün tasarım adımı İstem 27-R1'de düzeltildi.
 
 **Sonuç notu:** Müşteri fikrini yazıp temsili önizlemede düzenleyebiliyor ve onayıyla talep, özeti ve aynı önizlemesiyle CRM'e düşüyor. Telifli istekte önizleme açılmıyor, müşteriye özgün bir tasarım ya da stüdyoda tasarım seansı seçenekleri sunuluyor.
+
+---
+
+## İSTEM 27-R1 · Telifli istekte özgün tasarım adımının düzeltilmesi
+**Parça:** Yapay zekâ asistanı ve web sitesi · **Araç:** Claude Code · **Tarih:** 24.12.2026
+**Kullanılan skill:** —
+
+**C — Context (Bağlam):**
+"Tasarımını anlat" bölümünde telifli bir istek doğru tanınıyor ve iki seçenek sunuluyor. Ancak üstünde ünlü bir çizgi film karakteri istenen siyah hoodie denemesinde "Özgün bir tasarım yap" seçilince önizleme açılmıyor, "Bu fikri özgün bir tasarıma çeviremedim" yanıtı geliyor. Ayrıca asistanın yanıtı müşterinin mesajının üstünde görünüyor.
+
+**O — Objective (Amaç):**
+1. Kök nedeni bul ve düzelt. Özgün tasarım adımında modele giden fikir, ilk adımda telifli olarak işaretlenen ifadelerden arındırılsın; ürün, renk, tema ve duygu bilgisi korunsun.
+2. Bu adımda telif denetimi müşterinin ilk cümlesine değil, üretilen alanlara uygulansın: yazı, stüdyo notu ve çizilemeyen istekler işaretlenen ifadeleri ya da bilinen karakter, marka ve takım adlarını içermesin.
+3. Model yine de uygun bir sonuç vermezse müşteri boş dönmesin: ilk istekten güvenle alınabilen ürün ve ürün rengiyle, yazısız ve simgesiz bir başlangıç önizlemesi açılsın; "Yazıyı ve simgeyi buradan seçebilirsin." notu ve tasarım seansı düğmesi görünsün. Ek model isteği yapılmasın.
+4. Önizlemenin üstünde bunun özgün bir tasarım önerisi olduğu kısaca yazsın; karakter adı tekrar edilmesin ve "benzeri" denmesin.
+5. Mesaj sırası düzelsin: önce müşterinin fikri, altında asistanın yanıtı ve seçenekler.
+6. Testler: işaretlenen ifadenin ikinci isteğe gitmemesi, sonuçta telifli ifade bulunursa reddi, başarısız sonuçta başlangıç önizlemesinin açılması, ek istek sayısının bir ile sınırlı kalması, mesaj sırası.
+
+**S — Style (Biçim):**
+Mevcut asistan mimarisi ve tasarım dili korunur; yeni kütüphane eklenmez.
+
+**T — Tone (Üslup):**
+Deneyimli bir yapay zekâ mühendisi gibi davran. Arayüz metinleri kısa, samimi ve net Türkçe olsun.
+
+**A — Audience (Kitle):**
+Bilinen bir karakter ya da logo isteyen, ama özgün bir tasarıma da açık müşteriler.
+
+**R — Response (Çıktı):**
+- Kök neden (dosya ve satır) ve yapılan düzeltme.
+- Aynı türde bir istek için ikinci adımda modele giden metin ve beklenen alanlar.
+- Değişen dosyalar.
+- Testlerin ve check_data.py'nin sonucu.
+
+**Kabul kriterleri:** 147 otomatik test geçti (6'sı yeni; Gemini testlerde sahte); check_data.py mantık 23/23, gerçekçilik 4/4. İşaretlenen ad ikinci isteğe gitmiyor, üretilen alanlarda bulunursa sonuç reddediliyor ve ek istek yapılmadan başlangıç önizlemesi açılıyor; müşterinin fikri yanıtın üstünde görünüyor. Düzeltilen adım gerçek Gemini ile henüz denenmedi.
+
+**Sonuç notu:** Özgün tasarım adımı, fikri karakter adıyla birlikte yeniden gönderdiği ve denetimi müşterinin isteğine uyguladığı için sonuç reddediliyordu. Artık adlar çıkarılarak gönderiliyor, yalnızca üretilen alanlar denetleniyor ve müşteri her durumda düzenleyebileceği bir önizleme görüyor.

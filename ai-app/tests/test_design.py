@@ -142,14 +142,60 @@ class CopyrightTests(DesignCase):
         self.assertEqual(self.ask(idea, original_id=oid).status_code, 409)
         self.assertEqual(len(fake.calls), 2, "özgün tasarım en fazla 1 ek istek")
 
-    def test_still_protected_result_offers_only_session(self):
-        for second in (model(**self.TELIF), model(yazi="ünlü karakter"), model(telifli=None)):
-            fake = use_fake(model(**self.TELIF), second)
-            oid = self.ask("x").get_json()["original_id"]
-            j = self.ask("x", original_id=oid).get_json()
-            self.assertEqual((j["step"], j["original_id"], j["session"]["id"]), ("telif", None, 10))
-            self.assertNotIn("design", j)
-            self.assertEqual(len(fake.calls), 2)
+    def start(self, idea):
+        """İlk adım: telifli yanıt. Ardından gelen özgün tasarım yanıtını döndürür."""
+        oid = self.ask(idea).get_json()["original_id"]
+        return self.ask(idea, original_id=oid).get_json()
+
+    ZUPILO = {"telifli": True, "telifli_ifadeler": ["Zupilo"], "urun_id": 2, "urun_rengi": "siyah"}
+
+    def test_marked_names_do_not_reach_second_request(self):
+        for idea in ("Siyah hoodie, üstünde Zupilo olsun. Neşeli ve sarı bir hava istiyorum.",
+                     "Siyah hoodie, ZUPİLO'lu olsun, zupilonun adı da yazsın. Neşeli ve sarı bir hava istiyorum."):
+            fake = use_fake(model(**self.ZUPILO), model(urun_id=2, urun_rengi="siyah", simge="gunes", yazi="", studyo_notu="Neşeli"))
+            j = self.start(idea)
+            sent = design_ai._fold(repr(fake.calls[1]) + str(fake.configs[1].system_instruction))
+            self.assertNotIn("zupilo", sent)
+            for kept in ("siyah hoodie", design_ai.MOTIF, "neşeli ve sarı bir hava"):
+                self.assertIn(design_ai._fold(kept), sent)
+            self.assertEqual((j["step"], j["original"], j["starter"]), ("hazir", True, False))
+            self.assertTrue(j["message"].startswith("Bu, özgün bir tasarım önerisi."))
+            self.assertEqual(j["design"]["fields"]["symbol"], "gunes")
+
+    def test_names_are_found_in_different_spellings(self):
+        clean = lambda text, *names: design_ai._without(text, names)[0]
+        self.assertEqual(clean("Kaptan Zupi'nin ve kaptan-zupi", "Kaptan Zupi"), f"{design_ai.MOTIF} ve {design_ai.MOTIF}")
+        self.assertEqual(clean("ZŞK'li gözlük, zşkara", "ZŞK"), f"{design_ai.MOTIF} gözlük, zşkara")
+        self.assertEqual(clean("Zupi Kaptan Zupi", "Kaptan Zupi", "Zupi"), f"{design_ai.MOTIF} {design_ai.MOTIF}")
+        self.assertEqual(design_ai._without("Mavi kupa", ["Zupilo", "!"]), ("Mavi kupa", False))
+
+    def test_unusable_result_opens_starter_preview(self):
+        ok = {"urun_id": 2, "urun_rengi": "siyah", "yazi": "", "studyo_notu": "", "simge": "ay"}
+        for second in (model(**{**ok, "telifli": True}), model(**{**ok, "yazi": "Zupilo"}), model(**{**ok, "telifli": None}),
+                       model(**{**ok, "studyo_notu": "zupilonun sarısı"}), model(**{**ok, "cizilemeyen": ["dans eden ZUPİLO"]}),
+                       model(**{**ok, "yazi": "x" * 45 + " Zupilo"}), model(**{**ok, "simge": "yok"}), RuntimeError("hata")):
+            before = tickets()
+            fake = use_fake(model(**self.ZUPILO), second)
+            j = self.start("Siyah hoodie, üstünde Zupilo olsun")
+            f = j["design"]["fields"]
+            self.assertEqual((j["step"], j["starter"], j["message"]), ("hazir", True, design_ai.STARTER))
+            self.assertEqual((f["product_id"], f["product_color"], f["print_text"], f["symbol"], f["note"]), (2, "siyah", "", "yok", ""))
+            self.assertEqual((j["session"]["id"], j["undrawable"]), (10, []))
+            self.assertNotIn("zupilo", design_ai._fold(json.dumps(j, ensure_ascii=False)))
+            self.assertEqual(len(fake.calls), 2, "başlangıç önizlemesi için ek istek yapılmamalı")
+            self.assertEqual(tickets(), before)
+
+    def test_no_request_when_names_cannot_be_removed(self):
+        for names in ([], ["Başka Yazım"]):
+            fake = use_fake(model(**{**self.ZUPILO, "telifli_ifadeler": names, "urun_id": 0, "urun_rengi": "belirsiz"}))
+            j = self.start("Zupilo olsun")
+            self.assertEqual((j["starter"], j["design"]["fields"]["product_id"], len(fake.calls)), (True, 1, 1))
+            self.assertIn("Ürün belirtmediğin için", j["message"])
+
+    def test_missing_product_and_color_come_from_first_step(self):
+        use_fake(model(**self.ZUPILO), model(urun_id=0, urun_rengi="belirsiz", simge="ay"))
+        f = self.start("Siyah hoodie, üstünde Zupilo olsun")["design"]["fields"]
+        self.assertEqual((f["product_id"], f["product_color"], f["text_color"]), (2, "siyah", "beyaz"))
 
     def test_session_button_selects_catalog_product(self):
         use_fake(model(**self.TELIF))
@@ -165,7 +211,7 @@ class CopyrightTests(DesignCase):
         self.assertIn(f'<option value="{s["id"]}" data-price="{row[1] // 100}" data-min="1">{s["name"]} · {s["price"]}</option>', page)
 
     def test_messages_avoid_copy_wording(self):
-        for text in (design_ai.COPYRIGHT, design_ai.COPYRIGHT_FINAL):
+        for text in (design_ai.COPYRIGHT, design_ai.STARTER):
             self.assertNotRegex(text.casefold(), "benzer|aynısı")
 
 
@@ -351,6 +397,58 @@ let raw = ""; process.stdin.on("data", c => raw += c).on("end", () => {
                          [("text_color", "beyaz"), ("symbol_color", "beyaz")])
         self.assertEqual([(w["field"], w["suggestion"]["key"]) for w in close["warnings"]], [("text_color", "siyah")])
         self.assertEqual((fine["warnings"], unused["warnings"]), ([], []))
+
+
+@unittest.skipUnless(NODE, "Node yok: arayüz testi atlandı")
+class MessageOrderTests(unittest.TestCase):
+    """design.js'i sahte bir belgeyle çalıştırır: önce müşterinin fikri, altında yanıt ve seçenekler."""
+    SCRIPT = """
+class N {
+  constructor(tag, attrs, text) { this.tag = tag; this.attrs = attrs || {}; this.own = text || ""; this.kids = []; this.on = {}; this.value = ""; }
+  appendChild(n) { this.kids.push(n); return n; }
+  replaceChildren(...n) { this.kids = n; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  addEventListener(t, f) { this.on[t] = f; }
+  focus() {}
+  set textContent(v) { this.own = v; this.kids = []; }
+  get textContent() { return this.own + this.kids.map(k => k.textContent).join(""); }
+  all(tag) { return this.kids.flatMap(k => (k.tag === tag ? [k] : []).concat(k.all(tag))); }
+}
+global.window = { DropixDesign: { render: () => new N("svg"), colorWarnings: () => [] } };
+const store = {};
+global.sessionStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } };
+require(process.argv[1]);
+let raw = ""; process.stdin.on("data", c => raw += c).on("end", async () => {
+  const answers = JSON.parse(raw), sent = [], screens = [], view = new N("div");
+  const post = (url, body) => { sent.push(body); return Promise.resolve(answers.shift()); };
+  const wait = () => new Promise(r => setTimeout(r, 5));
+  const shot = () => screens.push(view.kids.map(k => k.textContent));
+  window.DropixDesignForm(view, { post, el: (t, a, x) => new N(t, a, x), api: "/d", errorText: j => j.error, timeout: "" }, null);
+  const say = async text => { view.all("textarea")[0].value = text; view.all("form")[0].on.submit({ preventDefault() {} }); await wait(); shot(); };
+  await say("FIKIR"); await say("YANIT");
+  view.all("button").find(b => b.textContent === "Özgün bir tasarım yap").on.click(); await wait(); shot();
+  process.stdout.write(JSON.stringify({ screens, sent }));
+});"""
+
+    def test_customer_idea_is_above_reply_and_options(self):
+        opts = {"products": [{"id": 1, "name": "Tişört", "price": "350 TL", "min": 1, "kind": "tisort"}], "symbols": [], "styles": [],
+                "colors": [], "positions": {"tisort": [{"key": "gogus", "label": "Göğüs"}]}, "text_max": 40, "note_max": 500}
+        session = {"id": 10, "name": "Seans", "price": "150 TL"}
+        answers = [{"ok": True, "step": "sorular", "message": "SORU"},
+                   {"ok": True, "step": "telif", "message": "TELIF", "original_id": "O", "session": session},
+                   {"ok": True, "step": "hazir", "message": design_ai.STARTER, "undrawable": [], "original": True, "starter": True,
+                    "session": session, "options": opts, "design": {"id": "D", "fields": {**FIELDS, "print_text": "", "symbol": "yok"}}}]
+        run = subprocess.run([NODE, "-e", self.SCRIPT, str(ROOT / "website" / "js" / "design.js")], timeout=60,
+                             input=json.dumps(answers), capture_output=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        out = json.loads(run.stdout)
+        question, notice, preview = out["screens"]
+        self.assertEqual(question[:2], ["FIKIR", "SORU"])
+        self.assertEqual(notice[:4], ["FIKIR", "YANIT", "TELIF", "Özgün bir tasarım yap"])
+        self.assertIn("Stüdyoda birlikte tasarlayalım", notice[5])
+        self.assertEqual(preview[0], design_ai.STARTER)
+        self.assertIn("Stüdyoda birlikte tasarlayalım", " ".join(preview))
+        self.assertEqual([m.get("original_id") for m in out["sent"]], [None, None, "O"])
 
 
 if __name__ == "__main__":

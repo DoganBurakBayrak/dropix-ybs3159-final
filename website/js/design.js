@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   var STORE = "dropix-design";
+  var ORIGINAL = "Bu, özgün bir tasarım önerisi.";
   var DISCLAIMER = "Temsilidir; son tasarım stüdyoda hazırlanır, renk seçenekleri stüdyoda netleşir.";
 
   // Masaüstünden gelen alanlar: base64url içinde JSON. Bozuksa null; içeriği sunucu doğrular
@@ -60,9 +61,9 @@
     function ideaView(message) {
       clear();
       var answering = state.messages.length === 2;
+      if (answering) add(view, "p", { class: "ast-msg ast-msg--user" }, state.messages[0].text);
       add(view, "p", { class: "ast-msg ast-msg--bot" }, message || (answering ? state.messages[1].text :
         "Aklındaki tasarımı yaz: hangi ürün, üstünde ne olsun, hangi renkler?"));
-      if (answering) add(view, "p", { class: "ast-note ast-note--inline" }, "Fikrin: " + state.messages[0].text);
       var form = add(view, "form", { class: "ast-idea" });
       var text = field(form, answering ? "Yanıtın" : "Fikrin", el("textarea", { class: "ast-input", rows: "4", maxlength: "1000",
         placeholder: answering ? "" : "Ör. Lacivert kupa, üstünde beyaz bir dalga ve \"Günaydın\" yazısı" }));
@@ -99,6 +100,8 @@
         } else {
           state.messages = messages;
           state.undrawable = j.undrawable || [];
+          state.original = !!j.original;     // telifli istekten sonraki özgün öneri
+          state.starter = !!j.starter;       // yazısız ve simgesiz başlangıç önizlemesi
           ready(j, j.message);
         }
       }).catch(function () { show(msg, false, ast.timeout); go.disabled = false; });
@@ -107,8 +110,8 @@
     // ---------- 2. Telifli istek: iki seçenek; fikir ekranda kalır ----------
     function copyrightView(j) {
       clear();
-      add(view, "p", { class: "ast-msg ast-msg--warn", role: "status" }, j.message);
       state.messages.forEach(function (m) { if (m.role === "user") add(view, "p", { class: "ast-msg ast-msg--user" }, m.text); });
+      add(view, "p", { class: "ast-msg ast-msg--warn", role: "status" }, j.message);
       var msg;
       if (j.original_id) {
         var go = button(view, "Özgün bir tasarım yap", true, function () { ask(state.messages, j.original_id, go, msg); });
@@ -128,6 +131,7 @@
     function previewView(options, session, message) {
       clear();
       var f = state.design.fields;
+      if (state.original && message.indexOf(ORIGINAL) !== 0) message = ORIGINAL + " " + message;
       add(view, "p", { class: "ast-msg ast-msg--bot", role: "status" }, message);
       var grid = add(view, "div", { class: "ast-design-grid" });
       var left = add(grid, "div", { class: "ast-preview" }), right = add(grid, "div", { class: "ast-edit" });
@@ -192,7 +196,7 @@
         });
       }
       update();
-      if (state.undrawable.length) sessionBox(left, session);
+      if (state.undrawable.length || state.starter) sessionBox(left, session);
 
       var actions = add(view, "div", { class: "ast-actions" });
       var msg;

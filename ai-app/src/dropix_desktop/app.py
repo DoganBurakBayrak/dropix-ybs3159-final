@@ -167,7 +167,7 @@ class CustomerTab(ttk.Frame):
                 self.send_design(j["original_id"])
             original.configure(command=make)
             original.grid(row=1, column=0, sticky="w")
-        if session and (step == "telif" or j.get("undrawable")):
+        if session and (step == "telif" or j.get("undrawable") or j.get("starter")):
             ttk.Button(box, text="Stüdyoda birlikte tasarlayalım", command=lambda: webbrowser.open(
                 f"{self.client.base_url}/siparis.html?urun={session['id']}")).grid(
                 row=row + 3, column=0, columnspan=2, sticky="w", pady=(8, 0))
