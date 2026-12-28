@@ -32,8 +32,17 @@ veritabanını kullanır ve `/admin` altında çalışır. KPI formülleri: `kpi
 
 ## 4. Roller ve erişim
 
-Sistemde tek bir demo yönetici hesabı vardır (bilgileri `.env` içinde). Aşağıdaki
-roller kullanıcı hikâyelerini yazmak içindir; ayrı yetki sistemi kurulmaz.
+Sistemde seed betiğinin oluşturduğu, rol başına bir tane olmak üzere 4 demo hesap vardır.
+Her rol yalnızca kendi ekranlarını ve o ekranların API'sini kullanabilir:
+
+| Rol | Demo hesap | Gördüğü ekranlar |
+|---|---|---|
+| Stüdyo yöneticisi | `yonetici@dropix.test` | Hepsi |
+| Üretim sorumlusu | `uretim@dropix.test` | Bugün |
+| Pazarlama sorumlusu | `pazarlama@dropix.test` | Analiz, Segmentler, Kampanyalar |
+| Müşteri hizmetleri | `destek@dropix.test` | Müşteriler, Mesajlar |
+
+Kullanıcı hikâyelerinde geçen ihtiyaçlar:
 
 | Rol | Ne görmek ister? |
 |---|---|
@@ -56,6 +65,8 @@ Giriş yapılmadan hiçbir CRM ekranı ve CRM API'si açılmaz.
 Bütün değişiklikler veritabanına yazılır; sayfa yenilenince kaybolmaz.
 
 ## 6. Modüller, kullanıcı hikâyeleri ve kabul kriterleri
+
+"Tezgâh çalışanı" ayrı bir hesap değildir; bu hikâyeler Stüdyo yöneticisi hesabıyla karşılanır.
 
 ### 6.1 Genel Bakış
 İş problemi: Yönetici işin gidişatını ve bugünkü yükü tek ekranda görmek istiyor.

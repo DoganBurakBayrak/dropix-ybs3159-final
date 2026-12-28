@@ -1,7 +1,9 @@
 # Dropix CRM · Hazırlık ve Uyarlanmış CO-STAR İstemleri (Taslak)
 
+Bu belge ilk planlama taslağıdır, sayılar sonradan değişmiştir; güncel bilgiler [`README.md`](../README.md) ve [`kpi-tanimlari.md`](kpi-tanimlari.md) dosyalarındadır.
+
 > Kaynak: Hocanın "Hafta 11 Case Study: Kendi Start-up'ın İçin CRM" belgesindeki
-> MOLO istemleri 01–07, REFRESH'e ve bizim teknik kararlarımıza uyarlandı.
+> MOLO istemleri 01–07, Dropix'e ve bizim teknik kararlarımıza uyarlandı.
 > Bunlar TASLAKTIR. Bir istem çalıştırıldığında o anki sırasıyla numara alır ve
 > docs/istem-kitapcigi.md'ye eklenir (ör. CRM-04 → İstem 03). Kalan CRM adımları
 > (müşteri yönetimi, 360°, siparişler, destek, pazarlama, RFM, kohort, test)
@@ -15,9 +17,9 @@
 
 ## 1. Kararlar
 
-| Karar | REFRESH |
+| Karar | Dropix |
 |---|---|
-| Tek cümle | REFRESH, Bandırma'da öğrenciler, hediye arayanlar ve küçük esnaf için fikri yapay zekâ ile tasarlayıp aynı gün basan bir baskı stüdyosu. |
+| Tek cümle | Dropix, Bandırma'da öğrenciler, hediye arayanlar ve küçük esnaf için fikri yapay zekâ ile tasarlayıp aynı gün basan bir baskı stüdyosu. |
 | Müşteri ilişkisi | Instagram'da ya da kampüste görür, siteden fiyatlara bakar, sipariş/tasarım randevusu bırakır, stüdyoda tasarım netleşir, aynı gün teslim alır. Kulüp etkinliği, doğum günü ya da yeni dönem gibi bir ihtiyaçta tekrar gelirse ilişki sürer. |
 | Temel işlem birimi | Sipariş (bir siparişte birden çok ürün kalemi). Tasarım randevusu da sipariş olarak açılır (ürün: Yapay zekâ tasarım seansı). |
 | Kullanıcı rolleri | Stüdyo yöneticisi · Pazarlama sorumlusu · Tezgâh / müşteri hizmetleri çalışanı (kullanıcı hikâyeleri için; sistemde tek demo yönetici hesabı var) |
@@ -28,36 +30,35 @@
 | Net satış | Geçerli siparişlerin kalem toplamı − indirimler. Ücretsiz yeniden basımlar gelir üretmez |
 | Pasif müşteri | Son geçerli siparişinin üzerinden 120 günden fazla geçmiş müşteri ("pasifleşme riski", "kaybedildi" değil) |
 | İade kuralı | Para iadesi yok. Hatalı baskıda ücretsiz yeniden basım yapılır; destek talebi (kategori: baskı hatası) olarak açılır |
-| Katalog | 10 ürün/hizmet, 4 kategori (Tekstil · Hediyelik · Kâğıt baskı · Hizmet) — bkz. CLAUDE.md fiyat listesi |
+| Katalog | 10 ürün/hizmet, 4 kategori (Tekstil · Hediyelik · Kâğıt baskı · Hizmet) |
 | Sentetik veri | 600 müşteri · ~1.800 sipariş · 150 etkileşim · 100 destek talebi/mesaj · 6 kampanya |
 | Veri dönemi ve seed | 1 Ocak 2026 – 14 Aralık 2026 · seed 20261215 |
-| Renkler (5) | Siyah · Beyaz · Lacivert + 2 renk (ÖNERİ: açık gri zemin, F5 tuşu için vurgu rengi). Kesin kodlar Gün 2'de tokens.css'te belirlenir |
+| Renkler (5) | Siyah · Beyaz · Lacivert + 2 renk (ÖNERİ: açık gri zemin, vurgu rengi). Kesin kodlar Gün 2'de tokens.css'te belirlenir |
 | Genel Bakış KPI'ları (8) | Net satış · Geçerli sipariş · Bugünkü siparişler · Aktif müşteri · Yeni müşteri · Ortalama sipariş tutarı · Tekrar satın alma oranı · Açık mesaj/talep |
 | Grafikler (5) | Aylık net satış · Aylık sipariş sayısı · Kategoriye göre gelir · Yeni ve mevcut müşteri · En çok gelir getiren 5 ürün |
 
-Not: Hocanın hazırlık listesi 15–20 ürün diyor; final rubriğinde ürün sayısı şartı yok.
-Katalog kararı gereği 10 üründe kalıyoruz.
+Not: Katalog 10 ürün ve hizmetle sınırlıdır.
 
 ---
 
 ## CRM-01 · Proje başlatma
 
 ```
-# CO-STAR İSTEMİ CRM-01 — REFRESH CRM PROJESİNİ BAŞLATMA
+# CO-STAR İSTEMİ CRM-01 — Dropix CRM PROJESİNİ BAŞLATMA
 
 ## C — CONTEXT (BAĞLAM)
-Bandırma'da faaliyet gösterdiği varsayılan REFRESH adlı yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için bir Müşteri İlişkileri Yönetimi (CRM) sistemi geliştireceğiz. Bu çalışma, üniversitedeki Üretici Yapay Zekâ dersi kapsamında yapılan uygulamalı bir yazılım projesidir ve sentetik verilerle çalışan eğitim amaçlı bir prototiptir.
+Bandırma'da faaliyet gösterdiği varsayılan Dropix adlı yapay zekâ destekli tasarım ve aynı gün baskı stüdyosu için bir Müşteri İlişkileri Yönetimi (CRM) sistemi geliştireceğiz. Bu çalışma, üniversitedeki Üretici Yapay Zekâ dersi kapsamında yapılan uygulamalı bir yazılım projesidir ve sentetik verilerle çalışan eğitim amaçlı bir prototiptir.
 
-REFRESH'te müşteri fikrini anlatır, stüdyoda yapay zekâ ile birlikte tasarlanır ve tişört, hoodie, kupa, poster, sticker, kanvas tablo gibi ürünlere aynı gün basılır. Müşterilerin çoğu üniversite öğrencileri ve kulüpler, hediye arayanlar ve küçük esnaftır.
+Dropix'te müşteri fikrini anlatır, stüdyoda yapay zekâ ile birlikte tasarlanır ve tişört, hoodie, kupa, poster, sticker, kanvas tablo gibi ürünlere aynı gün basılır. Müşterilerin çoğu üniversite öğrencileri ve kulüpler, hediye arayanlar ve küçük esnaftır.
 
 Stüdyo yönetimi; müşterilerini tanımak, sipariş davranışlarını analiz etmek, tekrar gelen müşterileri görmek, kampanyaların sonucunu ölçmek ve gelen mesaj ve şikâyetleri yönetmek istiyor. Bu amaçla operasyonel ve analitik CRM'i birleştiren bir yönetim paneli kuracağız.
 
-CRM ayrı bir oyuncak uygulama değildir: REFRESH web sitesiyle AYNI SQLite veritabanını kullanır. Sitedeki sipariş/randevu formu ve "Bize Ulaşın" formu bu veritabanına yazar; CRM aynı kayıtları gösterir. Proje Python + Flask ile tek komutla (python app.py) çalışır: site /, CRM /admin, API /api altında.
+CRM ayrı bir oyuncak uygulama değildir: Dropix web sitesiyle AYNI SQLite veritabanını kullanır. Sitedeki sipariş/randevu formu ve "Bize Ulaşın" formu bu veritabanına yazar; CRM aynı kayıtları gösterir. Proje Python + Flask ile tek komutla (python app.py) çalışır: site /, CRM /admin, API /api altında.
 
 Geliştirme aşamalı ilerleyecek. Bu ilk istemde CRM'in kapsamını ve çalışan arayüz iskeletini kuruyoruz; veri modeli, sentetik veri ve modüller sonraki istemlerde aynı proje üzerinde gelişecek.
 
 ## O — OBJECTIVE (AMAÇ)
-REFRESH için sade, modern ve genişletilebilir bir CRM'in temelini oluştur:
+Dropix için sade, modern ve genişletilebilir bir CRM'in temelini oluştur:
 1. CRM'in işlevsel kapsamını belirle.
 2. crm/ klasöründe, Flask'ın /admin altında sunduğu çok ekranlı bir arayüz iskeleti kur.
 3. Ana navigasyonu geliştir.
@@ -88,7 +89,7 @@ Geliştirme sürecinin hedef kitlesi YBS öğrencileridir; kod anlaşılır ve m
 1. Modülleri tanımla ve her birinin hangi iş problemine cevap verdiğini tek cümleyle yaz:
    Genel Bakış · Müşteriler · Siparişler · Pazarlama · Destek · Analitik.
 2. crm/ altında modüler dosya yapısını kur ve Flask'ın /admin altında sunmasını sağla.
-3. Solda navigasyon menüsü (6 modül), üstte REFRESH marka alanı ve aktif ekran başlığı olsun. Her menü öğesi ilgili ekranı açsın.
+3. Solda navigasyon menüsü (6 modül), üstte Dropix marka alanı ve aktif ekran başlığı olsun. Her menü öğesi ilgili ekranı açsın.
 4. Ortak bileşenleri hazırla: KPI kartı, veri tablosu, grafik kapsayıcısı, arama alanı, filtre, durum rozeti, modal, form alanları, boş durum, hata bildirimi, yükleniyor göstergesi.
 5. Açılışta Genel Bakış gelsin. Veri olmadığı için KPI gösterme; açıkça belirtilmiş boş durum göster.
 6. Proje sürekliliği:
@@ -105,10 +106,10 @@ Geliştirme sürecinin hedef kitlesi YBS öğrencileridir; kod anlaşılır ve m
 ## CRM-02 · Gereksinim analizi
 
 ```
-# CO-STAR İSTEMİ CRM-02 — REFRESH CRM GEREKSİNİM ANALİZİ
+# CO-STAR İSTEMİ CRM-02 — Dropix CRM GEREKSİNİM ANALİZİ
 
 C — Context (Bağlam)
-REFRESH CRM'in arayüz iskeletini kurduk. REFRESH, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosudur; işlem birimi siparişdir (bir siparişte birden çok ürün kalemi). CRM, web sitesiyle aynı SQLite veritabanını kullanır.
+Dropix CRM'in arayüz iskeletini kurduk. Dropix, Bandırma'da yapay zekâ destekli tasarım ve aynı gün baskı stüdyosudur; işlem birimi siparişdir (bir siparişte birden çok ürün kalemi). CRM, web sitesiyle aynı SQLite veritabanını kullanır.
 
 O — Objective (Amaç)
 Mevcut projeyi koruyarak CRM'in fonksiyonel gereksinimlerini, veri ihtiyaçlarını ve iş kurallarını tanımla; sonraki istemlerde kullanılacak biçimde yapılandır.
@@ -146,10 +147,10 @@ R — Response (Beklenen Çıktı)
 ## CRM-03 · Arayüz
 
 ```
-# CO-STAR İSTEMİ CRM-03 — REFRESH CRM ARAYÜZÜ
+# CO-STAR İSTEMİ CRM-03 — Dropix CRM ARAYÜZÜ
 
 C — Context (Bağlam)
-REFRESH CRM'in iskeleti ve gereksinimleri hazır. Şimdi CRM'i, sitemizle aynı marka kimliğini taşıyan ama sade bir yönetim aracı gibi görünen bir arayüze dönüştüreceğiz. REFRESH genç, net ve teknolojik bir marka: logo "refresh" yazısı ve köşede 3D bir "F5" tuşu.
+Dropix CRM'in iskeleti ve gereksinimleri hazır. Şimdi CRM'i, sitemizle aynı marka kimliğini taşıyan ama sade bir yönetim aracı gibi görünen bir arayüze dönüştüreceğiz. Dropix genç, net ve teknolojik bir marka: logo "dropix" yazısı ve yarısı damla, yarısı piksel bir simge.
 
 O — Objective (Amaç)
 Tutarlı navigasyon, net marka kimliği ve kullanılabilir bir ekran sistemi kur.
@@ -168,13 +169,13 @@ CRM'i her gün kullanacak stüdyo yöneticisi ve çalışanlar.
 
 R — Response (Beklenen Çıktı)
 1. Daraltılabilir sol navigasyon menüsü.
-2. Üstte REFRESH marka alanı, aktif ekran başlığı ve giriş yapan kullanıcının rolü.
+2. Üstte Dropix marka alanı, aktif ekran başlığı ve giriş yapan kullanıcının rolü.
 3. Menüde Genel Bakış, Müşteriler, Siparişler, Pazarlama, Destek, Analitik.
 4. Her ekranda tutarlı başlık, kısa açıklama ve içerik yerleşimi.
 5. KPI kartı, tablo, filtre, rozet, modal, form ve grafik alanı için ortak bileşenler.
 6. Telefon, tablet ve masaüstünde düzgün görünüm.
 7. En az 4,5:1 metin kontrastı, görünür klavye odağı.
-8. website/assets/brand/ altındaki logoyu kullan; yoksa tipografik "refresh" marka alanı oluştur.
+8. website/assets/brand/ altındaki logoyu kullan; yoksa tipografik "dropix" marka alanı oluştur.
 9. Veri olmayan modüllerde anlamlı boş durum ekranı.
 10. Önceki adımların iş mantığını ve web sitesini bozma.
 ```
@@ -184,10 +185,10 @@ R — Response (Beklenen Çıktı)
 ## CRM-04 · İlişkisel veri modeli
 
 ```
-# CO-STAR İSTEMİ CRM-04 — REFRESH İLİŞKİSEL VERİ MODELİ
+# CO-STAR İSTEMİ CRM-04 — Dropix İLİŞKİSEL VERİ MODELİ
 
 C — Context (Bağlam)
-REFRESH'in web sitesi, CRM'i ve yapay zekâ asistanı TEK bir SQLite veritabanını paylaşacak. Şimdi bu ortak veritabanının modelini kuruyoruz. Site formları (sipariş/randevu, Bize Ulaşın, bülten izni) ve CRM aynı tablolara yazıp okuyacak.
+Dropix'in web sitesi, CRM'i ve yapay zekâ asistanı TEK bir SQLite veritabanını paylaşacak. Şimdi bu ortak veritabanının modelini kuruyoruz. Site formları (sipariş/randevu, Bize Ulaşın, bülten izni) ve CRM aynı tablolara yazıp okuyacak.
 
 O — Objective (Amaç)
 Veri varlıklarını, anahtarlarını, ilişkilerini ve doğrulama kurallarını database/schema.sql'de tanımla.
@@ -224,7 +225,7 @@ Kurallar:
 - KPI değerlerini tablo alanı olarak saklama.
 - Gerçek (site) ve sentetik kayıtlar is_synthetic ile ayrılsın.
 - database/ altında şemayı açıklayan kısa bir not ve ER diyagramı için Mermaid kaynağı hazırla.
-- Bu aşamada büyük hacimli veri üretme; yalnızca 10 ürünlük kataloğu ekle (fiyatlar CLAUDE.md'deki listeden).
+- Bu aşamada büyük hacimli veri üretme; yalnızca 10 ürünlük kataloğu fiyatlarıyla ekle.
 ```
 
 ---
@@ -232,10 +233,10 @@ Kurallar:
 ## CRM-05 · Sentetik veri üretimi
 
 ```
-# CO-STAR İSTEMİ CRM-05 — REFRESH SENTETİK VERİ ÜRETİMİ
+# CO-STAR İSTEMİ CRM-05 — Dropix SENTETİK VERİ ÜRETİMİ
 
 C — Context (Bağlam)
-REFRESH'in ortak SQLite veritabanı modeli hazır. Gerçek müşteri verisi kullanmadan CRM'in bütün işlevlerini test etmek ve anlamlı grafikler elde etmek için sentetik veri üreteceğiz. Veri dönemi: 1 Ocak 2026 – 14 Aralık 2026. Bu tarihten sonra siteden gelen gerçek test kayıtları sentetik verinin yanında görünecek. Bütün sentetik veriler kurgusaldır.
+Dropix'in ortak SQLite veritabanı modeli hazır. Gerçek müşteri verisi kullanmadan CRM'in bütün işlevlerini test etmek ve anlamlı grafikler elde etmek için sentetik veri üreteceğiz. Veri dönemi: 1 Ocak 2026 – 14 Aralık 2026. Bu tarihten sonra siteden gelen gerçek test kayıtları sentetik verinin yanında görünecek. Bütün sentetik veriler kurgusaldır.
 
 O — Objective (Amaç)
 Gerçekçi baskı stüdyosu örüntülerine sahip, ilişkisel olarak tutarlı ve aynı seed ile yeniden üretilebilir sentetik veri oluştur.
@@ -287,10 +288,10 @@ Hedef hacimler:
 ## CRM-06 · Veri kalitesi denetimi
 
 ```
-# CO-STAR İSTEMİ CRM-06 — REFRESH VERİ KALİTESİ DENETİMİ
+# CO-STAR İSTEMİ CRM-06 — Dropix VERİ KALİTESİ DENETİMİ
 
 C — Context (Bağlam)
-REFRESH'in ortak veritabanında sentetik müşteri, ürün, sipariş, kampanya ve destek kayıtları oluşturuldu. Şimdi bu verinin dashboard hesapları için güvenilir olup olmadığını kontrol edeceğiz.
+Dropix'in ortak veritabanında sentetik müşteri, ürün, sipariş, kampanya ve destek kayıtları oluşturuldu. Şimdi bu verinin dashboard hesapları için güvenilir olup olmadığını kontrol edeceğiz.
 
 O — Objective (Amaç)
 Veri bütünlüğü testleri, dağılım kontrolleri ve iş kuralı denetimleri geliştir.
@@ -318,7 +319,7 @@ R — Response (Beklenen Çıktı)
 10. Müşteri kayıt tarihi ile ilk sipariş tarihinin tutarlılığı.
 11. Tekrarlanan müşteri ve işlem kimlikleri.
 12. Aynı seed ile yeniden üretilebilirlik.
-REFRESH'e özgü ek kontroller:
+Dropix'e özgü ek kontroller:
 13. Pazar günü sipariş yok; sipariş saatleri 10:00–20:00 arası.
 14. Kulüp toplu tişört adedi en az 10.
 15. 16:00 öncesi siparişlerde due_date aynı gün.
@@ -339,10 +340,10 @@ Sorun varsa temel nedenini bul, üreticiyi düzelt ve testleri yeniden çalışt
 ## CRM-07 · Genel Bakış (dashboard)
 
 ```
-# CO-STAR İSTEMİ CRM-07 — REFRESH CRM GENEL BAKIŞ
+# CO-STAR İSTEMİ CRM-07 — Dropix CRM GENEL BAKIŞ
 
 C — Context (Bağlam)
-REFRESH CRM'de doğrulanmış sentetik veri ve siteden gelen gerçek kayıtlar aynı veritabanında. Şimdi stüdyo yöneticisinin sabah açıp "dün ne oldu, bugün ne teslim edilecek?" sorusuna cevap bulduğu dashboard'u kuracağız.
+Dropix CRM'de doğrulanmış sentetik veri ve siteden gelen gerçek kayıtlar aynı veritabanında. Şimdi stüdyo yöneticisinin sabah açıp "dün ne oldu, bugün ne teslim edilecek?" sorusuna cevap bulduğu dashboard'u kuracağız.
 
 O — Objective (Amaç)
 Genel Bakış ekranını veriye dayalı, etkileşimli bir yönetim paneline dönüştür.
@@ -354,7 +355,7 @@ T — Tone (Üslup)
 Deneyimli iş zekâsı geliştiricisi ve ürün tasarımcısı gibi karar odaklı ve tutarlı çalış.
 
 A — Audience (Hedef Kitle)
-REFRESH stüdyo yöneticisi ve işletme sahibi.
+Dropix stüdyo yöneticisi ve işletme sahibi.
 
 R — Response (Beklenen Çıktı)
 KPI kartları:

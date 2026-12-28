@@ -46,7 +46,7 @@ Proje yerelde çalışır; canlı yayında değildir. Aşağıdaki kurulumdan so
 ![CRM Analiz ekranı, son 12 ay: net satış, teslim edilen sipariş, ortalama sipariş, yeni müşteri ve tekrar satın alma kartları; altta teslim süresi dağılımı ve sınav ile etkinlik dönemleri işaretli aylık ciro grafiği](docs/screenshots/crm-analiz.png)
 
 ### CRM · Segmentler
-![CRM Segmentler ekranı: 801 müşterinin dağıldığı on segment kartı; kartlarda müşteri sayısı, kural, ortalama harcama, RFM puanları, öneri ve düğmeler; kaybedilmeye yakın üç segment turuncu kenarlı](docs/screenshots/crm-segmentler.png)
+![CRM Segmentler ekranı: yaklaşık 800 müşterinin dağıldığı on segment kartı; kartlarda müşteri sayısı, kural, ortalama harcama, RFM puanları, öneri ve düğmeler; kaybedilmeye yakın üç segment turuncu kenarlı](docs/screenshots/crm-segmentler.png)
 
 ### Masaüstü uygulaması
 ![Dropix Asistan masaüstü uygulamasının Müşteri sekmesi: pazar günü çalışma, en ucuz ürün ve meyve baskılı dört kupa üzerine sohbet; asistan son olarak gün ve saat soruyor](docs/screenshots/masaustu-uygulama.png)
@@ -158,6 +158,8 @@ Dropix Asistan, Windows'ta masaüstündeki kendi simgesiyle açılan bir Tkinter
 | python-dotenv | 1.2.4 | BSD-3-Clause | `requirements.txt`; `.env` okuma |
 | google-genai (Google GenAI Python SDK) | 3.11.1 | Apache-2.0 | `requirements.txt`; yalnızca sunucuda Gemini çağrısı için |
 | Chart.js | 4.6.3 | MIT (`crm/vendor/LICENSE`) | `crm/vendor/chart.umd.min.js`; yalnızca sondaki kaynak haritası (source map) satırı silindi |
+
+Sitedeki fotoğraf görünümlü görseller (`website/assets/images/`) Google Flow ile üretildi; logo ve simgeler proje için çizildi.
 
 ## Ekip
 

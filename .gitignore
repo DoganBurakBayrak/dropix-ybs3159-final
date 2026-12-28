@@ -16,6 +16,7 @@ docs/*.pdf
 
 # Ek kurallar
 *.db
+*.db-*
 venv/
 *.log
 .claude/
